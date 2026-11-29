@@ -30,10 +30,10 @@ export function Screen({ children, header, footer, contentStyle, scroll = true, 
 
 export function Avatar({ size = 40, onPress }: { size?: number; onPress?: () => void }) {
   const name = useApp((s) => s.profile.name);
-  const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  const initials = name.trim().split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   return (
     <Pressable onPress={onPress} accessibilityLabel="Perfil" style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center' }}>
-      <T v="labelLg" color={colors.primary} style={{ fontSize: size * 0.36 }}>{initials}</T>
+      {initials ? <T v="labelLg" color={colors.primary} style={{ fontSize: size * 0.36 }}>{initials}</T> : <Icon name="account" size={size * 0.5} color={colors.primary} />}
     </Pressable>
   );
 }
@@ -44,7 +44,7 @@ export function TabHeader({ title, right }: { title: string; right?: ReactNode }
   const { unread } = useNotices();
   return (
     <View style={[styles.rowBetween, { paddingHorizontal: space.margin, paddingVertical: 12 }]}>
-      <T v="headlineLg">{title}</T>
+      <T v="headlineLg" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ flexShrink: 1 }}>{title}</T>
       <View style={[styles.row, { gap: 12 }]}>
         {right}
         <View>

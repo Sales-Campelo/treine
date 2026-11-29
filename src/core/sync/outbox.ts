@@ -43,6 +43,13 @@ export async function enqueue(table: SyncTable, op: OutboxOp['op'], payload: unk
   await AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => undefined);
 }
 
+/** Esvazia a fila (reset do app: os dados locais que ela enviaria deixaram de existir). */
+export async function clearOutbox() {
+  queue = [];
+  rev = 0;
+  await AsyncStorage.removeItem(KEY).catch(() => undefined);
+}
+
 export async function pendingCount() {
   return (await load()).length;
 }

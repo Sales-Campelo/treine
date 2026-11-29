@@ -1,17 +1,23 @@
+import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import React from 'react';
 import { View } from 'react-native';
+import { isOnboarded } from '../../core/store/initialState';
+import { useApp } from '../../core/store/appStore';
 import { colors, font } from '../../core/theme/tokens';
 import { Icon, IconName } from '../../shared/components/ui';
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'index', title: 'Treinos', icon: 'dumbbell' },
   { name: 'atividades', title: 'Atividades', icon: 'heart-pulse' },
-  { name: 'exercicios', title: 'Exercícios', icon: 'book-open-variant' },
+  { name: 'exercicios', title: 'Explorar', icon: 'compass-outline' },
   { name: 'perfil', title: 'Perfil', icon: 'human-handsup' },
 ];
 
 export default function TabLayout() {
+  // Primeira abertura (instalação nova ou após "Resetar dados"): onboarding antes das abas.
+  const onboarded = useApp((s) => isOnboarded(s.profile));
+  if (!onboarded) return <Redirect href="/boas-vindas" />;
   return (
     <Tabs
       screenOptions={{

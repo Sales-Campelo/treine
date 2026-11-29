@@ -578,10 +578,49 @@ O gerador é determinístico pela seed: a mesma configuração gera a mesma sess
 - Cada golpe aceso no visor dispara o movimento uma vez, num laço curto de `requestAnimationFrame` (~0,5–0,8 s). Fora do golpe, o lutador fica parado em guarda e não há custo de renderização.
 - A chave `animacao` do JSON continua no banco (`strikes.animation_key`), caso arquivos Lottie sejam adotados no futuro.
 
+### 5.7 Instalação nova, onboarding e reset
+
+**Separação entre conteúdo do app e dados do usuário:**
+
+| Conteúdo do app (código; nunca apagado) | Dados do usuário (AsyncStorage `treine/app/v1`; começam vazios) |
+|---|---|
+| Catálogos (150 de musculação, 150 de calistenia, 19 golpes), treinos de luta do JSON, **treinos prontos** (`TEMPLATE_ROUTINES`, aba Explorar), frases e sons | Perfil e onboarding, rotinas, sessões (histórico, fotos, relatórios), medidas, agenda e avisos lidos. A fadiga é derivada das sessões, então começa em 0%. Também entram aqui o treino em andamento (`treine/player/v1`) e a fila de sincronização (`treine/outbox/v1`). |
+
+**Estado inicial e migração:**
+- `src/core/store/initialState.ts` define `freshUserData()`: perfil sem nome, altura 170 cm, meta 0 (= não definida) e listas vazias.
+- O antigo seed de demonstração (`demoData.ts`) e o `ensureSeed` foram removidos.
+- A migração **v4 → v5** devolve instalações antigas ao estado de usuário novo uma única vez, apagando a demo e as rotinas de teste feitas sobre ela. Da v5 em diante, os dados reais são preservados.
+
+**Onboarding (`/boas-vindas`):**
+- Abre quando `profile.onboardedAt` não existe: o `(tabs)/_layout` redireciona para ele.
+- Pede nome, peso atual, altura, objetivo, meta de peso (opcional), experiência e modalidades.
+- Ao concluir, grava o perfil e a 1ª avaliação (peso). "Pular por enquanto" só marca o onboarding como feito.
+
+**Treinos prontos:**
+- A aba **Explorar** (antes "Exercícios") tem dois modos, *Treinos prontos* e *Exercícios*, escolhidos por `?tab=`.
+- O detalhe `/explorar/[templateId]` mostra cada treino e permite **Treinar agora**, como sessão avulsa.
+- **Usar esta rotina** chama `cloneTemplate`: faz uma cópia com ids novos, fila montada e ciclos re-identificados, marcada com `templateId`. Editar a cópia não altera o modelo.
+
+**Reset para testes:** Perfil → "Resetar dados do aplicativo" abre um modal de confirmação. `resetAppData()` então:
+- descarta o treino em andamento;
+- libera o áudio;
+- chama `resetAll()`;
+- esvazia a outbox;
+- cancela as notificações agendadas;
+- volta ao onboarding.
+
+**Estados vazios** (verificados no E2E de instalação nova, sem NaN/undefined nas telas):
+- **Home:** saudação sem nome e "Crie sua primeira rotina" com "Ver treinos prontos". "Meus treinos" mostra o empty state com **+ Criar minha primeira rotina** e **Explorar treinos prontos**.
+- **Atividades:** "Corpo totalmente recuperado", todos os músculos verdes, resumo mensal zerado e histórico "0 sessões".
+- **Perfil e Corpo:** "—" no lugar de peso, gordura e massa, "IMC após registrar o peso", "Sem meta de peso" e o atalho "Registrar minha primeira avaliação".
+- **Sino:** sem avisos não lidos.
+
+**Supabase:** os seeds (`catalog.sql`, `martial.sql`) só têm conteúdo do app (exercícios, músculos, golpes, treinos prontos, combos). Não há usuário, sessão nem rotina fictícia no banco.
+
 ## Verificação
 
 ```bash
-npm test           # 552 testes: áudio por modalidade e escolha de voz; musculação espelhando o JSON (150); poses SVG dos golpes; motor de luta (golpes/treinos do JSON, plano de rounds, gerador coerente, sincronia do visor, paridade de fadiga com o SQL); rotinas (fila FIFO, dias fixos, agenda, próximo treino); catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
+npm test           # 563 testes: instalação nova (estado zerado, migração v5, clonar modelo); áudio por modalidade e escolha de voz; musculação espelhando o JSON (150); poses SVG dos golpes; motor de luta (golpes/treinos do JSON, plano de rounds, gerador coerente, sincronia do visor, paridade de fadiga com o SQL); rotinas (fila FIFO, dias fixos, agenda, próximo treino); catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
 npx tsc --noEmit   # typecheck strict
 npx expo start     # Expo Go / dev build; "w" abre no navegador
 ```

@@ -12,14 +12,13 @@
         "UIBackgroundModes": [
           "audio"
         ]
-      }
+      },
+      "icon": "./assets/icon.png"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#151311",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#151311"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -40,7 +39,12 @@
         {
           "backgroundColor": "#151311",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#151311",
+            "image": "./assets/splash-icon.png"
+          }
         }
       ],
       "expo-notifications",

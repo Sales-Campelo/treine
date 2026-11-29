@@ -6,26 +6,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { SEED_ROUTINES } from '../catalog/seedRoutines';
+import { TEMPLATE_BY_ID } from '../catalog/seedRoutines';
 import { BodyMeasurement, Profile, Routine, ScheduledWorkout, Session } from '../domain/types';
 import { enqueue } from '../sync/outbox';
-import { buildDemoHistory, buildDemoMeasurements, buildDemoSchedule } from './demoData';
+import { APP_STATE_VERSION, freshUserData, migrateAppState } from './initialState';
+import { cloneTemplate } from '../domain/templates';
 import { uuid } from '../utils/id';
 import { resolveExerciseId } from '../catalog/exercises';
 import { deriveRoutineMeta, rotateQueue, undoRotation } from '../domain/routinePlan';
-
-export const DEFAULT_PROFILE: Profile = {
-  name: 'Sales',
-  heightCm: 181,
-  birthYear: 1994,
-  sex: 'male',
-  goal: 'hypertrophy',
-  level: 'intermediate',
-  weeklyTarget: 5,
-  targetWeightKg: 84,
-  modalities: ['strength', 'martial', 'calisthenics'],
-  prefs: { tts: true, ttsRate: 1.0, haptics: true, sounds: true, defaultRestS: 90, reminders: true },
-};
 
 interface AppState {
   hydrated: boolean;
@@ -38,7 +26,6 @@ interface AppState {
   activeRoutineId?: string;
   /** Último momento em que a central de avisos foi aberta. */
   noticesSeenAt: number;
-  seededAt?: number;
   setProfile: (p: Partial<Profile>) => void;
   setPrefs: (p: Partial<Profile['prefs']>) => void;
   addSession: (s: Session) => void;
@@ -55,7 +42,9 @@ interface AppState {
   scheduleWorkout: (date: number, routineId: string, dayId: string) => void;
   unschedule: (id: string) => void;
   markNoticesSeen: () => void;
-  ensureSeed: () => void;
+  /** "Usar esta rotina": copia um treino pronto da aba Explorar para as rotinas do usuário. Retorna o id. */
+  adoptTemplate: (templateId: string) => string | undefined;
+  /** Volta ao estado de instalação nova (só dados do usuário; catálogos e modelos ficam). */
   resetAll: () => void;
 }
 
@@ -63,12 +52,7 @@ export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
-      profile: DEFAULT_PROFILE,
-      routines: SEED_ROUTINES,
-      sessions: [],
-      measurements: [],
-      schedule: [],
-      noticesSeenAt: 0,
+      ...freshUserData(),
       setProfile: (p) => set({ profile: { ...get().profile, ...p } }),
       setPrefs: (p) => set({ profile: { ...get().profile, prefs: { ...get().profile.prefs, ...p } } }),
       addSession: (s) => {
@@ -135,35 +119,21 @@ export const useApp = create<AppState>()(
         enqueue('scheduled_workouts', 'delete', { id });
       },
       markNoticesSeen: () => set({ noticesSeenAt: Date.now() }),
-      ensureSeed: () => {
-        if (get().seededAt) return;
-        const now = Date.now();
-        set({ seededAt: now, sessions: buildDemoHistory(now), measurements: buildDemoMeasurements(now), schedule: buildDemoSchedule(now) });
+      adoptTemplate: (templateId) => {
+        const t = TEMPLATE_BY_ID[templateId];
+        if (!t) return undefined;
+        const r = cloneTemplate(t, uuid);
+        get().upsertRoutine(r);
+        if (!get().activeRoutineId) set({ activeRoutineId: r.id });
+        return r.id;
       },
-      resetAll: () => set({ profile: DEFAULT_PROFILE, routines: SEED_ROUTINES, sessions: [], measurements: [], schedule: [], activeRoutineId: undefined, noticesSeenAt: 0, seededAt: undefined }),
+      resetAll: () => set({ ...freshUserData() }),
     }),
     {
       name: 'treine/app/v1',
-      version: 4,
-      migrate: (persisted, version) => {
-        let st = persisted as Partial<AppState>;
-        // v1 → v2: agendamentos, avisos e novas fichas seed (Braços, Ciclo Full Body).
-        if (version < 2) {
-          st = { ...st, schedule: buildDemoSchedule(Date.now()), noticesSeenAt: 0 };
-        }
-        // v2 → v3: catálogo de musculação novo (máquinas/Smith/polias) — remapeia ids antigos.
-        // Fichas seed passam para a versão atual; fichas criadas pelo usuário são mantidas (com ids remapeados).
-        // v3 → v4: catálogo de calistenia novo (free-exercise-db) — mesmo remapeamento.
-        if (version < 4) {
-          const custom = (st.routines ?? []).filter((r) => !SEED_ROUTINES.some((x) => x.id === r.id)).map(remapRoutine);
-          st = {
-            ...st,
-            routines: [...SEED_ROUTINES, ...custom],
-            sessions: (st.sessions ?? []).map((x) => ({ ...x, entries: x.entries.map((e) => ({ ...e, exerciseId: resolveExerciseId(e.exerciseId) })) })),
-          };
-        }
-        return st as AppState;
-      },
+      version: APP_STATE_VERSION,
+      // v5: fim da demo — instalações antigas voltam ao estado de usuário novo (ver initialState.ts).
+      migrate: (persisted, version) => migrateAppState(persisted as object, version) as unknown as AppState,
       storage: createJSONStorage(() => AsyncStorage),
       partialize: ({ hydrated, ...rest }) => rest,
       onRehydrateStorage: () => () => useApp.setState({ hydrated: true }),

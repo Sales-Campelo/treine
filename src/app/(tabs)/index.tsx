@@ -8,6 +8,7 @@ import { sameDay, startOfDay, WEEKDAYS_SHORT } from '../../core/utils/format';
 import { quoteOfDay } from '../../core/catalog/quotes';
 import { activeRoutineOf, nextWorkout, plannedOn, queueOf } from '../../core/domain/routinePlan';
 import { useActiveSession } from '../../features/workouts/useStartWorkout';
+import { firstName } from '../../core/store/initialState';
 import { Screen, TabHeader } from '../../shared/components/Screen';
 import { Badge, Card, HeroGradient, Icon, MODALITY_ICON, PillButton, SectionTitle, T, styles } from '../../shared/components/ui';
 
@@ -20,7 +21,9 @@ const MODALITY_SUB: Record<Modality, string> = {
 
 export default function Home() {
   const router = useRouter();
-  const { profile, routines, sessions, schedule, activeRoutineId } = useApp();
+  const { profile, routines, sessions, schedule, activeRoutineId, measurements } = useApp();
+  const name = firstName(profile);
+  const openTemplates = () => router.push({ pathname: '/exercicios', params: { tab: 'prontos' } });
   const active = useActiveSession();
   // Semana corrente (segunda → domingo)
   const [today] = useState(() => startOfDay(Date.now()));
@@ -55,8 +58,10 @@ export default function Home() {
   return (
     <Screen header={<TabHeader title="Treinos" />}>
       <View style={{ marginTop: 4, marginBottom: space.lg }}>
-        <T v="headlineXl">Olá, {profile.name.split(' ')[0]} 🔥</T>
-        <T v="bodyMd" color={colors.textSubtle}>Atualize seu peso e suas medidas no app</T>
+        <T v="headlineXl">{name ? `Olá, ${name} 🔥` : 'Olá! 🔥'}</T>
+        <T v="bodyMd" color={colors.textSubtle}>
+          {sessions.length === 0 ? 'Bora para o primeiro treino?' : measurements.length ? 'Atualize seu peso e suas medidas no app' : 'Registre seu peso no Perfil para cálculos mais precisos'}
+        </T>
       </View>
 
       {/* Faixa semanal */}
@@ -115,6 +120,7 @@ export default function Home() {
             <T v="headlineLg" style={{ marginBottom: 6 }}>Crie sua primeira rotina</T>
             <T v="bodyMd" color={colors.textSubtle} style={{ marginBottom: space.md }}>Monte os treinos A, B, C… e escolha dias fixos ou deixe a fila girar sozinha.</T>
             <PillButton label="Criar nova rotina de treino" icon="plus" onPress={() => router.push('/rotina/nova')} />
+            <PillButton label="Ver treinos prontos" icon="compass-outline" variant="secondary" style={{ marginTop: 10 }} onPress={openTemplates} />
           </>
         )}
         <View style={{ height: 1, backgroundColor: colors.borderStrong, marginVertical: space.md }} />
@@ -137,6 +143,19 @@ export default function Home() {
           </View>
         }
       />
+      {routines.length === 0 ? (
+        <View style={{ alignItems: 'center', gap: 10, padding: space.lg, marginBottom: space.xl, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.outlineVariant, backgroundColor: colors.surfaceLow }}>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="clipboard-plus-outline" size={28} color={colors.primary} />
+          </View>
+          <T v="headlineMd" style={{ textAlign: 'center' }}>Você ainda não tem rotinas</T>
+          <T v="bodyMd" color={colors.textSubtle} style={{ textAlign: 'center' }}>
+            Monte a sua do zero (treinos A, B, C… com dias fixos ou fila automática) ou comece por um treino pronto.
+          </T>
+          <PillButton label="+ Criar minha primeira rotina" onPress={() => router.push('/rotina/nova')} style={{ alignSelf: 'stretch', marginTop: 4 }} />
+          <PillButton label="Explorar treinos prontos" icon="compass-outline" variant="secondary" onPress={openTemplates} style={{ alignSelf: 'stretch' }} />
+        </View>
+      ) : (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.margin, marginBottom: space.xl }} contentContainerStyle={{ gap: 12, paddingHorizontal: space.margin }}>
         <Pressable accessibilityRole="button" onPress={() => router.push('/rotina/nova')} style={{ width: 250, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.outlineVariant, padding: space.md, backgroundColor: colors.surfaceLow, justifyContent: 'space-between', minHeight: 200 }}>
           <View style={styles.rowBetween}>
@@ -177,6 +196,7 @@ export default function Home() {
           );
         })}
       </ScrollView>
+      )}
 
       {/* Treino imediato por modalidade */}
       <SectionTitle title="Modalidade de Treino" />

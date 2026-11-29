@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { EXERCISES } from '../../core/catalog/exercises';
@@ -9,7 +9,8 @@ import { ExerciseThumb } from '../../shared/components/ExerciseAnimation';
 import { colors, fatigueColors, radius, space } from '../../core/theme/tokens';
 import { AnatomyBody } from '../../shared/components/AnatomyBody';
 import { EmptyState, Screen, TabHeader } from '../../shared/components/Screen';
-import { Badge, Card, Chip, HeroGradient, Icon, IconButton, IconName, T, styles } from '../../shared/components/ui';
+import { Badge, Card, Chip, HeroGradient, Icon, IconButton, IconName, Segmented, T, styles } from '../../shared/components/ui';
+import { TemplateList } from '../../features/workouts/TemplateList';
 
 const MODALITY_CARDS: { m: Modality; kicker: string; icon: IconName; text: string; tags: string[] }[] = [
   { m: 'strength', kicker: 'Hipertrofia & Força', icon: 'dumbbell', text: '150 exercícios em máquinas articuladas, Smith e polias, organizados por grupo muscular.', tags: ['Peitoral', 'Costas', 'Ombros', 'Pernas', 'Braços', 'Core'] },
@@ -17,8 +18,21 @@ const MODALITY_CARDS: { m: Modality; kicker: string; icon: IconName; text: strin
   { m: 'calisthenics', kicker: 'Peso Corporal & Pliometria', icon: 'human-handsup', text: '150 exercícios de peso corporal com demonstração animada: barras, paralelas, core, pernas e saltos.', tags: ['Barra fixa', 'Paralelas', 'Core', 'Saltos'] },
 ];
 
+type ExploreTab = 'prontos' | 'exercicios';
+
+/** Aba Explorar: treinos prontos (modelos) + guia de exercícios. A aba ativa vem da rota (`?tab=`). */
 export default function Exercicios() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const tab: ExploreTab = params.tab === 'exercicios' ? 'exercicios' : 'prontos';
+  const switcher = (
+    <Segmented<ExploreTab>
+      value={tab}
+      onChange={(k) => router.setParams({ tab: k })}
+      options={[{ key: 'prontos', label: 'Treinos prontos', icon: 'clipboard-list-outline' }, { key: 'exercicios', label: 'Exercícios', icon: 'book-open-variant' }]}
+      style={{ marginBottom: space.lg }}
+    />
+  );
   const [q, setQ] = useState('');
   const [level, setLevel] = useState<Level | null>(null);
   const [modality, setModality] = useState<Modality | null>(null);
@@ -37,8 +51,18 @@ export default function Exercicios() {
   const countFor = (m: Modality) => EXERCISES.filter((e) => e.modality === m).length;
   const colorFor = (m: MuscleId) => (m === muscle ? colors.primary : EXERCISES.some((e) => (!modality || e.modality === modality) && e.muscles.some((x) => x.muscle === m && x.role === 'primary')) ? '#5a4d44' : fatigueColors.idle);
 
+  if (tab === 'prontos') {
+    return (
+      <Screen header={<TabHeader title="Explorar" />}>
+        {switcher}
+        <TemplateList />
+      </Screen>
+    );
+  }
+
   return (
-    <Screen header={<TabHeader title="Exercícios" />}>
+    <Screen header={<TabHeader title="Explorar" />}>
+      {switcher}
       <View style={[styles.row, { gap: 10, marginBottom: space.md }]}>
         <View style={[styles.row, { flex: 1, gap: 8, backgroundColor: colors.surface, borderRadius: radius.full, paddingHorizontal: 16, height: 48 }]}>
           <Icon name="magnify" size={20} color={colors.textMuted} />

@@ -9,7 +9,7 @@ import { uuid } from '../core/utils/id';
 import { bmi, bmiCategory, deltas, fatCategory, idealRange } from '../features/body/metrics';
 import { LineChart } from '../shared/components/charts';
 import { Screen, StackHeader } from '../shared/components/Screen';
-import { Badge, Card, Icon, IconButton, PillButton, SectionTitle, Segmented, Stepper, T, styles } from '../shared/components/ui';
+import { Badge, Card, EditableNumber, Icon, IconButton, PillButton, SectionTitle, Segmented, Stepper, T, styles } from '../shared/components/ui';
 
 export default function Corpo() {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function Corpo() {
   const { profile, measurements, addMeasurement } = useApp();
   const { last, prev, weight30, fat30 } = deltas(measurements);
   const [draft, setDraft] = useState(() => ({
-    weightKg: last?.weightKg ?? 80,
+    weightKg: last?.weightKg ?? 70,
     bodyFatPct: last?.bodyFatPct ?? 15,
     muscleMassKg: last?.muscleMassKg ?? 38,
     circumferences: { ...(last?.circumferences ?? {}) } as Partial<Record<CircumferenceKey, number>>,
@@ -38,6 +38,7 @@ export default function Corpo() {
   const [lo, hi] = idealRange(profile.heightCm);
   const fatCat = fatCategory(draft.bodyFatPct, profile.sex);
   const lean = draft.weightKg * (1 - draft.bodyFatPct / 100);
+  const hasGoal = profile.targetWeightKg > 0;
   const toGoal = draft.weightKg - profile.targetWeightKg;
   const since = range === '1m' ? 31 : range === '3m' ? 92 : 3650;
   const series = measurements.filter((m) => now - m.measuredAt <= since * 86_400_000);
@@ -60,7 +61,7 @@ export default function Corpo() {
           <Icon name="calendar-blank-outline" size={16} color={colors.primary} />
           <T v="labelMd" color={colors.primary}>Última avaliação: {last ? dateLong(last.measuredAt) : '—'}</T>
         </View>
-        <T v="headlineMd">{profile.name}</T>
+        <T v="headlineMd">{profile.name.trim() || 'Primeira avaliação'}</T>
         <T v="bodySm" color={colors.textSubtle}>{measurements.length} avaliações registradas • altura {num(profile.heightCm)} cm</T>
       </Card>
 
@@ -75,15 +76,18 @@ export default function Corpo() {
               {weight30 !== 0 && <Badge label={`${weight30 > 0 ? '↗ +' : '↘ '}${num(weight30, 1)} kg`} tone={weight30 > 0 ? 'success' : 'primary'} />}
             </View>
             <View style={styles.rowBetween}>
-              <T v="metric">{num(draft.weightKg, 1)}<T v="headlineMd" color={colors.textMuted}> kg</T></T>
-              <Stepper value={draft.weightKg} step={0.1} min={30} format={() => '0.1'} onChange={(v) => setDraft({ ...draft, weightKg: v })} />
+              <View style={[styles.row, { alignItems: 'flex-end', gap: 4, flexShrink: 1 }]}>
+                <EditableNumber v="metric" label="Peso (kg)" value={draft.weightKg} min={30} max={250} decimals={1} format={(v) => num(v, 1)} onChange={(v) => setDraft({ ...draft, weightKg: v })} />
+                <T v="headlineMd" color={colors.textMuted}>kg</T>
+              </View>
+              <Stepper value={draft.weightKg} step={0.1} min={30} max={250} editable={false} format={() => '0,1'} label="Ajuste fino" onChange={(v) => setDraft({ ...draft, weightKg: v })} />
             </View>
             <View style={{ gap: 6 }}>
               <View style={styles.rowBetween}>
-                <T v="bodySm" color={colors.textSubtle}>Meta {num(profile.targetWeightKg, 1)} kg</T>
-                <T v="bodySm" color={colors.primary}>{Math.abs(toGoal) < 0.1 ? 'Meta atingida 🎯' : `${toGoal > 0 ? 'faltam −' : 'faltam +'}${num(Math.abs(toGoal), 1)} kg`}</T>
+                <T v="bodySm" color={colors.textSubtle}>{hasGoal ? `Meta ${num(profile.targetWeightKg, 1)} kg` : 'Sem meta de peso (defina no Perfil)'}</T>
+                {hasGoal && <T v="bodySm" color={colors.primary}>{Math.abs(toGoal) < 0.1 ? 'Meta atingida 🎯' : `${toGoal > 0 ? 'faltam −' : 'faltam +'}${num(Math.abs(toGoal), 1)} kg`}</T>}
               </View>
-              <RangeBar min={lo - 10} max={hi + 10} bandLo={lo} bandHi={hi} value={draft.weightKg} target={profile.targetWeightKg} />
+              <RangeBar min={lo - 10} max={hi + 10} bandLo={lo} bandHi={hi} value={draft.weightKg} target={hasGoal ? profile.targetWeightKg : undefined} />
               <T v="bodySm" color={colors.textMuted}>Faixa de peso ideal (IMC 18,5–24,9): {num(lo, 1)}–{num(hi, 1)} kg</T>
             </View>
           </Card>
@@ -94,8 +98,8 @@ export default function Corpo() {
               {fat30 !== 0 && <Badge label={`${fat30 > 0 ? '↗ +' : '↘ '}${num(fat30, 1)}%`} tone={fat30 > 0 ? 'danger' : 'success'} />}
             </View>
             <View style={styles.rowBetween}>
-              <T v="metricSm" color={colors.primary}>{num(draft.bodyFatPct, 1)} %</T>
-              <Stepper value={draft.bodyFatPct} step={0.1} min={3} format={(v) => num(v, 1)} onChange={(v) => setDraft({ ...draft, bodyFatPct: v })} />
+              <EditableNumber v="metricSm" style={{ color: colors.primary }} label="Percentual de gordura" value={draft.bodyFatPct} min={3} max={70} decimals={1} format={(v) => `${num(v, 1)} %`} onChange={(v) => setDraft({ ...draft, bodyFatPct: v })} />
+              <Stepper value={draft.bodyFatPct} step={0.1} min={3} max={70} editable={false} format={() => '0,1'} onChange={(v) => setDraft({ ...draft, bodyFatPct: v })} />
             </View>
             <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden' }}>
               {['#3b82c4', colors.primary, colors.success, '#8a5a2b'].map((c) => <View key={c} style={{ flex: 1, backgroundColor: c }} />)}
@@ -110,8 +114,11 @@ export default function Corpo() {
           <View style={[styles.row, { gap: 10, marginBottom: 12 }]}>
             <Card style={{ flex: 1, gap: 4 }}>
               <T v="bodySm" color={colors.textSubtle}>Massa muscular</T>
-              <T v="headlineLg">{num(draft.muscleMassKg, 1)} <T v="bodyMd" color={colors.textMuted}>kg</T></T>
-              <Stepper value={draft.muscleMassKg} step={0.1} min={10} format={() => ''} onChange={(v) => setDraft({ ...draft, muscleMassKg: v })} />
+              <View style={[styles.row, { alignItems: 'flex-end', gap: 4 }]}>
+                <EditableNumber v="headlineLg" label="Massa muscular (kg)" value={draft.muscleMassKg} min={10} max={150} decimals={1} format={(v) => num(v, 1)} onChange={(v) => setDraft({ ...draft, muscleMassKg: v })} />
+                <T v="bodyMd" color={colors.textMuted}>kg</T>
+              </View>
+              <Stepper value={draft.muscleMassKg} step={0.1} min={10} max={150} editable={false} format={() => ''} onChange={(v) => setDraft({ ...draft, muscleMassKg: v })} />
             </Card>
             <Card style={{ flex: 1, gap: 4 }}>
               <T v="bodySm" color={colors.textSubtle}>Massa livre de gordura</T>
@@ -128,16 +135,18 @@ export default function Corpo() {
               <LineChart
                 width={chartW}
                 values={series.map((m) => m.weightKg)}
-                target={profile.targetWeightKg}
+                target={hasGoal ? profile.targetWeightKg : undefined}
                 labels={[series[0], series[Math.floor(series.length / 2)], series.at(-1)!].map((m) => `${new Date(m.measuredAt).getDate()} ${MONTHS_SHORT[new Date(m.measuredAt).getMonth()]}`)}
               />
             ) : (
               <T color={colors.textMuted}>Registre ao menos duas avaliações para ver o gráfico.</T>
             )}
-            <View style={[styles.row, { gap: 6 }]}>
-              <View style={{ width: 14, height: 2, backgroundColor: colors.success }} />
-              <T v="bodySm" color={colors.textMuted}>Meta {num(profile.targetWeightKg, 1)} kg</T>
-            </View>
+            {hasGoal && (
+              <View style={[styles.row, { gap: 6 }]}>
+                <View style={{ width: 14, height: 2, backgroundColor: colors.success }} />
+                <T v="bodySm" color={colors.textMuted}>Meta {num(profile.targetWeightKg, 1)} kg</T>
+              </View>
+            )}
           </Card>
         </>
       ) : (
@@ -158,11 +167,16 @@ export default function Corpo() {
                       {shownDelta === 0 ? '0,0 cm' : `${shownDelta > 0 ? '+' : ''}${num(shownDelta, 1)} cm`}
                     </T>
                   </View>
-                  <View style={[styles.row, { gap: 8 }]}>
-                    <IconButton icon="minus" size={32} bg={colors.surfaceHighest} onPress={() => setDraft({ ...draft, circumferences: { ...draft.circumferences, [k]: +(v - 0.5).toFixed(1) } })} label={`Diminuir ${CIRCUMFERENCE_LABEL[k]}`} />
-                    <T v="headlineMd" style={{ width: 64, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{num(v, 1)}</T>
-                    <IconButton icon="plus" size={32} bg={colors.surfaceHighest} onPress={() => setDraft({ ...draft, circumferences: { ...draft.circumferences, [k]: +(v + 0.5).toFixed(1) } })} label={`Aumentar ${CIRCUMFERENCE_LABEL[k]}`} />
-                  </View>
+                  <Stepper
+                    name={CIRCUMFERENCE_LABEL[k]}
+                    value={v}
+                    step={0.5}
+                    min={0}
+                    max={250}
+                    decimals={1}
+                    format={(x) => num(x, 1)}
+                    onChange={(x) => setDraft({ ...draft, circumferences: { ...draft.circumferences, [k]: x } })}
+                  />
                 </View>
               );
             })}
@@ -176,13 +190,13 @@ export default function Corpo() {
   );
 }
 
-function RangeBar({ min, max, bandLo, bandHi, value, target }: { min: number; max: number; bandLo: number; bandHi: number; value: number; target: number }) {
+function RangeBar({ min, max, bandLo, bandHi, value, target }: { min: number; max: number; bandLo: number; bandHi: number; value: number; target?: number }) {
   const pos = (v: number) => `${Math.max(0, Math.min(1, (v - min) / (max - min))) * 100}%` as const;
   return (
     <View style={{ height: 14, justifyContent: 'center' }}>
       <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceHighest }} />
       <View style={{ position: 'absolute', left: pos(bandLo), width: `${((bandHi - bandLo) / (max - min)) * 100}%`, height: 6, borderRadius: 3, backgroundColor: colors.successSoft, borderWidth: 1, borderColor: colors.success }} />
-      <View style={{ position: 'absolute', left: pos(target), width: 2, height: 14, marginLeft: -1, backgroundColor: colors.success }} />
+      {target != null && <View style={{ position: 'absolute', left: pos(target), width: 2, height: 14, marginLeft: -1, backgroundColor: colors.success }} />}
       <View style={{ position: 'absolute', left: pos(value), width: 14, height: 14, marginLeft: -7, borderRadius: 7, backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.bg }} />
     </View>
   );

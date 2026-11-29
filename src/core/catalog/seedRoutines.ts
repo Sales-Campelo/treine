@@ -16,6 +16,10 @@ const reps = (n: number, r: number, restS: number, level: number, loadKg = 0): C
 
 const FULL_BODY = { id: 'c_fullbody', rounds: 3, restS: 120 };
 
+/**
+ * Treinos prontos (modelos) da aba Explorar — CONTEÚDO DO APP, não dados do usuário.
+ * O usuário vê, treina direto ou clona ("Usar esta rotina" → `cloneTemplate`).
+ */
 export const SEED_ROUTINES: Routine[] = [
   {
     id: 'r_hipertrofia',
@@ -174,3 +178,7 @@ export const SEED_ROUTINES: Routine[] = [
     ],
   },
 ];
+
+/** Nome semântico: modelos da aba Explorar. */
+export const TEMPLATE_ROUTINES = SEED_ROUTINES;
+export const TEMPLATE_BY_ID: Record<string, Routine> = Object.fromEntries(SEED_ROUTINES.map((r) => [r.id, r]));

@@ -78,3 +78,30 @@ export const glow = {
   shadowRadius: 24,
   elevation: 10,
 } as const;
+
+// ------------------------------------------------------------- escala global de fonte
+/**
+ * Escala global aplicada no componente de texto (`T`) sobre o tamanho FINAL de cada texto
+ * (tokens + `fontSize` inline). Títulos e números de destaque perdem ~5 px; textos médios, proporcionalmente
+ * menos; legendas (≤ 13 px) ficam iguais para não perder legibilidade.
+ *   ≥ 28 → −5 · 20–27 → −4 · 16–19 → −2 · 14–15 → −1 · ≤ 13 → igual
+ */
+export function scaleFont(size: number): number {
+  if (size >= 28) return size - 5;
+  if (size >= 20) return size - 4;
+  if (size >= 16) return size - 2;
+  if (size >= 14) return size - 1;
+  return size;
+}
+
+/** Aplica `scaleFont` a um estilo já achatado; a altura de linha acompanha a proporção. */
+export function scaleTextStyle<S extends TextStyle>(s: S): S {
+  if (typeof s.fontSize !== 'number') return s;
+  const size = scaleFont(s.fontSize);
+  if (size === s.fontSize) return s;
+  const lineHeight = typeof s.lineHeight === 'number' ? Math.round((s.lineHeight * size) / s.fontSize) : s.lineHeight;
+  return { ...s, fontSize: size, lineHeight };
+}
+
+/** Números/títulos a partir deste tamanho (já escalado) não quebram linha: encolhem para caber. */
+export const FIT_ONE_LINE_FROM = 34;

@@ -262,7 +262,7 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
             <T v="bodyMd" color={colors.textMuted}>Árvore: {v.exercise?.attributes.progressionTree?.replace('_', ' ')} (máx. nível {v.exercise?.attributes.maxLevel ?? 5})</T>
             <View style={[styles.row, { justifyContent: 'space-around' }]}>
               <Stepper label="Nível" value={d.level} min={1} onChange={(x) => applyFrom({ level: Math.min(x, v.exercise?.attributes.maxLevel ?? 5) })} />
-              <Stepper label="Lastro (+) / Assist. (−) kg" value={d.loadKg} step={2.5} onChange={(x) => applyFrom({ loadKg: x })} />
+              <Stepper label="Lastro (+) / Assist. (−) kg" value={d.loadKg} step={2.5} min={-60} max={100} onChange={(x) => applyFrom({ loadKg: x })} />
             </View>
             <PillButton label="Aplicar" onPress={() => setLevelsOpen(false)} />
           </Pressable>

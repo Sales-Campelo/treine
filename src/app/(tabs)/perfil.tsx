@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
+import { resetAppData } from '../../features/settings/resetApp';
 import { loadVoice, sayHybrid } from '../../core/audio/voice';
 import { GOAL_LABEL, LEVEL_LABEL, MODALITY_LABEL, Modality } from '../../core/domain/types';
 import { useApp } from '../../core/store/appStore';
@@ -9,12 +10,14 @@ import { dateLong, kg, num } from '../../core/utils/format';
 import { bmi, bmiCategory, deltas, streakDays } from '../../features/body/metrics';
 import { tonnage } from '../../features/report/summary';
 import { Avatar, Screen, TabHeader } from '../../shared/components/Screen';
-import { Badge, Card, Chip, Icon, IconName, SectionTitle, Stepper, T, Toggle, styles } from '../../shared/components/ui';
+import { Badge, Card, Chip, Icon, IconName, PillButton, SectionTitle, Stepper, T, Toggle, styles } from '../../shared/components/ui';
 
 export default function Perfil() {
   const router = useRouter();
   const { profile, sessions, measurements, setProfile, setPrefs } = useApp();
   const [voiceName, setVoiceName] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
   useEffect(() => {
     let alive = true;
     loadVoice()
@@ -38,7 +41,7 @@ export default function Perfil() {
         <View style={[styles.row, { gap: space.md }]}>
           <Avatar size={72} />
           <View style={{ flex: 1, gap: 4 }}>
-            <T v="headlineLg">{profile.name}</T>
+            <T v="headlineLg">{profile.name.trim() || 'Seu perfil'}</T>
             <Badge label={`${LEVEL_LABEL[profile.level]} • ${GOAL_LABEL[profile.goal]}`} tone="primary" />
             <T v="bodySm" color={colors.textSubtle}>{profile.modalities.map((m) => MODALITY_LABEL[m]).join(' • ')}</T>
           </View>
@@ -52,15 +55,15 @@ export default function Perfil() {
 
       <SectionTitle title="Antropometria & Composição" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-        <Metric label="PESO ATUAL" value={num(w, 1)} unit="kg" delta={weight30} sub={`Meta: ${num(profile.targetWeightKg, 1)} kg`} />
-        <Metric label="ALTURA" value={num(profile.heightCm / 100, 2)} unit="m" sub={`IMC ${num(imc, 1)} • ${bmiCategory(imc)}`} />
-        <Metric label="% GORDURA" value={num(last?.bodyFatPct ?? 0, 1)} unit="%" delta={fat30} accent bar={(last?.bodyFatPct ?? 0) / 30} />
-        <Metric label="MASSA MUSCULAR" value={num(last?.muscleMassKg ?? 0, 1)} unit="kg" sub={w ? `${num(((last?.muscleMassKg ?? 0) / w) * 100, 1)}% do peso` : undefined} />
+        <Metric label="PESO ATUAL" value={w ? num(w, 1) : '—'} unit={w ? 'kg' : ''} delta={weight30} sub={profile.targetWeightKg ? `Meta: ${num(profile.targetWeightKg, 1)} kg` : 'Sem meta definida'} />
+        <Metric label="ALTURA" value={num(profile.heightCm / 100, 2)} unit="m" sub={imc ? `IMC ${num(imc, 1)} • ${bmiCategory(imc)}` : 'IMC após registrar o peso'} />
+        <Metric label="% GORDURA" value={last?.bodyFatPct != null ? num(last.bodyFatPct, 1) : '—'} unit={last?.bodyFatPct != null ? '%' : ''} delta={fat30} accent bar={last?.bodyFatPct != null ? last.bodyFatPct / 30 : undefined} />
+        <Metric label="MASSA MUSCULAR" value={last?.muscleMassKg != null ? num(last.muscleMassKg, 1) : '—'} unit={last?.muscleMassKg != null ? 'kg' : ''} sub={w && last?.muscleMassKg != null ? `${num((last.muscleMassKg / w) * 100, 1)}% do peso` : undefined} />
       </View>
       <Card onPress={() => router.push('/corpo')} style={[styles.rowBetween, { marginBottom: space.xl }]}>
         <View style={[styles.row, { gap: 12 }]}>
           <Icon name="clipboard-pulse-outline" size={24} color={colors.primary} />
-          <T v="labelLg">Atualizar Avaliação Física & Bioimpedância</T>
+          <T v="labelLg">{last ? 'Atualizar Avaliação Física & Bioimpedância' : 'Registrar minha primeira avaliação'}</T>
         </View>
         <Icon name="chevron-right" size={22} color={colors.textMuted} />
       </Card>
@@ -91,18 +94,18 @@ export default function Perfil() {
             <T v="labelLg">Treinos por semana</T>
             <T v="bodySm" color={colors.textMuted}>Meta de consistência da Home</T>
           </View>
-          <Stepper value={profile.weeklyTarget} min={1} onChange={(v) => setProfile({ weeklyTarget: Math.min(7, v) })} />
+          <Stepper name="Treinos por semana" value={profile.weeklyTarget} min={1} max={7} onChange={(v) => setProfile({ weeklyTarget: Math.min(7, v) })} />
         </View>
         <View style={styles.rowBetween}>
           <View style={{ flex: 1 }}>
             <T v="labelLg">Descanso padrão entre séries</T>
             <T v="bodySm" color={colors.textMuted}>Usado em treinos criados</T>
           </View>
-          <Stepper value={profile.prefs.defaultRestS} min={15} step={15} format={(v) => `${v}s`} onChange={(v) => setPrefs({ defaultRestS: v })} />
+          <Stepper name="Descanso padrão" value={profile.prefs.defaultRestS} min={15} max={600} step={15} format={(v) => `${v}s`} onChange={(v) => setPrefs({ defaultRestS: v })} />
         </View>
         <View style={styles.rowBetween}>
           <T v="labelLg">Peso meta</T>
-          <Stepper value={profile.targetWeightKg} min={40} step={0.5} format={(v) => num(v, 1)} onChange={(v) => setProfile({ targetWeightKg: v })} />
+          <Stepper name="Peso meta" value={profile.targetWeightKg || Math.round(w || 70)} min={40} max={250} step={0.5} format={(v) => (profile.targetWeightKg ? num(v, 1) : '—')} onChange={(v) => setProfile({ targetWeightKg: v })} />
         </View>
         <View style={{ gap: 8 }}>
           <T v="labelLg">Modalidades praticadas</T>
@@ -139,24 +142,45 @@ export default function Perfil() {
             <Icon name="speedometer" size={22} color={colors.primary} />
             <T v="labelLg">Velocidade da voz</T>
           </View>
-          <Stepper value={profile.prefs.ttsRate} min={0.5} step={0.1} format={(v) => `${num(v, 1)}x`} onChange={(v) => setPrefs({ ttsRate: Math.min(2, v) })} />
+          <Stepper name="Velocidade da voz" value={profile.prefs.ttsRate} min={0.5} max={2} step={0.1} format={(v) => `${num(v, 1)}x`} onChange={(v) => setPrefs({ ttsRate: Math.min(2, v) })} />
         </Card>
       </View>
 
-      <Pressable
-        onPress={() => {
-          const ok = Platform.OS === 'web' ? globalThis.confirm?.('Apagar todo o histórico local e recriar os dados de demonstração?') ?? true : true;
-          if (ok) {
-            useApp.getState().resetAll();
-            useApp.getState().ensureSeed();
-          }
-        }}
-        style={[styles.row, { gap: 8, justifyContent: 'center', padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface }]}
-      >
-        <Icon name="restore" size={20} color={colors.danger} />
-        <T v="labelLg" color={colors.danger}>Restaurar dados de demonstração</T>
+      {/* Opção discreta para testes: volta ao estado de instalação nova */}
+      <Pressable onPress={() => setResetOpen(true)} accessibilityRole="button" style={[styles.row, { gap: 6, justifyContent: 'center', padding: 12 }]}>
+        <Icon name="restore" size={16} color={colors.textMuted} />
+        <T v="labelMd" color={colors.textMuted}>Resetar dados do aplicativo</T>
       </Pressable>
-      <T v="bodySm" color={colors.textMuted} style={{ textAlign: 'center', marginTop: 12 }}>Treine v1.0 (MVP) • Dados salvos offline neste dispositivo</T>
+      <T v="bodySm" color={colors.textMuted} style={{ textAlign: 'center', marginTop: 4 }}>Treine v1.0 (MVP) • Dados salvos offline neste dispositivo</T>
+
+      <Modal transparent visible={resetOpen} animationType="fade" onRequestClose={() => setResetOpen(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'center', padding: space.lg }} onPress={() => !resetting && setResetOpen(false)}>
+          <Pressable style={{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: space.lg, gap: 12 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="restore-alert" size={26} color={colors.danger} />
+            </View>
+            <T v="headlineMd">Resetar dados do aplicativo?</T>
+            <T v="bodyMd" color={colors.textSubtle}>
+              Apaga seu perfil, rotinas, histórico de treinos, fotos, medidas, agenda e avisos — o app volta ao estado de instalação nova. Os exercícios e os treinos prontos da aba Explorar continuam disponíveis.
+            </T>
+            <T v="bodySm" color={colors.danger}>Essa ação não pode ser desfeita.</T>
+            <PillButton
+              label={resetting ? 'Resetando…' : 'Apagar tudo e recomeçar'}
+              icon="delete-outline"
+              variant="danger"
+              disabled={resetting}
+              onPress={async () => {
+                setResetting(true);
+                await resetAppData();
+                setResetting(false);
+                setResetOpen(false);
+                router.replace('/boas-vindas');
+              }}
+            />
+            <PillButton label="Cancelar" variant="secondary" disabled={resetting} onPress={() => setResetOpen(false)} />
+          </Pressable>
+        </Pressable>
+      </Modal>
     </Screen>
   );
 }

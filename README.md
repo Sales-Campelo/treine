@@ -15,7 +15,7 @@ npm test              # FSM do timer + algoritmo de fadiga
 npx tsc --noEmit
 ```
 
-Os dados ficam salvos offline no dispositivo. No primeiro uso o app gera ~5 semanas de histórico de demonstração, que pode ser restaurado em Perfil.
+Os dados ficam salvos offline no dispositivo. O app abre como uma instalação nova: um onboarding rápido (nome, peso, altura e objetivo) e depois Home, histórico, medidas e mapa de fadiga vazios. Os treinos prontos ficam na aba **Explorar** (dá para treinar direto ou copiar para as suas rotinas). Para testes, **Perfil → Resetar dados do aplicativo** volta ao estado de instalação nova; catálogos e treinos prontos não são apagados.
 
 TTS, sons em segundo plano, vibração e notificações de fim de descanso precisam de um aparelho real (Expo Go ou `npx expo run:android|ios`). No navegador eles funcionam apenas em parte.
 

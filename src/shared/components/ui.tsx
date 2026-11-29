@@ -1,8 +1,9 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { ComponentProps, ReactNode } from 'react';
-import { Pressable, PressableProps, StyleProp, StyleSheet, Switch, Text, TextProps, TextStyle, View, ViewStyle } from 'react-native';
-import { colors, font, glow, radius, space, type } from '../../core/theme/tokens';
+import React, { ComponentProps, ReactNode, useState } from 'react';
+import { Platform, Pressable, PressableProps, StyleProp, StyleSheet, Switch, Text, TextInput, TextProps, TextStyle, View, ViewStyle } from 'react-native';
+import { decimalsOf, editableText, parseNumberInput } from '../../core/utils/numberInput';
+import { colors, FIT_ONE_LINE_FROM, font, glow, radius, scaleTextStyle, space, type } from '../../core/theme/tokens';
 import { Modality } from '../../core/domain/types';
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -19,8 +20,12 @@ export const MODALITY_ICON: Record<Modality, IconName> = {
 // ------------------------------------------------------------------ Texto
 type Variant = keyof typeof type;
 export function T({ v = 'bodyMd', color, style, children, ...rest }: TextProps & { v?: Variant; color?: string }) {
+  // Escala global (-5 px em títulos/números): aplicada sobre o estilo final, tokens + overrides inline.
+  const flat = scaleTextStyle(StyleSheet.flatten([type[v], color ? { color } : null, style]) as TextStyle);
+  // Números de destaque grandes nunca quebram linha: encolhem para caber (telas pequenas).
+  const fit = rest.numberOfLines == null && (flat.fontSize ?? 0) >= FIT_ONE_LINE_FROM ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 } : null;
   return (
-    <Text {...rest} style={[type[v], color ? { color } : null, style]}>
+    <Text {...fit} {...rest} style={flat}>
       {children}
     </Text>
   );
@@ -140,15 +145,108 @@ export function StatTile({ icon, label, value, sub, accent, style }: { icon?: Ic
   );
 }
 
-export function Stepper({ value, onChange, step = 1, min = -Infinity, format = (v: number) => String(v), label, compact }: { value: number; onChange: (v: number) => void; step?: number; min?: number; format?: (v: number) => string; label?: string; compact?: boolean }) {
+/**
+ * Número tocável: um toque abre o teclado numérico do celular para digitar o valor exato.
+ * Confirmar (OK/Enter ou sair do campo) valida: vazio/NaN volta ao valor anterior; fora da faixa é limitado.
+ */
+export function EditableNumber({
+  value, onChange, format = (v: number) => String(v), min = 0, max = Infinity, decimals = 0, label, v = 'headlineMd', style, editable = true,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  format?: (v: number) => string;
+  min?: number;
+  max?: number;
+  decimals?: number;
+  label?: string;
+  v?: Variant;
+  style?: StyleProp<TextStyle>;
+  editable?: boolean;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const textStyle = scaleTextStyle(StyleSheet.flatten([type[v], { textAlign: 'center', fontVariant: ['tabular-nums'] }, style]) as TextStyle);
+  const commit = () => {
+    if (text == null) return;
+    const n = parseNumberInput(text, { min, max, decimals });
+    setText(null);
+    if (n != null && n !== value) onChange(n);
+  };
+  if (text != null) {
+    return (
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        onSubmitEditing={commit}
+        onBlur={commit}
+        autoFocus
+        selectTextOnFocus
+        returnKeyType="done"
+        keyboardType={min < 0 ? (Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric') : decimals > 0 ? 'decimal-pad' : 'number-pad'}
+        maxLength={9}
+        accessibilityLabel={`Digite ${label ?? 'o valor'}`}
+        style={[textStyle, { color: colors.onSurface, paddingVertical: 2, paddingHorizontal: 6, borderBottomWidth: 2, borderColor: colors.primary, backgroundColor: colors.surfaceHigh, borderRadius: 6 }]}
+      />
+    );
+  }
+  return (
+    <Pressable
+      disabled={!editable}
+      onPress={() => setText(editableText(value, decimals))}
+      accessibilityRole="button"
+      accessibilityLabel={`${label ?? 'Valor'}: ${format(value)}. Toque para digitar`}
+      hitSlop={6}
+      style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, borderBottomWidth: editable ? 1 : 0, borderStyle: 'dashed', borderColor: colors.outlineVariant })}
+    >
+      <Text style={textStyle} numberOfLines={1}>{format(value)}</Text>
+    </Pressable>
+  );
+}
+
+/**
+ * Seletor numérico: − / + para ajuste fino e toque no número para digitar o valor exato.
+ * `min` padrão 0 (sem negativos); campos que aceitam negativo declaram `min` < 0.
+ * `editable={false}` quando o valor já aparece (e é editável) em outro lugar da tela.
+ */
+export function Stepper({
+  value, onChange, step = 1, min = 0, max = Infinity, format = (v: number) => String(v), label, compact, editable = true, decimals, name,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  step?: number;
+  min?: number;
+  max?: number;
+  format?: (v: number) => string;
+  label?: string;
+  compact?: boolean;
+  editable?: boolean;
+  decimals?: number;
+  /** Nome para leitor de tela quando o rótulo visível está fora do seletor. */
+  name?: string;
+}) {
   const btn = compact ? 30 : 36;
+  const a11y = label ?? name;
+  const dec = decimals ?? Math.max(decimalsOf(step), step % 1 ? 1 : 0);
+  const clamp = (x: number) => Math.min(max, Math.max(min, +x.toFixed(2)));
   return (
     <View style={{ alignItems: 'center', gap: 4 }}>
       {label && <T v="labelMd" color={colors.textMuted} numberOfLines={1}>{label}</T>}
       <View style={[styles.row, { gap: compact ? 4 : 10 }]}>
-        <IconButton icon="minus" size={btn} bg={colors.surfaceHighest} onPress={() => onChange(Math.max(min, +(value - step).toFixed(2)))} label={`Diminuir ${label ?? ''}`} />
-        <T v={compact ? 'labelLg' : 'headlineMd'} style={{ minWidth: compact ? 34 : 56, textAlign: 'center', fontVariant: ['tabular-nums'], fontSize: compact ? 16 : undefined }}>{format(value)}</T>
-        <IconButton icon="plus" size={btn} bg={colors.surfaceHighest} onPress={() => onChange(+(value + step).toFixed(2))} label={`Aumentar ${label ?? ''}`} />
+        <IconButton icon="minus" size={btn} bg={colors.surfaceHighest} onPress={() => onChange(clamp(value - step))} label={`Diminuir ${a11y ?? ''}`} />
+        <View style={{ minWidth: compact ? 34 : 56, alignItems: 'center' }}>
+          <EditableNumber
+            value={value}
+            onChange={onChange}
+            format={format}
+            min={min}
+            max={max}
+            decimals={dec}
+            label={a11y}
+            v={compact ? 'labelLg' : 'headlineMd'}
+            style={compact ? { fontSize: 16 } : undefined}
+            editable={editable}
+          />
+        </View>
+        <IconButton icon="plus" size={btn} bg={colors.surfaceHighest} onPress={() => onChange(clamp(value + step))} label={`Aumentar ${a11y ?? ''}`} />
       </View>
     </View>
   );

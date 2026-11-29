@@ -1,0 +1,135 @@
+import { EXERCISES } from '../../catalog/exercises';
+import { MARTIAL_PROGRAMS } from '../../catalog/martial/programs';
+import { STRIKES } from '../../catalog/martial/strikes';
+import { TEMPLATE_BY_ID, TEMPLATE_ROUTINES } from '../../catalog/seedRoutines';
+import { nextWorkout, plannedOn, queueOf } from '../../domain/routinePlan';
+import { adoptedFrom, cloneTemplate } from '../../domain/templates';
+import { Routine } from '../../domain/types';
+import { computeFatigue } from '../../../features/fatigue/fatigue';
+import { buildNotices, hasUnread } from '../../../features/notices/notices';
+import { summarize } from '../../../features/report/summary';
+import { deltas, streakDays } from '../../../features/body/metrics';
+import { APP_STATE_VERSION, firstName, freshUserData, isOnboarded, migrateAppState, NEW_USER_PROFILE } from '../initialState';
+
+const NOW = new Date(2026, 10, 29, 10).getTime();
+
+describe('instalação nova: estado do usuário zerado', () => {
+  const st = freshUserData();
+
+  it('sem perfil preenchido, rotinas, histórico, medidas, agenda nem avisos lidos', () => {
+    expect(st.profile.name).toBe('');
+    expect(isOnboarded(st.profile)).toBe(false);
+    expect(st.profile.targetWeightKg).toBe(0);
+    expect(st.routines).toEqual([]);
+    expect(st.sessions).toEqual([]);
+    expect(st.measurements).toEqual([]);
+    expect(st.schedule).toEqual([]);
+    expect(st.activeRoutineId).toBeUndefined();
+    expect(st.noticesSeenAt).toBe(0);
+  });
+
+  it('cada chamada devolve uma cópia (reset não compartilha referências)', () => {
+    const a = freshUserData();
+    a.profile.modalities.push('strength');
+    a.profile.prefs.tts = false;
+    expect(NEW_USER_PROFILE.modalities).toHaveLength(3);
+    expect(NEW_USER_PROFILE.prefs.tts).toBe(true);
+  });
+
+  it('mapa de fadiga: 100% dos músculos recuperados (0%)', () => {
+    const f = Object.values(computeFatigue(st.sessions, 70, NOW));
+    expect(f.length).toBeGreaterThan(10);
+    for (const m of f) {
+      expect(m.pct).toBe(0);
+      expect(m.state).toBe('recovered');
+      expect(m.hoursToRecover).toBe(0);
+    }
+  });
+
+  it('sino: nenhum aviso não lido (o lembrete de peso só vence em 7 dias)', () => {
+    const notices = buildNotices({ now: NOW, routines: st.routines, sessions: st.sessions, schedule: st.schedule, measurements: st.measurements });
+    expect(notices.every((n) => n.kind === 'weight')).toBe(true);
+    expect(hasUnread(notices, st.noticesSeenAt, NOW)).toBe(false);
+  });
+
+  it('Home/agenda/resumos sem dados não quebram (sem undefined/NaN)', () => {
+    expect(nextWorkout(st.routines, st.sessions, st.schedule, NOW, undefined)).toBeUndefined();
+    expect(plannedOn(NOW, st.routines, st.schedule, NOW)).toEqual([]);
+    expect(streakDays([])).toBe(0);
+    expect(deltas([])).toEqual({ last: undefined, prev: undefined, weight30: 0, fat30: 0 });
+    const s = summarize([], 'strength', 0, 70);
+    for (const v of Object.values(s)) if (typeof v === 'number') expect(Number.isFinite(v)).toBe(true);
+    expect(firstName(st.profile)).toBe('');
+    expect(firstName({ ...st.profile, name: '  Ana  Souza ' })).toBe('Ana');
+  });
+
+  it('conteúdo do app continua: catálogos, golpes e treinos prontos', () => {
+    expect(EXERCISES.filter((e) => e.modality === 'strength')).toHaveLength(150);
+    expect(EXERCISES.filter((e) => e.modality === 'calisthenics')).toHaveLength(150);
+    expect(Object.keys(STRIKES)).toHaveLength(19);
+    expect(MARTIAL_PROGRAMS).toHaveLength(5);
+    expect(TEMPLATE_ROUTINES.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('migração do armazenamento local (v5: fim da demo)', () => {
+  const oldDemo = {
+    profile: { ...NEW_USER_PROFILE, name: 'Sales', heightCm: 181, targetWeightKg: 84 },
+    routines: [{ id: 'x', name: 'Treino dos deuses', modality: 'strength', goal: 'hypertrophy', tag: 'Personalizado', description: '', days: [] } as Routine, ...TEMPLATE_ROUTINES],
+    sessions: [{ id: 's1' }],
+    measurements: [{ id: 'm1', weightKg: 84 }],
+    schedule: [{ id: 'sc1' }],
+    activeRoutineId: 'x',
+    noticesSeenAt: 123,
+    seededAt: 999,
+  };
+
+  it('instalação anterior (v4) volta ao estado de usuário novo', () => {
+    const m = migrateAppState(oldDemo, 4) as ReturnType<typeof freshUserData> & { seededAt?: number };
+    expect(m).toMatchObject(freshUserData());
+    expect(m.routines).toEqual([]);
+    expect(m.seededAt).toBeUndefined();
+    expect(isOnboarded(m.profile)).toBe(false);
+  });
+
+  it('a partir da v5 os dados reais do usuário são preservados', () => {
+    const real = { ...freshUserData(), routines: [oldDemo.routines[0]], profile: { ...NEW_USER_PROFILE, name: 'Ana', onboardedAt: 1 } };
+    expect(migrateAppState(real, APP_STATE_VERSION)).toBe(real);
+  });
+});
+
+describe('treinos prontos → "Usar esta rotina"', () => {
+  let n = 0;
+  const id = () => `id${++n}`;
+
+  it('cria uma cópia independente, com ids novos e fila montada', () => {
+    const t = TEMPLATE_BY_ID.r_hipertrofia;
+    const copy = cloneTemplate(t, id);
+    expect(copy.id).not.toBe(t.id);
+    expect(copy.templateId).toBe(t.id);
+    expect(copy.name).toBe(t.name);
+    expect(copy.days).toHaveLength(t.days.length);
+    const ids = [copy.id, ...copy.days.map((d) => d.id), ...copy.days.flatMap((d) => d.items.map((i) => i.id))];
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.some((x) => t.days.some((d) => d.id === x))).toBe(false);
+    expect(queueOf(copy).map((d) => d.name)).toEqual(t.days.map((d) => d.name));
+    // editar a cópia não altera o modelo
+    if (copy.days[0].items[0].prescription.kind === 'strength') copy.days[0].items[0].prescription.sets[0].kg = 999;
+    expect(t.days[0].items[0].prescription.kind === 'strength' && t.days[0].items[0].prescription.sets[0].kg).not.toBe(999);
+  });
+
+  it('ciclos (circuitos) mantêm o agrupamento com um id novo', () => {
+    const t = TEMPLATE_ROUTINES.find((r) => r.days.some((d) => d.items.some((i) => i.circuit)))!;
+    const copy = cloneTemplate(t, id);
+    const day = copy.days.find((d) => d.items.some((i) => i.circuit))!;
+    const cids = new Set(day.items.filter((i) => i.circuit).map((i) => i.circuit!.id));
+    expect(cids.size).toBe(1);
+    expect([...cids][0]).not.toBe('c_fullbody');
+  });
+
+  it('identifica a cópia já criada a partir do modelo', () => {
+    const copy = cloneTemplate(TEMPLATE_BY_ID.r_boxe, id);
+    expect(adoptedFrom([copy], 'r_boxe')?.id).toBe(copy.id);
+    expect(adoptedFrom([copy], 'r_cali')).toBeUndefined();
+  });
+});

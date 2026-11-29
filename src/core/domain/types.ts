@@ -237,6 +237,8 @@ export interface Routine {
   days: RoutineDay[];
   /** Itens de mais de uma modalidade; `modality` = modalidade do primeiro item. */
   isHybrid?: boolean;
+  /** Criada a partir de um treino pronto da aba Explorar (id do modelo). */
+  templateId?: string;
 }
 
 /** Treino agendado para uma data (início do dia, epoch ms). */
@@ -343,5 +345,7 @@ export interface Profile {
   weeklyTarget: number;
   targetWeightKg: number;
   modalities: Modality[];
+  /** Quando o onboarding foi concluído (ou pulado). Ausente = primeira abertura. */
+  onboardedAt?: number;
   prefs: { tts: boolean; ttsRate: number; haptics: boolean; sounds: boolean; defaultRestS: number; reminders: boolean };
 }

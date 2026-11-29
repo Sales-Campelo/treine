@@ -9,10 +9,11 @@ import {
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useApp } from '../core/store/appStore';
 import { colors } from '../core/theme/tokens';
+import { BrandSplash } from '../shared/components/BrandSplash';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -32,20 +33,17 @@ export default function RootLayout() {
   const hydrated = useApp((s) => s.hydrated);
   const ready = (fontsLoaded || !!fontError) && hydrated;
 
-  useEffect(() => {
-    if (hydrated) useApp.getState().ensureSeed();
-  }, [hydrated]);
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => undefined);
-  }, [ready]);
+  // Abertura com o pôster + barra de progresso (a splash nativa é escondida por ela).
+  const [introDone, setIntroDone] = useState(false);
 
-  if (!ready) return null;
   return (
     <SafeAreaProvider>
+      {ready && (
       <ThemeProvider value={theme}>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="boas-vindas" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="player/[sessionId]" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="relatorio/[sessionId]" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="calendario" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
@@ -54,6 +52,8 @@ export default function RootLayout() {
           <Stack.Screen name="rotina/[routineId]/divisao" options={{ animation: 'slide_from_bottom' }} />
         </Stack>
       </ThemeProvider>
+      )}
+      {!introDone && <BrandSplash ready={ready} onDone={() => setIntroDone(true)} />}
     </SafeAreaProvider>
   );
 }
