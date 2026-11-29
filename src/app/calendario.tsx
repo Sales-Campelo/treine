@@ -5,11 +5,15 @@ import { useApp } from '../core/store/appStore';
 import { colors, radius, space } from '../core/theme/tokens';
 import { sameDay, startOfDay } from '../core/utils/format';
 import { SessionRow } from '../features/workouts/SessionRow';
+import { PlannedWorkout, plannedOn, weekdaysLabel } from '../core/domain/routinePlan';
 import { MonthCalendar } from '../shared/components/MonthCalendar';
 import { EmptyState, Screen, StackHeader } from '../shared/components/Screen';
 import { Badge, Card, Icon, IconButton, MODALITY_ICON, PillButton, T, styles } from '../shared/components/ui';
 
-/** Calendário mensal: histórico de treinos feitos + treinos agendados, com agendamento por data. */
+/**
+ * Calendário mensal: histórico de treinos feitos + treinos previstos.
+ * Previstos = agendamentos avulsos por data (removíveis) + divisões com dias fixos da semana (Cenário A).
+ */
 export default function Calendario() {
   const router = useRouter();
   const { date } = useLocalSearchParams<{ date?: string }>();
@@ -31,7 +35,13 @@ export default function Calendario() {
   const monthStart = new Date(cursor.y, cursor.m, 1).getTime();
   const monthEnd = new Date(cursor.y, cursor.m + 1, 1).getTime();
   const done = sessions.filter((s) => s.status === 'completed' && (selected ? sameDay(s.startedAt, selected) : s.startedAt >= monthStart && s.startedAt < monthEnd));
-  const planned = schedule.filter((s) => (selected ? s.date === selected : s.date >= monthStart && s.date < monthEnd));
+  // Dia selecionado: avulsos + dias fixos. Mês inteiro: só avulsos (os fixos aparecem no resumo abaixo).
+  const planned: PlannedWorkout[] = selected
+    ? plannedOn(selected, routines, schedule, today)
+    : schedule
+        .filter((s) => s.date >= monthStart && s.date < monthEnd)
+        .flatMap((s) => plannedOn(s.date, routines, [s]).filter((p) => p.source === 'date'));
+  const fixedAll = routines.flatMap((r) => r.days.filter((d) => d.weekdays?.length).map((d) => ({ r, d })));
   const canSchedule = selected != null && selected >= today;
   const rawLabel = selected
     ? new Date(selected).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -45,7 +55,7 @@ export default function Calendario() {
           year={cursor.y}
           month={cursor.m}
           sessions={sessions}
-          schedule={schedule}
+          isPlanned={(t) => plannedOn(t, routines, schedule, today).length > 0}
           selected={selected}
           today={today}
           onSelect={setSelected}
@@ -61,23 +71,24 @@ export default function Calendario() {
 
       {planned.length > 0 && (
         <View style={{ gap: 10, marginBottom: space.lg }}>
-          <T v="labelLg" color={colors.textSubtle}>AGENDADOS</T>
+          <T v="labelLg" color={colors.textSubtle}>PREVISTOS</T>
           {planned.map((p) => {
-            const routine = routines.find((r) => r.id === p.routineId);
-            const day = routine?.days.find((d) => d.id === p.dayId);
-            if (!routine || !day) return null;
-            const completed = sessions.some((s) => s.status === 'completed' && s.routineDayId === p.dayId && sameDay(s.startedAt, p.date));
+            const { routine, day } = p;
+            const completed = sessions.some((s) => s.status === 'completed' && s.routineDayId === day.id && sameDay(s.startedAt, p.date));
             const past = p.date < today;
+            const fixed = p.source === 'weekday';
+            const dayKinds = [...new Set(day.items.map((i) => i.prescription.kind))];
             return (
-              <Card key={p.id} style={[styles.row, { gap: 12, borderColor: past ? colors.border : colors.primary, borderStyle: 'dashed' }]}>
+              <Card key={`${p.source}:${p.scheduleId ?? day.id}:${p.date}`} style={[styles.row, { gap: 12, borderColor: past ? colors.border : colors.primary, borderStyle: fixed ? 'solid' : 'dashed' }]}>
                 <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={routine.isHybrid ? 'shuffle-variant' : MODALITY_ICON[routine.modality]} size={22} color={colors.primary} />
+                  <Icon name={dayKinds.length > 1 ? 'shuffle-variant' : MODALITY_ICON[dayKinds[0] ?? routine.modality]} size={22} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="labelLg" numberOfLines={1}>{day.name}</T>
                   <T v="bodySm" color={colors.textMuted}>
                     {new Date(p.date).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })} • ~{day.estMinutes} min
                   </T>
+                  {fixed && <Badge label={`Dia fixo • ${weekdaysLabel(day.weekdays)}`} tone="primary" />}
                 </View>
                 {completed ? (
                   <Badge label="Feito" tone="success" />
@@ -86,12 +97,31 @@ export default function Calendario() {
                 ) : (
                   <View style={[styles.row, { gap: 6 }]}>
                     <IconButton icon="play" size={36} bg={colors.primary} color={colors.bg} label="Abrir treino" onPress={() => router.push({ pathname: '/treino/[routineId]', params: { routineId: routine.id, day: day.id } })} />
-                    <IconButton icon="close" size={36} bg={colors.surfaceHigh} label="Remover agendamento" onPress={() => unschedule(p.id)} />
+                    {fixed ? (
+                      <IconButton icon="cog-outline" size={36} bg={colors.surfaceHigh} label="Editar dias do treino" onPress={() => router.push({ pathname: '/rotina/[routineId]/divisao', params: { routineId: routine.id, dayId: day.id } })} />
+                    ) : (
+                      <IconButton icon="close" size={36} bg={colors.surfaceHigh} label="Remover agendamento" onPress={() => p.scheduleId && unschedule(p.scheduleId)} />
+                    )}
                   </View>
                 )}
               </Card>
             );
           })}
+        </View>
+      )}
+
+      {!selected && fixedAll.length > 0 && (
+        <View style={{ gap: 8, marginBottom: space.lg }}>
+          <T v="labelLg" color={colors.textSubtle}>DIAS FIXOS DA SEMANA</T>
+          {fixedAll.map(({ r, d }) => (
+            <View key={d.id} style={[styles.rowBetween, { backgroundColor: colors.surface, borderRadius: radius.md, padding: 12, gap: 10 }]}>
+              <View style={{ flex: 1 }}>
+                <T v="labelLg" numberOfLines={1}>{d.name}</T>
+                <T v="bodySm" color={colors.textMuted} numberOfLines={1}>{r.name}</T>
+              </View>
+              <Badge label={weekdaysLabel(d.weekdays)} tone="primary" />
+            </View>
+          ))}
         </View>
       )}
 

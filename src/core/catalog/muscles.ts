@@ -23,6 +23,29 @@ export const MUSCLES: Record<MuscleId, MuscleGroup> = {
 
 export const MUSCLE_IDS = Object.keys(MUSCLES) as MuscleId[];
 
+/**
+ * Nomes de grupo muscular usados nos JSONs de catálogo (PT) → músculos do mapa de fadiga.
+ * Compartilhado por musculação (`grupo_muscular_primario`) e artes marciais (`impacto_muscular`).
+ */
+export const PT_MUSCLE_MAP: Record<string, MuscleId[]> = {
+  Peitoral: ['chest'],
+  Ombros: ['front_delts', 'side_delts'],
+  'Tríceps': ['triceps'],
+  'Bíceps': ['biceps'],
+  'Antebraços': ['forearms'],
+  Costas: ['lats', 'upper_back'],
+  'Trapézio': ['traps'],
+  Lombar: ['lower_back'],
+  'Abdômen': ['abs'],
+  'Oblíquos': ['obliques'],
+  'Quadríceps': ['quads'],
+  'Posteriores de Coxa': ['hamstrings'],
+  'Glúteos': ['glutes'],
+  Adutores: ['adductors'],
+  Abdutores: ['glutes'],
+  Panturrilhas: ['calves'],
+};
+
 /** Grupos amigáveis usados em filtros/gráficos. */
 export const MUSCLE_FAMILIES: { id: string; name: string; muscles: MuscleId[] }[] = [
   { id: 'chest', name: 'Peito', muscles: ['chest'] },

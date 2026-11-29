@@ -79,11 +79,28 @@ Regras: `core/` não importa `features/`; a FSM e o algoritmo de fadiga são **f
 
 | Situação | Comportamento |
 |---|---|
-| App em primeiro plano | `setInterval` de 200 ms → `dispatch(TICK)`. A FSM emite `Effect[]` e `runEffects` toca o som pré-carregado (`createAudioPlayer`, reuso com `seekTo(0)`), fala com `Speech.speak(text, { language: 'pt-BR', rate })` e vibra. |
+| App em primeiro plano | `setInterval` de 200 ms → `dispatch(TICK)`. A FSM emite `Effect[]` e `runEffects` toca o som pré-carregado (`createAudioPlayer`, reuso com `seekTo(0)`), fala pelo serviço `core/audio/voice.ts` (**só em Artes Marciais**) e vibra. |
 | Modo silencioso (iOS) | `setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'duckOthers' })`: a música do usuário abaixa durante o gongo e a voz. |
 | Tela bloqueada / background | Ao sair do foreground, `schedulePhaseAlerts()` agenda **notificações locais** para as próximas 6 transições automáticas (fim do descanso, início do round N, fim do treino). Ao voltar, elas são canceladas e o `TICK` faz *catch-up* **sem tocar áudio atrasado** (cues com mais de 1,5 s de atraso são descartados). |
 | Wakelock | `useKeepAwake` enquanto o player está montado. No uso real com luvas o app fica em foreground e o TTS narra tudo. |
 | Limitação conhecida | Com a tela bloqueada, **as falas de combo no meio do round não tocam** (JS suspenso). Solução V2: gerar com antecedência uma **faixa de áudio do round** (TTS → arquivo + gongos) e tocá-la como mídia de background com `setActiveForLockScreen`. Esse é o padrão dos apps de timer de luta. |
+
+**Áudio por modalidade:**
+- **Artes Marciais:** voz (golpes e combos) + gongo + bipes.
+- **Musculação e Calistenia:** **sem voz**, só efeitos sonoros:
+  - sino ao começar a próxima série;
+  - aviso aos 10 s e bipes nos 3 s finais do descanso;
+  - bipes nos 3 s antes da meta da isometria e sino ao atingi-la;
+  - gongo de conclusão.
+- A regra está nos planos (`plans.ts`): só `buildMartialPlan` emite `speak`. A FSM fala "Treino concluído" apenas quando `planHasVoice(plan)`. Testes varrem todos os planos de musculação e calistenia (séries, isometria, ciclo, EMOM, AMRAP) e garantem que nenhum fala.
+
+**Qualidade da voz (`voice.ts` + `voiceSelect.ts`, funções puras testadas):**
+- **Escolha automática** em `getAvailableVoicesAsync()`. A pontuação de naturalidade, em ordem: Neural/Natural/Online (Edge: *Microsoft Francisca/Antonio Online (Natural)*) > Enhanced/Premium (iOS: *Luciana*) > Google (*Google português do Brasil*) > voz de rede do Android (`pt-br-x-…-network`) > nomes conhecidos > padrão. Vozes compactas ou eSpeak são penalizadas. pt-PT só entra se não houver pt-BR.
+- A voz escolhida aparece no Perfil, com o botão **Testar voz**.
+- **Ritmo de treinador:** `rate = 1,08 × ajuste do Perfil` (limitado a 0,6–1,6) e `pitch = 1,0`. Entre golpes há reticências ("Jab... Direto... Cruzado"), e o visor considera essa pausa na sincronia.
+- **Fallback híbrido por golpe:** MP3 pré-gravado em `assets/audio/golpes/` (`jab.mp3`, `cross.mp3`…; `npm run audio:clips` gera o registro com `require` estático) → senão, voz neural pt-BR.
+  - O efeito `speak` carrega `text` + `combo` (códigos), e `speechSegments()` intercala clipes e trechos de voz, juntando os trechos vizinhos numa frase só.
+  - Uma fala nova cancela a anterior.
 
 `app.json` já declara `UIBackgroundModes: ["audio"]`, o plugin `expo-audio` com `enableBackgroundPlayback` e o plugin `expo-notifications`. TTS, sons, haptics e notificações **precisam de development build** (`npx expo run:android|ios`) ou de Expo Go em aparelho físico. No web só há fallback parcial.
 
@@ -256,12 +273,12 @@ stateDiagram-v2
 
 | Gatilho | Musculação | Artes marciais | Calistenia |
 |---|---|---|---|
-| Entrar em trabalho | TTS do nome (1ª série); sino + haptic heavy (próximas) | **gongo** + haptic heavy + TTS "Round N. *callout*" | TTS do nome; sino; EMOM: gongo + "Minuto N" |
-| Durante o trabalho | — | TTS do combo a cada `calloutEveryS` (cue `elapsed`) | **sino + haptic success + "Meta atingida"** ao chegar em `targetMs` |
-| Restam 10 s | aviso duplo + haptic warning (descansos > 15 s) | aviso duplo + haptic warning | idem |
+| Entrar em trabalho | sino + haptic heavy (a partir da 2ª série) | **gongo** + haptic heavy + voz "Round N!" | sino (a partir da 2ª série); EMOM/AMRAP: gongo; AMRAP: sino a cada minuto |
+| Durante o trabalho | — | voz do combo a cada `calloutEveryS` ("Jab... Direto...") | isometria: **bipes nos 3 s antes da meta + sino + haptic success** ao atingi-la |
+| Restam 10 s | aviso + haptic warning (descansos > 15 s) | aviso + bipe a cada segundo até o fim do round | idem musculação |
 | Restam 3, 2, 1 s | bipe | bipe | bipe |
-| Entrar em descanso | haptic medium | sino + "Fim do round N. Descanse." | haptic medium |
-| Fim do plano | gongo + haptic success + TTS | idem | idem |
+| Entrar em descanso | haptic medium | gongo + voz "Fim do round N. Descanse. Próximo: …" | haptic medium |
+| Fim do plano | gongo + haptic success (**sem voz**) | gongo + voz "Treino concluído" | gongo + haptic success (**sem voz**) |
 
 **Regra anti-spam:** num *catch-up* que pula várias fases (app volta do background), só o áudio da transição *corrente* toca. Cues atrasados mais de `STALE_CUE_MS = 1500` ms são marcados como disparados, mas ficam mudos. Se houver várias falas no mesmo tick, `runEffects` fala apenas a última.
 
@@ -270,7 +287,7 @@ stateDiagram-v2
 Todo plano montado por `buildPlan` começa com **um único `PREPARE(10 s)`** ("Prepare-se! Primeiro: …"), em qualquer modalidade. O `START` é disparado pelo botão "Iniciar Treino" do preview, e o player cobre a tela com o `PrepareOverlay`, que pode ser pausado ou pulado.
 
 - **A — Musculação:** `[W(aberto) → R(rest_s)] × séries`, sem descanso após a última série. Entre exercícios usa o `rest_s` da última série. Inputs (kg, reps) ficam em *drafts* por `(bloco, série)`. A edição é feita com **toque longo** no card da série (bottom sheet com reps e kg, e a opção "aplicar às séries seguintes"); séries já concluídas são corrigidas via `updateEntry`. O botão **Pausar Treino** (`PAUSE`/`RESUME`) congela a série, o descanso e o relógio total. Saída: tonelagem `Σ kg × reps`.
-- **B — Artes marciais:** `[W(work_s, auto) → R(rest_s, auto)] × rounds`. O combo de cada round é **fixo da lista** ou **sorteado com PRNG determinístico** (mulberry32, seed = início da sessão), de modo que o plano é reprodutível após restaurar o app. O botão de dado é o **gerador aleatório** (fala um combo na hora) e `freestyle: true` faz rounds livres. A intensidade do round (Técnica 0,6 / Moderada 0,8 / Alta 1,0) alimenta a fadiga.
+- **B — Artes marciais** (detalhes em §5.6): `[W(work_s, auto) → R(rest_s, auto)] × rounds`, com tempos por round quando há `roundPlan`. O combo de cada round é **fixo da lista** ou **sorteado com PRNG determinístico** (mulberry32, seed = início da sessão), de modo que o plano é reprodutível após restaurar o app. O botão de dado é o **gerador aleatório** (fala um combo na hora) e `freestyle: true` faz rounds livres. A intensidade do round (Técnica 0,6 / Moderada 0,8 / Alta 1,0) alimenta a fadiga.
 - **C — Calistenia:** hold = `W(aberto, targetMs)` progressivo com meta, reps = `W(aberto)`. Alterna **Isometria ↔ Repetições** por série, com **Nível** (1–N da árvore) e **Lastro (+kg) / Assistência (−kg)** aplicados da série atual em diante. **EMOM** = `N × W(60 s, auto)` e **AMRAP** = `W(N min)` com cues de minuto (o campo da prescrição se chama `timed`).
 - **C′ — Ciclo (circuito):** itens consecutivos com o mesmo `circuit.id` (`{ rounds, restS }`). `buildCircuitPlan` gera `for volta: for exercício: W(aberto)`, **sem REST entre exercícios**, e um `REST(restS)` só ao fim de cada volta (exceto a última). `ref` carrega `circuitId / circuitRound / circuitPos / circuitSize`, e a entrada fica com `entryIndex = volta − 1`. A view troca "Progressão de séries" pela lista do **Ciclo**, e o botão vira "Próximo exercício" / "Concluir volta".
 - **Híbrido:** uma ficha pode misturar modalidades (`routine.isHybrid`). O player escolhe a view pelo `prescription.kind` do **bloco atual**, então a sessão troca de motor no meio (Supino → Barra fixa → Rounds de boxe). As calorias usam o MET ponderado pela fração de registros de cada modalidade.
@@ -395,9 +412,9 @@ Itens V2 adicionais: editor completo de rotinas (múltiplos dias, reordenar, sup
 
 | Fase | Modalidade | Conteúdo | Arquivos |
 |---|---|---|---|
-| 1 ✅ | Musculação | **150 exercícios** (149 cadastros: o nº 139 "Supino fechado no Smith" é o mesmo do nº 9) em máquinas articuladas, Smith e polias, organizados em 8 grupos (Peitoral 20, Costas 25, Ombros 22, Pernas 35, Panturrilhas 8, Bíceps 16, Tríceps 14, Core 10). Cada um traz músculos (primário/secundário/estabilizador com ativação), nível, equipamento, descanso padrão e uma dica de execução. | `src/core/catalog/strength.ts` |
+| 1 ✅ | Musculação | **150 exercícios** importados de `exercicios_musculacao_maquinas_150.json` (um cadastro por número) em máquinas articuladas, Smith e polias, organizados em 8 grupos (Peitoral 20, Costas 25, Ombros 22, Pernas 35, Panturrilhas 8, Bíceps 16, Tríceps 14, Core 10). Cada um traz músculos (primário/secundário/estabilizador com ativação), nível, equipamento, descanso padrão e uma dica de execução. | `strength.ts` + JSON |
 | 2 ✅ | Calistenia | **150 exercícios de peso corporal** da [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (domínio público), cobrindo peito, costas, ombros, tríceps, core, pernas, pliometria e mobilidade. Cada um tem nome, dica e **passo a passo em português** e **animação** (as fotos da posição inicial e final se alternam com crossfade). | `calisthenics.ts` + `calisthenics/part1–4.ts` (PT), `calisthenics.generated.ts` e `calisthenicsMedia.ts` (gerados) |
-| 3 🔜 | Artes marciais | Movimentos e combos de boxe. | `martial.ts` |
+| 3 ✅ | Artes marciais | 19 golpes atômicos, 5 treinos prontos e 20 combos, do `artes_marciais_catalogo.json`, mais o gerador infinito (§5.6). | `martial.ts`, `martial/` |
 
 **Pipeline de mídia da calistenia:**
 - `scripts/cali/selection.json` lista os 150 IDs curados;
@@ -416,10 +433,155 @@ Itens V2 adicionais: editor completo de rotinas (múltiplos dias, reordenar, sup
 - UUID v5 a partir do slug;
 - `attributes` com grupos, nº do catálogo, passos e chaves de mídia.
 
+**Musculação a partir do JSON:** `src/core/catalog/exercicios_musculacao_maquinas_150.json` é a fonte da verdade dos 150 exercícios.
+- Do JSON vêm o número, o nome, o equipamento ("Máquina Articulada", "Smith", "Máquina", "Polia / Cabo"), o tipo de execução e os grupos primário e secundários.
+- `strength.ts` converte os grupos em músculos do mapa de fadiga pelo `PT_MUSCLE_MAP`, o mesmo mapeamento usado pelo `impacto_muscular` das lutas. O papel do músculo (primário ou secundário) vem do JSON.
+- O cadastro curado complementa o que o JSON não traz: slug estável, nível, descanso, dica, acessórios e o peso fino de ativação. Quando um grupo vale por vários músculos ("Ombros" = deltoides anterior + lateral), ficam só os que o cadastro curado indica.
+- O nº 139, "Supino fechado no Smith (foco em tríceps)", agora é um cadastro próprio (`supino_fechado_smith_triceps`, primário: tríceps), separado do nº 9.
+- 150 testes conferem item a item que o app espelha o JSON.
+
+### 5.5 Rotinas: Rotina → Treinos/Divisões → Exercícios
+
+#### Modelo
+
+| Nível | App (`core/domain/types.ts`) | Supabase | Campos novos (migração `0003_routine_queue.sql`) |
+|---|---|---|---|
+| Rotina (ficha/programa) | `Routine` | `routines` (= *rotinas*) | `comment` (opcional, ≤ 240); `is_active` com **uma rotina ativa por usuário** (índice único parcial) |
+| Treino / divisão (A, B, C…) | `RoutineDay` | `routine_days` (= *rotina_treinos*) | `weekdays smallint[]` (0 = Dom … 6 = Sáb, igual a `Date.getDay()`); `queue_order int` (0 = próximo); `last_completed_session_id` |
+| Exercícios da divisão | `RoutineItem` | `routine_items` (= *rotina_treino_exercicios*) | — (já polimórfico via `prescription` JSONB) |
+
+Os nomes das tabelas em inglês foram mantidos por consistência com a 0001. A tabela acima dá a correspondência com os nomes em português.
+
+**Restrições no banco:**
+- `weekdays ⊆ {0..6}`;
+- `routine_days_queue_xor_weekdays`: com dias fixos **não** tem posição na fila; sem dias fixos **tem**;
+- `routines_one_active_per_user`.
+
+#### Regras (funções puras em `src/core/domain/routinePlan.ts`, 16 testes)
+
+- **Cenário A — com dias fixos:** `plannedOn(data)` projeta a divisão em todas as datas daquele dia da semana, de hoje em diante (sem marcar o passado como "perdido"), junto com os agendamentos avulsos por data. Isso alimenta a faixa semanal da Home, o calendário mensal, a tela do calendário e os avisos.
+- **Cenário B — sem dias fixos (fila FIFO):**
+  - `queueOf(rotina)` ordena por `queueOrder`;
+  - ao concluir uma sessão, `appStore.addSession` chama `rotateQueue(rotina, divisão, sessão)`: a divisão concluída vai para o **fim**, e as outras sobem e são renumeradas 0..n-1 (A,B,C,D → B,C,D,A);
+  - a rotação é idempotente por sessão (`lastCompletedSessionId`), e divisões de dia fixo não giram;
+  - **descartar** o registro no relatório chama `undoRotation`, e a divisão volta ao topo.
+- **Mudanças de configuração:** uma divisão nova sem dias entra no fim da fila. Ao ganhar dias, ela sai da fila; ao perder todos os dias, volta no fim. O usuário também pode reordenar a fila (↑ ↓).
+- **"Próximo treino" da Home** (`nextWorkout`), em ordem de prioridade:
+  1. o previsto para hoje (avulso ou dia fixo) ainda não feito;
+  2. o topo da fila da **rotina ativa**;
+  3. o próximo previsto nos próximos 7 dias.
+
+  A rotina ativa é a escolhida pelo usuário; se ele não escolheu, a do último treino; senão, a primeira com treinos.
+
+#### Rotação no servidor
+
+`rotate_routine_queue(p_routine_day_id, p_session_id)` faz a mesma rotação em SQL:
+- trava a rotina (`FOR UPDATE`) para serializar rotações concorrentes;
+- é idempotente por `last_completed_session_id`;
+- não faz nada em divisões de dia fixo;
+- renumera a fila com `row_number()`;
+- é `SECURITY INVOKER`, então respeita o RLS.
+
+Também foram criadas `next_in_queue(rotina)` e `fixed_workouts_on(data)`. Tudo foi validado num PostgreSQL 18 local com 10 cenários (rotação, reenvio, dia fixo, agenda e as 3 restrições).
+
+O app é offline-first: a rotação acontece **no aparelho** e sincroniza `queue_order`. A RPC serve para clientes online, como web ou backoffice. A idempotência evita girar duas vezes quando o mesmo evento chega pelos dois caminhos.
+
+#### Telas e estados (Kinetic Amber dark: canvas `#12100E`/`#151311`, cards `#1E1A17`/`#221F1D`, ação `#F28522`)
+
+| Etapa | Rota | Componentes | Estados |
+|---|---|---|---|
+| Entrada | Home › "Meus treinos" | Card tracejado **"Criar nova rotina de treino"**; cards das rotinas com o selo **"Ativa"** (borda laranja); hero "Próximo treino" com a origem (**FILA**, **DIA FIXO** ou **AGENDADO**) e "Depois: …" | sem rotinas → hero "Crie sua primeira rotina" |
+| 1. Nova rotina | `/rotina/nova` (modal transparente, *bottom sheet*) | Campos **Nome\*** (≤ 60) e **Comentário** (≤ 240), contadores, **Cancelar / Salvar e montar** | `touched && !valid` → borda e texto de erro vermelhos (#D34537); com `?id=` vira **Editar rotina** |
+| 2. Montagem da rotina | `/rotina/[id]` | Card do comentário + selos (n treinos, n exercícios, Híbrida, Rotina ativa); link **"Usar como rotina ativa"**; seção **Fila de rotação** com cards numerados, o 1º marcado **PRÓXIMO** (borda e número laranja) e ↑ ↓ ⚙ ▶; seção **Dias fixos** com pills `Seg • Qua`; botão fixo **+ Adicionar Treino**; **Excluir rotina** | vazio → orientação tracejada; divisão sem exercícios → "Toque para adicionar exercícios" (laranja, sem ▶) |
+| 2b. Configurar treino | `/rotina/[id]/divisao` (`?dayId=` para editar) | **Nome do treino\*** + sugestões em chips; pills **Dom…Sáb** (múltipla escolha, 44 px); caixa explicativa que alterna entre "Dia fixo: aparece na agenda…" e "Fila de rotação (posição n)…"; **Salvar treino** | edição → **Editar exercícios (n)** + **Excluir este treino** |
+| 3. Exercícios | `/rotina/[id]/exercicios/[dayId]` | `DayExerciseEditor` (antigo `/criar`): lista montada com steppers, ciclos e reordenação; catálogo com abas Musculação/Artes/Calistenia, busca, chips de grupo e **+ Adicionar**; rodapé **Salvar exercícios (n)** | botão desabilitado sem itens ou sem mudanças; toast "X adicionado" |
+
+A agenda (`/calendario`) lista os **previstos**:
+- agendamentos avulsos aparecem com borda tracejada e ✕ para remover;
+- dias fixos aparecem com borda sólida, o selo "Dia fixo • Seg • Qua" e ⚙, que leva à configuração da divisão.
+
+### 5.6 Motor de Artes Marciais (golpes atômicos + combos em JSON + TTS + Lottie)
+
+Um treino de luta não usa vídeo nem GIF. Ele é uma **lista de rounds**, e cada round tem uma **sequência de códigos de golpe** (`["1","2","S1"]`) que o aparelho narra por TTS. Tudo roda offline: o banco só sincroniza no início e ao salvar o relatório.
+
+#### Dados (fonte: `src/core/catalog/martial/artes_marciais_catalogo.json`)
+
+| Peça | App | Supabase (migração `0004_martial_engine.sql`) |
+|---|---|---|
+| Golpe atômico (`golpes_base`) | `STRIKES` em `martial/strikes.ts`. O JSON é acrescido de `short` (rótulo do visor), `side` (base/trás) e `minLevel`, que o gerador usa. | `strikes`, com `category` enum, `styles text[]`, `tts_text`, `animation_key` (Lottie), `side` e `min_level` |
+| Treino pronto (`treinos_prontos`) | `MARTIAL_PROGRAMS` em `martial/programs.ts`. Cada treino também vira um `Exercise` cujos músculos vêm de `impacto_muscular` (Ombros → deltoides anterior e lateral, …; `PT_MUSCLE_MAP`). | `martial_workouts` (`source = 'ready'`, `owner_id null`), com `rounds jsonb`, `muscle_impact jsonb`, `exercise_id` e `total_min`, que é calculado |
+| Treino personalizado ou gerado | `MartialRx.roundPlan` (`codes`, `workS`, `restS`, `calloutEveryS`, `title`) | `martial_workouts` (`source = 'custom' \| 'generated'`, `generator_params` com a seed) |
+| Combo nomeado | `COMBOS` (ids antigos preservados), montado a partir de `codes` | `combos.codes text[]` e `combos.slug` |
+| Round executado | `MartialResult.codes` | `session_entries.result.codes` e `sessions.martial_workout_id` |
+
+**Integridade no banco:**
+- `martial_rounds_valid()` (CHECK imutável): de 1 a 30 rounds, tempos dentro dos limites, `callout_every_s < work_s` e de 1 a 12 golpes por round.
+- O trigger `martial_workouts_validate` confere que todo código existe e pertence ao estilo (chute no boxe é recusado) e que os músculos do impacto existem.
+- Treino `ready` só pode ser global.
+
+**Mapa de fadiga:** `martial_session_stimuli()` e `apply_martial_stimuli()` repetem no SQL a fórmula do app: E = `work_s/60 · 4 · intensidade`, distribuído por papel × ativação ÷ `size_factor`. Há um teste de paridade: 7 rounds do treino A dão o mesmo valor no Jest e no Postgres. A aplicação é idempotente e ignora sessões híbridas, nas quais o app envia a carga somada.
+
+**Seed:** `npm run catalog:sql` gera `supabase/seed/catalog.sql` e `supabase/seed/martial.sql` (19 golpes, 5 treinos, 20 combos; upsert com UUID v5). A ordem de aplicação é: migrações → `catalog.sql` → `martial.sql`.
+
+#### Motor de rounds (`buildMartialPlan` em `plans.ts`)
+
+```
+PREPARE (prepare_s do treino, padrão 10 s)
+  "Prepare-se! Round 1: Jab, Direto, Esquiva"
+ROUND n — ACTIVE_WORK (work_s, auto)
+  onEnter: gongo + vibração + "Round n!" ("Último round!" no último)
+  cues: o combo é narrado em t = 2 s e depois a cada intervalo_tts_seg,
+        sempre antes dos 10 s finais
+  últimos 10 s: aviso + 1 bipe por segundo (countdownFromS = 10), sem narração por cima
+DESCANSO — REST (rest_s, auto)
+  onEnter: gongo de fim de round + "Fim do round n. Descanse. Próximo: <combo>."
+  aos 15 s restantes: "Prepare-se. Round n+1: <combo>"
+  bipes nos 3 s finais
+… → COMPLETED (gongo final + "Treino concluído")
+```
+
+- O TTS fala o combo inteiro numa frase, porque soa mais natural e é mais robusto que uma fala por golpe.
+- O visor estima qual golpe está sendo falado com `strikeHighlight(callouts, codes, elapsed, ttsRate)`, a partir do tamanho do texto e da velocidade da voz. Como é derivado do relógio da FSM, continua certo depois de pausar ou voltar do background.
+- Os cues atrasados (catch-up) são marcados sem tocar, então nunca há áudio fora de hora.
+- O wake lock (`useKeepAwake`) e as notificações locais em background ficam no driver.
+
+#### Gerador infinito (`src/features/martial/generator.ts`)
+
+`generateSession({ style, level, rounds, workS, restS, seed })` usa uma cadeia de Markov ponderada sobre o dicionário, com regras de coerência que o validador `comboViolations()` reconfere:
+- **Mãos:** a alternância base ↔ trás é favorecida. Dois socos de trás seguidos são proibidos (2-2, 2-4, 6-2…). Repetição seguida só no jab (1-1) e na joelhada no clinch (KN1-KN1).
+- **Defesas:** nunca duas seguidas; no máximo 1 (2 no avançado); depois de uma defesa vem preferencialmente o contra-ataque com a mão de trás.
+- **Chutes:** no máximo 1 (2 no avançado), de preferência fechando o combo; nunca chute após chute.
+- **Teep:** abre o combo ou vem depois de um soco.
+- **Cotovelada:** só em curta distância (depois de soco ou joelhada) e só no Muay Thai.
+- **Troca de nível:** depois de um golpe no corpo, a cabeça é favorecida.
+- **Nível:** limita os golpes (`minLevel`) e o tamanho do combo (Iniciante 2–3, Intermediário 3–4, Avançado 4–6). O tamanho cresce ao longo dos rounds, e os combos não se repetem na sessão.
+- **Narração:** o intervalo vai de 4 a 8 s e acompanha o tamanho do combo.
+
+O gerador é determinístico pela seed: a mesma configuração gera a mesma sessão (essa seed fica em `generator_params`). Os testes geram 306 sessões (3 estilos × 3 níveis × 34 seeds), e nenhum combo viola as regras.
+
+#### Telas
+
+| Tela | Rota | Conteúdo |
+|---|---|---|
+| Modalidade Artes Marciais | `/modalidade/martial` | Suas fichas + **Treinos prontos** (estilo, nível, rounds, duração calculada e o visor do 1º combo; um toque inicia) + **Gerador infinito** + round livre |
+| Gerador | `/luta/gerador` | Modalidade (Boxe/Muay Thai/Kickboxing), nível, rounds, min/round e descanso. Prévia round a round com o visor e o intervalo de narração, **Sortear de novo** e **Iniciar • ~N min** |
+| Player | `/player/[id]` (`MartialPlayer`) | **Banner de fase** (PREPARE-SE / ROUND ATIVO / DESCANSO / PAUSADO / CONCLUÍDO, round n/N, combo atual ou próximo). **Visor sequencial** (chips 1 – 2 – S1: o aceso é laranja, os já falados ficam em brasa). **Container da animação** do golpe em destaque. **Anel central** de 250 px, a única zona de pausar e retomar, com trava de 700 ms contra toque duplo de luva. Dock com voz, round anterior, pular e encerrar, longe do anel. |
+
+**Animações (SVG vetorial em código, sem arquivos Lottie):**
+- `StrikeAnimation` desenha um lutador em vista lateral, em guarda ortodoxa, com `react-native-svg` (que já é dependência do projeto), na paleta branco + laranja `#F28522`.
+- As poses ficam em `src/features/martial/strikePoses.ts`: funções puras com uma pose-alvo por golpe para os 19 códigos.
+  - socos retos (1, 2), cruzados (3, 4), uppercuts (5, 6) e golpes no corpo (1B, 2B, 3B);
+  - esquiva (S1), pêndulo (D1), passo atrás (PB) e bloqueio (BLK);
+  - chutes baixo, médio e alto (K1–K3), teep (T1), joelhada (KN1) e cotovelada (EL1).
+- A animação vai da guarda à pose-alvo e volta: ataque com *ease-out* até 35% da duração, impacto até 55% e retorno.
+- O segmento que golpeia fica laranja. Um rastro tracejado mostra a trajetória (reta, arco do cruzado, subida do upper, "U" do pêndulo), com uma marca de impacto na mão, no pé, no joelho ou no cotovelo.
+- Cada golpe aceso no visor dispara o movimento uma vez, num laço curto de `requestAnimationFrame` (~0,5–0,8 s). Fora do golpe, o lutador fica parado em guarda e não há custo de renderização.
+- A chave `animacao` do JSON continua no banco (`strikes.animation_key`), caso arquivos Lottie sejam adotados no futuro.
+
 ## Verificação
 
 ```bash
-npm test           # 339 testes: catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
+npm test           # 552 testes: áudio por modalidade e escolha de voz; musculação espelhando o JSON (150); poses SVG dos golpes; motor de luta (golpes/treinos do JSON, plano de rounds, gerador coerente, sincronia do visor, paridade de fadiga com o SQL); rotinas (fila FIFO, dias fixos, agenda, próximo treino); catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
 npx tsc --noEmit   # typecheck strict
 npx expo start     # Expo Go / dev build; "w" abre no navegador
 ```

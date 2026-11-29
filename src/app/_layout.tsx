@@ -50,6 +50,8 @@ export default function RootLayout() {
           <Stack.Screen name="relatorio/[sessionId]" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="calendario" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="avisos" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="rotina/nova" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+          <Stack.Screen name="rotina/[routineId]/divisao" options={{ animation: 'slide_from_bottom' }} />
         </Stack>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -1,10 +1,17 @@
 /**
- * Catálogo de Musculação — 150 exercícios (149 cadastros: o nº 139 "Supino fechado no Smith"
- * é o mesmo exercício do nº 9 e aparece nos grupos Peitoral e Tríceps).
- * Máquinas articuladas, Smith (barra guiada), cabos/polias e máquinas de academia.
+ * Catálogo de Musculação — 150 exercícios de máquinas, Smith e polias.
+ *
+ * Fonte da verdade: `exercicios_musculacao_maquinas_150.json` (id/nº, nome, equipamento, tipo de execução,
+ * grupo muscular primário e secundários). Os grupos em PT viram músculos do mapa de fadiga pelo
+ * `PT_MUSCLE_MAP` (o mesmo usado pelo `impacto_muscular` das artes marciais).
+ *
+ * `CURATED` abaixo complementa cada número da lista com o que o JSON não traz: slug estável (ids já salvos
+ * em rotinas/sessões), nível, objetivos, descanso padrão, dica e pesos finos de ativação por músculo.
  */
-import { Exercise, ExerciseMuscle, Goal, Level, StrengthGroup } from '../domain/types';
+import { CatalogGroup, Exercise, ExerciseMuscle, Goal, Level, MuscleId, StrengthGroup } from '../domain/types';
 import { p, s, st } from './helpers';
+import { PT_MUSCLE_MAP } from './muscles';
+import raw from './exercicios_musculacao_maquinas_150.json';
 
 const B: Level = 'beginner';
 const I: Level = 'intermediate';
@@ -43,7 +50,7 @@ function x(
   return { id, name, modality: 'strength', tracking: 'reps', level, goals, equipment, muscles, tip, groups, catalogNo, attributes: { defaultRestS: restS } };
 }
 
-export const STRENGTH: Exercise[] = [
+const CURATED: Exercise[] = [
   // ============================================================ 1. Peitoral (20)
   x(1, 'supino_reto_articulado', 'Supino reto na máquina articulada', ['chest'], B, [ART], [p('chest'), s('triceps', 0.6), s('front_delts', 0.5)], 90, 'Ajuste o banco para as pegadas ficarem na linha do meio do peito; escápulas encaixadas no encosto.', ['hypertrophy', 'strength']),
   x(2, 'supino_inclinado_articulado', 'Supino inclinado na máquina articulada', ['chest'], B, [ART], [p('chest'), s('front_delts', 0.7), s('triceps', 0.5)], 90, 'Empurre na direção do rosto sem tirar as costas do encosto; foque na porção clavicular.'),
@@ -210,5 +217,94 @@ export const STRENGTH: Exercise[] = [
   x(150, 'abdominal_declinado_polia', 'Abdominal supra no banco declinado (Smith / polia)', ['core'], I, [BANCO, POLIA], [p('abs'), s('obliques', 0.4)], 45, 'Suba enrolando a coluna até 45°; a carga da polia permite progressão contínua.'),
 ];
 
-/** Números da lista oficial que apontam para outro cadastro (exercício repetido em dois grupos). */
-export const STRENGTH_SHARED_NUMBERS: Record<number, string> = { 139: 'supino_fechado_smith' };
+// ------------------------------------------------------------- importação do JSON
+export interface RawStrengthExercise {
+  id: number;
+  nome: string;
+  segmento: string;
+  tipo_execucao: string;
+  equipamento: string;
+  grupo_muscular_primario: string;
+  grupos_musculares_secundarios: string[];
+}
+export const STRENGTH_SOURCE = raw as RawStrengthExercise[];
+
+/** Grupo do catálogo (filtros/chips) a partir do grupo muscular primário do JSON. */
+export const GROUP_FROM_PT: Record<string, CatalogGroup> = {
+  Peitoral: 'chest',
+  Costas: 'back',
+  Lombar: 'back',
+  Ombros: 'shoulders',
+  'Trapézio': 'shoulders',
+  'Quadríceps': 'legs',
+  'Posteriores de Coxa': 'legs',
+  'Glúteos': 'legs',
+  Adutores: 'legs',
+  Abdutores: 'legs',
+  Panturrilhas: 'calves',
+  'Bíceps': 'biceps',
+  'Antebraços': 'biceps',
+  'Tríceps': 'triceps',
+  'Abdômen': 'core',
+  'Oblíquos': 'core',
+};
+
+/** Estações genéricas do cadastro curado — substituídas pelo `equipamento` do JSON. */
+const STATIONS = new Set([ART, SMITH, POLIA, MAQ]);
+
+/** Cadastros novos que o JSON separa (antes compartilhavam o nº 9). */
+const NEW_IDS: Record<number, { id: string; tip: string; baseNo: number }> = {
+  139: { id: 'supino_fechado_smith_triceps', baseNo: 9, tip: 'Pegada um pouco mais fechada que os ombros e cotovelos colados ao tronco; trave os cotovelos no topo para fechar o tríceps.' },
+};
+
+/**
+ * Músculos a partir dos grupos do JSON. Um grupo em PT pode valer por vários músculos
+ * ("Ombros" = deltoides anterior + lateral): se o cadastro curado já indica quais deles o exercício usa,
+ * ficam só esses (com o peso curado); senão entram todos. Papel (primário/secundário) vem do JSON;
+ * estabilizadores curados que o JSON não cita são mantidos.
+ */
+export function musclesFromSource(r: RawStrengthExercise, curated: ExerciseMuscle[]): ExerciseMuscle[] {
+  const out = new Map<MuscleId, ExerciseMuscle>();
+  const add = (pt: string, role: 'primary' | 'secondary') => {
+    const cands = PT_MUSCLE_MAP[pt];
+    if (!cands) throw new Error(`Grupo muscular sem mapeamento: ${pt} (nº ${r.id})`);
+    const known = cands.filter((m) => curated.some((c) => c.muscle === m && c.role !== 'stabilizer'));
+    for (const m of known.length ? known : cands) {
+      if (out.has(m)) continue;
+      const c = curated.find((x) => x.muscle === m);
+      const activation =
+        role === 'primary' ? (c?.role === 'primary' ? c.activation : 1)
+        : c && c.role !== 'primary' ? c.activation
+        : c ? 0.6 : 0.5;
+      out.set(m, { muscle: m, role, activation });
+    }
+  };
+  add(r.grupo_muscular_primario, 'primary');
+  for (const g of r.grupos_musculares_secundarios) add(g, 'secondary');
+  for (const c of curated) if (c.role === 'stabilizer' && !out.has(c.muscle)) out.set(c.muscle, c);
+  return [...out.values()];
+}
+
+export function fromSource(r: RawStrengthExercise, byNo: Map<number, Exercise>): Exercise {
+  const extra = NEW_IDS[r.id];
+  const base = byNo.get(r.id) ?? (extra ? byNo.get(extra.baseNo) : undefined);
+  if (!base) throw new Error(`Exercício nº ${r.id} sem cadastro curado`);
+  return {
+    ...base,
+    id: extra?.id ?? base.id,
+    name: r.nome,
+    tracking: r.tipo_execucao === 'series_reps' ? 'reps' : base.tracking,
+    equipment: [r.equipamento, ...base.equipment.filter((e) => !STATIONS.has(e))],
+    muscles: musclesFromSource(r, base.muscles),
+    groups: [GROUP_FROM_PT[r.grupo_muscular_primario] ?? base.groups?.[0] ?? 'core'],
+    catalogNo: r.id,
+    tip: extra?.tip ?? base.tip,
+  };
+}
+
+const CURATED_BY_NO = new Map(CURATED.map((e) => [e.catalogNo!, e]));
+
+export const STRENGTH: Exercise[] = STRENGTH_SOURCE.map((r) => fromSource(r, CURATED_BY_NO));
+
+/** @deprecated o nº 139 agora é um cadastro próprio; mantido vazio por compatibilidade. */
+export const STRENGTH_SHARED_NUMBERS: Record<number, string> = {};

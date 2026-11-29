@@ -1,12 +1,14 @@
 /**
- * Executor dos side-effects emitidos pela FSM: sons (expo-audio), voz (expo-speech) e haptics.
+ * Executor dos side-effects emitidos pela FSM: sons (expo-audio), voz e haptics.
  * Os players de áudio são criados uma única vez e reutilizados (seekTo(0) + play()).
+ * Voz só existe nos planos de Artes Marciais (ver plans.ts); a fala usa o serviço `voice.ts`
+ * (voz pt-BR mais natural + MP3 pré-gravado por golpe quando existir).
  */
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
-import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 import type { Effect, SoundId } from '../../features/player/engine/timerMachine';
+import { loadVoice, releaseVoice, sayHybrid } from './voice';
 
 const SOURCES: Record<SoundId, number> = {
   gong: require('../../../assets/sounds/gong.wav'),
@@ -28,6 +30,7 @@ let configured = false;
 
 /** Sessão de áudio para treino: toca no modo silencioso e continua com a tela bloqueada (iOS: UIBackgroundModes=audio). */
 export async function prepareWorkoutAudio() {
+  loadVoice().catch(() => undefined); // escolhe a voz antes da 1ª fala
   if (configured) return;
   configured = true;
   try {
@@ -45,7 +48,7 @@ function player(id: SoundId) {
 export function releaseWorkoutAudio() {
   for (const p of Object.values(players)) p?.remove();
   players = {};
-  Speech.stop();
+  releaseVoice();
 }
 
 async function playSound(id: SoundId) {
@@ -73,9 +76,8 @@ export function runEffects(effects: Effect[], prefs: EffectPrefs) {
   for (const e of effects) {
     if (e.type === 'sound' && prefs.sounds) playSound(e.sound);
     else if (e.type === 'haptic' && prefs.haptics) haptic(e.style);
-    else if (e.type === 'speak' && prefs.tts && e === lastSpeak && e.text.trim()) {
-      Speech.stop();
-      Speech.speak(e.text, { language: 'pt-BR', rate: prefs.ttsRate });
+    else if (e.type === 'speak' && prefs.tts && e === lastSpeak && (e.text.trim() || e.combo?.length)) {
+      sayHybrid(e.text, e.combo, prefs.ttsRate).catch(() => undefined);
     }
   }
 }

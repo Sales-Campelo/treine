@@ -101,10 +101,33 @@ export interface Exercise {
 }
 
 export type MartialStyle = 'boxing' | 'muay_thai' | 'kickboxing';
+export const MARTIAL_STYLE_LABEL: Record<MartialStyle, string> = { boxing: 'Boxe', muay_thai: 'Muay Thai', kickboxing: 'Kickboxing' };
+
+/** Golpe atômico do dicionário (`golpes_base`): 1 = Jab, 2 = Direto, S1 = Esquiva… */
+export type StrikeCategory = 'punch' | 'kick' | 'knee' | 'elbow' | 'defense';
+export interface Strike {
+  code: string;
+  name: string;
+  /** Rótulo curto do visor ("Jab", "Cruzado", "Low kick"). */
+  short: string;
+  category: StrikeCategory;
+  styles: MartialStyle[];
+  /** Texto falado pelo TTS. */
+  tts: string;
+  /** Arquivo da animação Lottie (ex.: "jab.json"). */
+  animation: string;
+  /** Lado que executa (guarda ortodoxa): base alterna com trás para combos coerentes. */
+  side: 'lead' | 'rear' | 'none';
+  /** Nível mínimo em que o gerador usa o golpe. */
+  minLevel: Level;
+}
+
 export interface Combo {
   id: string;
   style: MartialStyle;
   name: string;
+  /** Códigos dos golpes (["1","2","S1"]). */
+  codes: string[];
   strikes: string[];
   callout: string; // texto lido pelo TTS
   difficulty: 1 | 2 | 3 | 4 | 5;
@@ -144,7 +167,24 @@ export const MartialRx = z.object({
   calloutEveryS: z.number().int().min(3),
   randomize: z.boolean(),
   freestyle: z.boolean().optional(),
+  /**
+   * Plano explícito round a round (treinos prontos e gerador). Quando presente, manda:
+   * `rounds/workS/restS` passam a ser só o resumo (rounds = length, valores do 1º round).
+   */
+  roundPlan: z
+    .array(
+      z.object({
+        codes: z.array(z.string()).min(1),
+        title: z.string().optional(),
+        workS: z.number().int().min(5),
+        restS: z.number().int().min(0),
+        calloutEveryS: z.number().int().min(3),
+      }),
+    )
+    .min(1)
+    .optional(),
 });
+export type MartialRound = NonNullable<z.infer<typeof MartialRx>['roundPlan']>[number];
 export const Prescription = z.discriminatedUnion('kind', [StrengthRx, CaliRx, MartialRx]);
 export type StrengthSetRx = z.infer<typeof StrengthSetRx>;
 export type CaliSetRx = z.infer<typeof CaliSetRx>;
@@ -165,11 +205,25 @@ export interface RoutineItem {
   circuit?: CircuitGroup;
   notes?: string;
 }
+/** Dia da semana no padrão JS `Date.getDay()`: 0 = Domingo … 6 = Sábado. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export const WEEKDAY_SHORT: Record<Weekday, string> = { 0: 'Dom', 1: 'Seg', 2: 'Ter', 3: 'Qua', 4: 'Qui', 5: 'Sex', 6: 'Sáb' };
+
+/** Treino / divisão de uma rotina (ex.: "Treino A – Peito, Ombro e Tríceps"). */
 export interface RoutineDay {
   id: string;
   name: string;
   estMinutes: number;
   items: RoutineItem[];
+  /**
+   * Dias fixos da semana. Com dias → aparece na agenda nesses dias (Cenário A).
+   * Vazio/ausente → entra na fila de rotação automática da rotina (Cenário B).
+   */
+  weekdays?: Weekday[];
+  /** Posição na fila de rotação (só para divisões sem dias fixos). Menor = próximo. */
+  queueOrder?: number;
+  /** Última sessão que fez esta divisão girar na fila (idempotência / desfazer). */
+  lastCompletedSessionId?: string;
 }
 export interface Routine {
   id: string;
@@ -178,6 +232,8 @@ export interface Routine {
   goal: Goal;
   tag: string;
   description: string;
+  /** Comentário/observação do usuário (ex.: "Foco em progressão de carga"). */
+  comment?: string;
   days: RoutineDay[];
   /** Itens de mais de uma modalidade; `modality` = modalidade do primeiro item. */
   isHybrid?: boolean;
@@ -202,6 +258,8 @@ export const MartialResult = z.object({
   kind: z.literal('martial'),
   workS: z.number().int().min(1),
   comboIds: z.array(z.string()),
+  /** Sequência de golpes narrada no round (códigos do dicionário). */
+  codes: z.array(z.string()).optional(),
   freestyle: z.boolean(),
   intensity: z.number().min(0).max(1),
 });

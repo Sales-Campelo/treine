@@ -1,5 +1,7 @@
 /**
- * Gera supabase/seed/catalog.sql a partir do catálogo TypeScript (musculação + calistenia + lutas).
+ * Gera supabase/seed/catalog.sql a partir do catálogo TypeScript (musculação + calistenia + lutas)
+ * e supabase/seed/martial.sql a partir de artes_marciais_catalogo.json (golpes, treinos prontos, combos).
+ * Ordem de aplicação: migrações → catalog.sql → martial.sql.
  *   npx tsx scripts/gen-catalog-sql.ts
  * Idempotente (upsert). UUIDs determinísticos (v5) a partir do slug do exercício.
  */
@@ -63,6 +65,43 @@ values ('${id}', null, ${q(e.id)}, ${q(e.name)}, '${e.modality}', '${e.tracking}
   const file = join(__dirname, '..', 'supabase', 'seed', 'catalog.sql');
   writeFileSync(file, out.join('\n'));
   console.log(`${EXERCISES.length} exercícios → ${file}`);
+  await martialSeed();
+}
+
+/** Seed do motor de artes marciais (requer a migração 0004 e o catalog.sql já aplicado). */
+async function martialSeed() {
+  const { STRIKES } = await import('../src/core/catalog/martial/strikes');
+  const { MARTIAL_PROGRAMS } = await import('../src/core/catalog/martial/programs');
+  const { COMBOS } = await import('../src/core/catalog/martial');
+  const out: string[] = [
+    '-- ARQUIVO GERADO por scripts/gen-catalog-sql.ts a partir de src/core/catalog/martial/artes_marciais_catalogo.json — não editar à mão.',
+    '-- Requer: migrações 0001–0004 e supabase/seed/catalog.sql (exercícios dos treinos prontos).',
+    'begin;',
+    '',
+    `-- Dicionário de golpes (${Object.keys(STRIKES).length})`,
+  ];
+  for (const g of Object.values(STRIKES)) {
+    out.push(`insert into strikes (code, name_pt, short_pt, category, styles, tts_text, animation_key, side, min_level) values (${q(g.code)}, ${q(g.name)}, ${q(g.short)}, '${g.category}', ${arr(g.styles)}, ${q(g.tts)}, ${q(g.animation)}, '${g.side}', '${g.minLevel}')
+  on conflict (code) do update set name_pt = excluded.name_pt, short_pt = excluded.short_pt, category = excluded.category, styles = excluded.styles, tts_text = excluded.tts_text, animation_key = excluded.animation_key, side = excluded.side, min_level = excluded.min_level;`);
+  }
+
+  out.push('', `-- Treinos prontos (${MARTIAL_PROGRAMS.length})`);
+  for (const p of MARTIAL_PROGRAMS) {
+    const rounds = p.rounds.map((r, i) => ({ round: i + 1, work_s: r.workS, rest_s: r.restS, callout_every_s: r.calloutEveryS, title: r.title, sequence: r.codes }));
+    out.push(`insert into martial_workouts (id, owner_id, slug, title, style, level, source, exercise_id, prepare_s, declared_min, muscle_impact, rounds)
+values ('${uuidv5('martial_workout:' + p.id)}', null, ${q(p.id)}, ${q(p.title)}, '${p.style}', ${p.level ? `'${p.level}'` : 'null'}, 'ready', '${uuidv5(p.id)}', ${p.prepareS}, ${p.totalMin}, ${q(JSON.stringify(p.impact))}::jsonb, ${q(JSON.stringify(rounds))}::jsonb)
+  on conflict (id) do update set slug = excluded.slug, title = excluded.title, style = excluded.style, level = excluded.level, exercise_id = excluded.exercise_id, prepare_s = excluded.prepare_s, declared_min = excluded.declared_min, muscle_impact = excluded.muscle_impact, rounds = excluded.rounds;`);
+  }
+
+  out.push('', `-- Combos nomeados (${COMBOS.length})`);
+  for (const c of COMBOS) {
+    out.push(`insert into combos (id, owner_id, slug, style, name_pt, strikes, codes, callout, difficulty) values ('${uuidv5('combo:' + c.id)}', null, ${q(c.id)}, '${c.style}', ${q(c.name)}, ${arr(c.strikes)}, ${arr(c.codes)}, ${q(c.callout)}, ${c.difficulty})
+  on conflict (id) do update set slug = excluded.slug, style = excluded.style, name_pt = excluded.name_pt, strikes = excluded.strikes, codes = excluded.codes, callout = excluded.callout, difficulty = excluded.difficulty;`);
+  }
+  out.push('', 'commit;', '');
+  const file = join(__dirname, '..', 'supabase', 'seed', 'martial.sql');
+  writeFileSync(file, out.join('\n'));
+  console.log(`${Object.keys(STRIKES).length} golpes, ${MARTIAL_PROGRAMS.length} treinos, ${COMBOS.length} combos → ${file}`);
 }
 main().catch((e) => {
   console.error(e);

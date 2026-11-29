@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { MODALITY_LABEL, Modality, ScheduledWorkout, Session } from '../../core/domain/types';
+import { MODALITY_LABEL, Modality, Session } from '../../core/domain/types';
 import { colors, radius } from '../../core/theme/tokens';
 import { MONTHS, sameDay } from '../../core/utils/format';
 import { Card, IconButton, T, styles } from './ui';
@@ -16,15 +16,17 @@ export function monthCells(year: number, month: number): (number | null)[] {
 }
 
 /**
- * Grade mensal: pontos cheios = treinos feitos (cor por modalidade); anel laranja = treino agendado.
+ * Grade mensal: pontos cheios = treinos feitos (cor por modalidade); borda tracejada laranja = treino previsto
+ * (agendamento avulso ou divisão com dia fixo da semana — calculado por `isPlanned`).
  */
 export function MonthCalendar({
-  year, month, sessions, schedule = [], selected, today, onSelect, onPrev, onNext, canNext = true,
+  year, month, sessions, isPlanned, selected, today, onSelect, onPrev, onNext, canNext = true,
 }: {
   year: number;
   month: number;
   sessions: Session[];
-  schedule?: ScheduledWorkout[];
+  /** Há treino previsto nesta data (00:00)? */
+  isPlanned?: (t: number) => boolean;
   selected: number | null;
   today: number;
   onSelect: (day: number | null) => void;
@@ -47,10 +49,9 @@ export function MonthCalendar({
         {cells.map((t, i) => {
           if (t == null) return <View key={`e${i}`} style={{ width: `${100 / 7}%`, aspectRatio: 1 }} />;
           const done = sessions.filter((s) => s.status === 'completed' && sameDay(s.startedAt, t));
-          const planned = schedule.filter((s) => s.date === t);
           const isSel = selected != null && sameDay(selected, t);
           const isToday = t === today;
-          const pending = planned.length > 0 && t >= today;
+          const pending = t >= today && !!isPlanned?.(t);
           return (
             <Pressable key={t} accessibilityLabel={`Dia ${new Date(t).getDate()}`} onPress={() => onSelect(isSel ? null : t)} style={{ width: `${100 / 7}%`, aspectRatio: 1, padding: 3 }}>
               <View
@@ -78,10 +79,10 @@ export function MonthCalendar({
             <T v="bodySm" color={colors.textSubtle}>{MODALITY_LABEL[m]}</T>
           </View>
         ))}
-        {schedule.length > 0 && (
+        {isPlanned && (
           <View style={[styles.row, { gap: 6 }]}>
             <View style={{ width: 10, height: 10, borderRadius: 3, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary }} />
-            <T v="bodySm" color={colors.textSubtle}>Agendado</T>
+            <T v="bodySm" color={colors.textSubtle}>Previsto</T>
           </View>
         )}
       </View>

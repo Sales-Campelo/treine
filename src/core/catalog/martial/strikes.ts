@@ -1,0 +1,70 @@
+/**
+ * Dicionário de golpes atômicos — fonte: `artes_marciais_catalogo.json` (`golpes_base`).
+ * O JSON é a fonte da verdade (nome, categoria, modalidades, TTS, animação); aqui só
+ * acrescentamos o que o gerador precisa para montar combos coerentes (lado e nível mínimo).
+ */
+import { Level, MartialStyle, Strike, StrikeCategory } from '../../domain/types';
+import catalog from './artes_marciais_catalogo.json';
+
+export type RawStrike = {
+  codigo: string;
+  nome: string;
+  categoria: string;
+  modalidades: string[];
+  tts: string;
+  animacao: string;
+};
+
+const CATEGORY: Record<string, StrikeCategory> = { soco: 'punch', chute: 'kick', joelho: 'knee', cotovelo: 'elbow', defesa: 'defense' };
+export const STYLE_FROM_PT: Record<string, MartialStyle> = { boxe: 'boxing', muay_thai: 'muay_thai', kickboxing: 'kickboxing' };
+export const STYLE_TO_PT: Record<MartialStyle, string> = { boxing: 'boxe', muay_thai: 'muay_thai', kickboxing: 'kickboxing' };
+
+/** Guarda ortodoxa: base = esquerda (lead), trás = direita (rear). */
+const EXTRA: Record<string, { short: string; side: Strike['side']; minLevel: Level }> = {
+  '1': { short: 'Jab', side: 'lead', minLevel: 'beginner' },
+  '2': { short: 'Direto', side: 'rear', minLevel: 'beginner' },
+  '3': { short: 'Cruzado', side: 'lead', minLevel: 'beginner' },
+  '4': { short: 'Cruzado dir.', side: 'rear', minLevel: 'intermediate' },
+  '5': { short: 'Upper', side: 'lead', minLevel: 'intermediate' },
+  '6': { short: 'Upper dir.', side: 'rear', minLevel: 'intermediate' },
+  '1B': { short: 'Jab corpo', side: 'lead', minLevel: 'beginner' },
+  '2B': { short: 'Direto corpo', side: 'rear', minLevel: 'beginner' },
+  '3B': { short: 'Gancho fígado', side: 'lead', minLevel: 'intermediate' },
+  S1: { short: 'Esquiva', side: 'none', minLevel: 'intermediate' },
+  D1: { short: 'Pêndulo', side: 'none', minLevel: 'intermediate' },
+  PB: { short: 'Recua', side: 'none', minLevel: 'beginner' },
+  BLK: { short: 'Bloqueio', side: 'none', minLevel: 'beginner' },
+  K1: { short: 'Low kick', side: 'rear', minLevel: 'beginner' },
+  K2: { short: 'Chute médio', side: 'rear', minLevel: 'intermediate' },
+  K3: { short: 'Chute alto', side: 'rear', minLevel: 'advanced' },
+  T1: { short: 'Teep', side: 'lead', minLevel: 'beginner' },
+  KN1: { short: 'Joelhada', side: 'rear', minLevel: 'intermediate' },
+  EL1: { short: 'Cotovelada', side: 'rear', minLevel: 'advanced' },
+};
+
+export function toStrike(raw: RawStrike): Strike {
+  const extra = EXTRA[raw.codigo] ?? { short: raw.nome, side: 'none' as const, minLevel: 'advanced' as const };
+  return {
+    code: raw.codigo,
+    name: raw.nome,
+    short: extra.short,
+    category: CATEGORY[raw.categoria] ?? 'punch',
+    styles: raw.modalidades.map((m) => STYLE_FROM_PT[m]).filter(Boolean),
+    tts: raw.tts,
+    animation: raw.animacao,
+    side: extra.side,
+    minLevel: extra.minLevel,
+  };
+}
+
+export const STRIKES: Record<string, Strike> = Object.fromEntries(
+  Object.values(catalog.golpes_base as unknown as Record<string, RawStrike>).map((g) => [g.codigo, toStrike(g)]),
+);
+export const STRIKE_CODES = Object.keys(STRIKES);
+
+export const STRIKE_CATEGORY_LABEL: Record<StrikeCategory, string> = { punch: 'Soco', kick: 'Chute', knee: 'Joelhada', elbow: 'Cotovelada', defense: 'Defesa' };
+
+/** Texto falado para uma sequência: ["1","2","S1"] → "Jab, Direto, Esquiva". */
+export const calloutOf = (codes: string[]) => codes.map((c) => STRIKES[c]?.tts ?? c).join(', ');
+/** Título curto: ["1","2","S1"] → "Jab, Direto, Esquiva" (rótulos do visor). */
+export const titleOf = (codes: string[]) => codes.map((c) => STRIKES[c]?.short ?? c).join(', ');

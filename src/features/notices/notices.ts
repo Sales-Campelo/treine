@@ -7,6 +7,7 @@ import { BodyMeasurement, Routine, ScheduledWorkout, Session } from '../../core/
 import { sameDay, startOfDay } from '../../core/utils/format';
 import { computeFatigue, RECOVERED_THRESHOLD, tauHours } from '../fatigue/fatigue';
 import { streakDays } from '../body/metrics';
+import { plannedOn } from '../../core/domain/routinePlan';
 
 export type NoticeKind = 'schedule' | 'recovered' | 'weight' | 'streak' | 'active';
 export interface Notice {
@@ -42,18 +43,16 @@ export function buildNotices(input: {
     });
   }
 
-  // Agendados para hoje e amanhã ainda não feitos
-  for (const s of schedule) {
-    if (s.date !== today && s.date !== today + D) continue;
-    const done = sessions.some((x) => x.status === 'completed' && x.routineDayId === s.dayId && sameDay(x.startedAt, s.date));
+  // Previstos para hoje e amanhã (agendamentos avulsos + dias fixos da semana) ainda não feitos
+  for (const p of [...plannedOn(today, routines, schedule, today), ...plannedOn(today + D, routines, schedule, today)]) {
+    const { routine, day } = p;
+    if (!day.items.length) continue;
+    const done = sessions.some((x) => x.status === 'completed' && x.routineDayId === day.id && sameDay(x.startedAt, p.date));
     if (done) continue;
-    const routine = routines.find((r) => r.id === s.routineId);
-    const day = routine?.days.find((d) => d.id === s.dayId);
-    if (!routine || !day) continue;
-    const isToday = s.date === today;
+    const isToday = p.date === today;
     out.push({
-      id: `sched:${s.id}`, kind: 'schedule',
-      title: isToday ? 'Treino agendado para hoje' : 'Treino de amanhã',
+      id: `sched:${p.scheduleId ?? `${day.id}:${p.date}`}`, kind: 'schedule',
+      title: isToday ? (p.source === 'weekday' ? 'Treino do dia' : 'Treino agendado para hoje') : 'Treino de amanhã',
       body: `${day.name} • ~${day.estMinutes} min`,
       at: isToday ? today : today + 18 * H, // lembrete de amanhã vira "novo" às 18h
       href: { pathname: '/treino/[routineId]', params: { routineId: routine.id, day: day.id } },

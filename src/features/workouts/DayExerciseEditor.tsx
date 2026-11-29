@@ -1,17 +1,17 @@
-import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { getExercise } from '../core/catalog/exercises';
-import { filterExercises, GroupChips, hasGroups, ShowMore, usePaged } from '../features/catalog/catalogFilter';
-import { ExerciseThumb } from '../shared/components/ExerciseAnimation';
-import { LEVEL_LABEL, MODALITY_LABEL, Modality, RoutineItem, STRENGTH_GROUP_LABEL, StrengthGroup } from '../core/domain/types';
-import { useApp } from '../core/store/appStore';
-import { colors, radius, space } from '../core/theme/tokens';
-import { uuid } from '../core/utils/id';
-import { quickItemsFor } from '../features/player/engine/plans';
-import { describeRx } from '../features/workouts/describe';
-import { Screen, StackHeader } from '../shared/components/Screen';
-import { Badge, Card, Icon, IconButton, MODALITY_ICON, PillButton, SectionTitle, Segmented, Stepper, T, styles } from '../shared/components/ui';
+import { getExercise } from '../../core/catalog/exercises';
+import { filterExercises, GroupChips, hasGroups, ShowMore, usePaged } from '../catalog/catalogFilter';
+import { ExerciseThumb } from '../../shared/components/ExerciseAnimation';
+import { LEVEL_LABEL, MODALITY_LABEL, Modality, RoutineItem, STRENGTH_GROUP_LABEL, StrengthGroup } from '../../core/domain/types';
+import { useApp } from '../../core/store/appStore';
+import { colors, radius, space } from '../../core/theme/tokens';
+import { uuid } from '../../core/utils/id';
+import { quickItemsFor } from '../player/engine/plans';
+import { editMartialRx } from '../../core/domain/martialRx';
+import { describeRx } from './describe';
+import { Screen, StackHeader } from '../../shared/components/Screen';
+import { Badge, Card, Icon, IconButton, MODALITY_ICON, PillButton, SectionTitle, Segmented, Stepper, T, styles } from '../../shared/components/ui';
 
 /** Remove circuitos com menos de 2 itens consecutivos. */
 function normalizeCircuits(items: RoutineItem[]): RoutineItem[] {
@@ -27,16 +27,22 @@ function normalizeCircuits(items: RoutineItem[]): RoutineItem[] {
 }
 
 /**
- * Construtor de treinos: o catálogo filtra por modalidade, mas a lista montada é única —
- * dá para misturar Supino + Barra fixa + Rounds de boxe na mesma ficha (híbrida).
+ * Etapa 3 — exercícios de uma divisão (Treino A, B…).
+ * O catálogo filtra por modalidade, mas a lista montada é única: dá para misturar
+ * Supino + Barra fixa + Rounds de boxe no mesmo treino (híbrido).
  * Exercícios de calistenia consecutivos podem ser unidos em um ciclo (circuito).
  */
-export default function Criar() {
-  const router = useRouter();
+export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSave }: {
+  title: string;
+  kicker?: string;
+  subtitle?: string;
+  initialItems: RoutineItem[];
+  onSave: (items: RoutineItem[]) => void;
+}) {
   const defaultRest = useApp((s) => s.profile.prefs.defaultRestS);
-  const [name, setName] = useState('');
-  const [filter, setFilter] = useState<Modality>('strength');
-  const [items, setItems] = useState<RoutineItem[]>([]);
+  const [filter, setFilter] = useState<Modality>(() => initialItems[0]?.prescription.kind ?? 'strength');
+  const [items, setItems] = useState<RoutineItem[]>(initialItems);
+  const dirty = items !== initialItems;
   const [toast, setToast] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState<StrengthGroup | null>(null);
@@ -96,34 +102,12 @@ export default function Criar() {
   const setCircuitGroup = (id: string, p: { rounds?: number; restS?: number }) =>
     setItems((xs) => xs.map((it) => (it.circuit?.id === id ? { ...it, circuit: { ...it.circuit, ...p } } : it)));
 
-  const save = () => {
-    const id = uuid();
-    const first = items[0].prescription.kind;
-    const minutes = items.reduce((a, it) => {
-      const rx = it.prescription;
-      if (rx.kind === 'martial') return a + (rx.rounds * (rx.workS + rx.restS)) / 60;
-      if (it.circuit) return a + 1.5 * it.circuit.rounds + it.circuit.restS / 60;
-      return a + rx.sets.length * 2.5;
-    }, 0);
-    useApp.getState().upsertRoutine({
-      id,
-      name: name.trim() || (isHybrid ? 'Meu treino híbrido' : `Meu treino de ${MODALITY_LABEL[first]}`),
-      modality: first,
-      isHybrid,
-      goal: isHybrid ? 'conditioning' : first === 'martial' ? 'conditioning' : first === 'calisthenics' ? 'skill' : 'hypertrophy',
-      tag: isHybrid ? 'Híbrido' : 'Personalizado',
-      description: `${items.length} exercício(s) • ${[...kinds].map((k) => MODALITY_LABEL[k]).join(' + ')}`,
-      days: [{ id: uuid(), name: name.trim() || 'Treino A', estMinutes: Math.max(10, Math.round(minutes)), items }],
-    });
-    router.replace({ pathname: '/treino/[routineId]', params: { routineId: id } });
-  };
-
   const countOf = (exId: string) => items.filter((i) => i.exerciseId === exId).length;
 
   return (
     <Screen
       tabBar={false}
-      header={<StackHeader title="Criar Novo Treino" kicker={isHybrid ? 'HÍBRIDO' : 'PERSONALIZADO'} />}
+      header={<StackHeader title={title} kicker={isHybrid ? 'HÍBRIDO' : kicker} />}
       footer={
         <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: 24, gap: 8 }}>
           {toast && (
@@ -132,20 +116,19 @@ export default function Criar() {
               <T v="labelMd">{toast}</T>
             </View>
           )}
-          <PillButton label={items.length ? `Salvar Treino (${items.length})` : 'Adicione exercícios'} icon="content-save-outline" onPress={save} disabled={items.length === 0} />
+          <PillButton
+            label={items.length ? `Salvar exercícios (${items.length})` : 'Adicione exercícios do catálogo'}
+            icon="content-save-outline"
+            onPress={() => onSave(items)}
+            disabled={items.length === 0 || !dirty}
+          />
         </View>
       }
     >
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        placeholder="Nome do treino (ex.: Push Day)"
-        placeholderTextColor={colors.textMuted}
-        style={{ backgroundColor: colors.surface, color: colors.onSurface, borderRadius: radius.md, padding: 16, fontSize: 16, marginVertical: space.md, borderWidth: 1, borderColor: colors.border }}
-      />
+      {subtitle ? <T v="bodySm" color={colors.textMuted} style={{ marginTop: space.sm, marginBottom: space.md }}>{subtitle}</T> : <View style={{ height: space.md }} />}
 
       <SectionTitle
-        title={`Seu treino (${items.length})`}
+        title={`Exercícios (${items.length})`}
         right={isHybrid ? <Badge label="Híbrido" tone="primary" /> : undefined}
       />
       <View style={{ gap: 6, marginBottom: space.lg }}>
@@ -199,9 +182,9 @@ export default function Criar() {
                 )}
                 {rx.kind === 'martial' && (
                   <View style={[styles.row, { justifyContent: 'space-around' }]}>
-                    <Stepper compact label="Rounds" value={rx.rounds} min={1} onChange={(r) => patch(i, (x) => ({ ...x, prescription: { ...rx, rounds: r } }))} />
-                    <Stepper compact label="Min/round" value={rx.workS / 60} min={1} step={0.5} onChange={(m) => patch(i, (x) => ({ ...x, prescription: { ...rx, workS: Math.round(m * 60) } }))} />
-                    <Stepper compact label="Descanso" value={rx.restS} min={0} step={15} format={(v) => `${v}s`} onChange={(r) => patch(i, (x) => ({ ...x, prescription: { ...rx, restS: r } }))} />
+                    <Stepper compact label="Rounds" value={rx.rounds} min={1} onChange={(r) => patch(i, (x) => ({ ...x, prescription: editMartialRx(rx, { rounds: r }) }))} />
+                    <Stepper compact label="Min/round" value={rx.workS / 60} min={1} step={0.5} onChange={(m) => patch(i, (x) => ({ ...x, prescription: editMartialRx(rx, { workS: Math.round(m * 60) }) }))} />
+                    <Stepper compact label="Descanso" value={rx.restS} min={0} step={15} format={(v) => `${v}s`} onChange={(r) => patch(i, (x) => ({ ...x, prescription: editMartialRx(rx, { restS: r }) }))} />
                   </View>
                 )}
                 {rx.kind === 'calisthenics' && (

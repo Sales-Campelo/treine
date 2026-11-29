@@ -1,7 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COMBO_BY_ID, getExercise } from '../../../core/catalog/exercises';
+import { getExercise } from '../../../core/catalog/exercises';
+import { StrikeVisor } from '../../martial/StrikeVisor';
 import { colors, space, type } from '../../../core/theme/tokens';
 import { ProgressRing } from '../../../shared/components/charts';
 import { Badge, IconButton, MODALITY_ICON, PillButton, T, styles } from '../../../shared/components/ui';
@@ -19,7 +20,6 @@ export function PrepareOverlay({ now, onClose }: { now: number; onClose: () => v
   const dispatch = usePlayer((s) => s.dispatch);
   const next = v.timer.plan.slice(v.timer.index).find((p) => p.kind === 'ACTIVE_WORK');
   const ex = getExercise(next?.ref?.exerciseId);
-  const combo = next?.ref?.comboId ? COMBO_BY_ID[next.ref.comboId] : undefined;
   const secs = Math.ceil((v.clock.remainingMs ?? 0) / 1000);
   const kind = v.items[next?.ref?.blockIndex ?? 0]?.prescription.kind ?? 'strength';
 
@@ -42,7 +42,7 @@ export function PrepareOverlay({ now, onClose }: { now: number; onClose: () => v
             <IconButton icon={MODALITY_ICON[kind]} size={36} bg={colors.primaryTint} color={colors.primary} />
             <T v="headlineLg">{ex?.name ?? 'Round livre'}</T>
           </View>
-          {combo && <T v="bodyMd" color={colors.primarySoft}>{combo.strikes.join(' • ')}</T>}
+          {next?.ref?.codes && <StrikeVisor codes={next.ref.codes} size="sm" />}
           {ex?.media && <ExerciseAnimation exercise={ex} height={150} style={{ width: 230, marginTop: 6 }} />}
           {next?.ref?.circuitId && <T v="bodyMd" color={colors.primarySoft}>Ciclo de {next.ref.circuitSize} exercícios • {next.ref.circuitRounds} voltas</T>}
         </View>

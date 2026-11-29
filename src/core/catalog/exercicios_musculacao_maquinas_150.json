@@ -1,0 +1,1679 @@
+[
+  {
+    "id": 1,
+    "nome": "Supino reto na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 2,
+    "nome": "Supino inclinado na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros",
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 3,
+    "nome": "Supino declinado na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 4,
+    "nome": "Supino reto no Smith (barra guiada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 5,
+    "nome": "Supino inclinado no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros",
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 6,
+    "nome": "Supino declinado no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 7,
+    "nome": "Supino reto unilateral na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 8,
+    "nome": "Supino inclinado unilateral na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros",
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 9,
+    "nome": "Supino fechado no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 10,
+    "nome": "Supino vertical sentado na máquina (Chest Press)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 11,
+    "nome": "Supino convergente na máquina",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 12,
+    "nome": "Crucifixo na máquina (Peck Deck / Voador)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 13,
+    "nome": "Crucifixo unilateral no Peck Deck",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 14,
+    "nome": "Crossover na polia alta (em pé)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 15,
+    "nome": "Crossover na polia média",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 16,
+    "nome": "Crossover na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 17,
+    "nome": "Crucifixo reto na polia (banco horizontal)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 18,
+    "nome": "Crucifixo inclinado na polia (banco a 30°/45°)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 19,
+    "nome": "Crucifixo declinado na polia",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Ombros"
+    ]
+  },
+  {
+    "id": 20,
+    "nome": "Pressão de peito na polia (Cable Chest Press em pé)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Peitoral",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 21,
+    "nome": "Puxada frontal aberta na polia alta (Pulldown)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 22,
+    "nome": "Puxada frontal com pegada neutra (triângulo)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 23,
+    "nome": "Puxada frontal supinada na polia alta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 24,
+    "nome": "Puxada atrás da nuca na polia alta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 25,
+    "nome": "Puxada unilateral na polia alta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 26,
+    "nome": "Puxada articulada convergente (Hammer High Row)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 27,
+    "nome": "Puxada articulada unilateral",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 28,
+    "nome": "Pulldown com braços estendidos na polia alta (barra reta)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Abdômen"
+    ]
+  },
+  {
+    "id": 29,
+    "nome": "Pulldown com corda na polia alta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Abdômen"
+    ]
+  },
+  {
+    "id": 30,
+    "nome": "Remada baixa sentado na polia com triângulo",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 31,
+    "nome": "Remada baixa sentado na polia com barra reta (pronada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 32,
+    "nome": "Remada baixa sentado na polia com barra reta (supinada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 33,
+    "nome": "Remada baixa unilateral na polia",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Oblíquos"
+    ]
+  },
+  {
+    "id": 34,
+    "nome": "Remada articulada sentado (pegada neutra)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 35,
+    "nome": "Remada articulada sentado (pegada pronada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Ombros",
+      "Bíceps"
+    ]
+  },
+  {
+    "id": 36,
+    "nome": "Remada articulada unilateral (Hammer Low Row)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 37,
+    "nome": "Remada cavalinho na máquina (T-Bar Row apoiado no peito)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 38,
+    "nome": "Remada curvada no Smith (pegada pronada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Lombar"
+    ]
+  },
+  {
+    "id": 39,
+    "nome": "Remada curvada no Smith (pegada supinada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Lombar"
+    ]
+  },
+  {
+    "id": 40,
+    "nome": "Remada alta na polia baixa (com corda ou barra)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Ombros",
+      "Bíceps"
+    ]
+  },
+  {
+    "id": 41,
+    "nome": "Remada inclinada no banco com polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 42,
+    "nome": "Pullover na máquina articulada (Nautilus)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Peitoral",
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 43,
+    "nome": "Barra fixa assistida na máquina (Graviton - pegada pronada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 44,
+    "nome": "Barra fixa assistida na máquina (Graviton - pegada neutra)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Bíceps",
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 45,
+    "nome": "Hiperextensão lombar na máquina (Back Extension)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Costas",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 46,
+    "nome": "Desenvolvimento de ombros na máquina articulada (pegada pronada)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 47,
+    "nome": "Desenvolvimento de ombros na máquina articulada (pegada neutra)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 48,
+    "nome": "Desenvolvimento unilateral na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 49,
+    "nome": "Desenvolvimento militar frontal no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Tríceps",
+      "Peitoral"
+    ]
+  },
+  {
+    "id": 50,
+    "nome": "Desenvolvimento atrás da nuca no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 51,
+    "nome": "Desenvolvimento Arnold na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Tríceps"
+    ]
+  },
+  {
+    "id": 52,
+    "nome": "Elevação lateral na máquina (Lateral Raise Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Trapézio"
+    ]
+  },
+  {
+    "id": 53,
+    "nome": "Elevação lateral unilateral na máquina",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Trapézio"
+    ]
+  },
+  {
+    "id": 54,
+    "nome": "Elevação lateral na polia baixa (pela frente do corpo)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Trapézio"
+    ]
+  },
+  {
+    "id": 55,
+    "nome": "Elevação lateral na polia baixa (por trás do corpo)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Trapézio"
+    ]
+  },
+  {
+    "id": 56,
+    "nome": "Elevação lateral simultânea no crossover (polia baixa)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Trapézio"
+    ]
+  },
+  {
+    "id": 57,
+    "nome": "Elevação frontal na polia baixa com barra reta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Peitoral"
+    ]
+  },
+  {
+    "id": 58,
+    "nome": "Elevação frontal na polia baixa com corda",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Peitoral"
+    ]
+  },
+  {
+    "id": 59,
+    "nome": "Elevação frontal unilateral na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Peitoral"
+    ]
+  },
+  {
+    "id": 60,
+    "nome": "Crucifixo inverso na máquina (Peck Deck invertido)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Costas"
+    ]
+  },
+  {
+    "id": 61,
+    "nome": "Crucifixo inverso unilateral na máquina",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Costas"
+    ]
+  },
+  {
+    "id": 62,
+    "nome": "Crucifixo inverso na polia alta (crossover sem pegador)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Costas"
+    ]
+  },
+  {
+    "id": 63,
+    "nome": "Face Pull na polia alta com corda",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Costas",
+      "Trapézio"
+    ]
+  },
+  {
+    "id": 64,
+    "nome": "Remada alta no Smith (pegada aberta)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Trapézio",
+      "Bíceps"
+    ]
+  },
+  {
+    "id": 65,
+    "nome": "Encolhimento de ombros no Smith (Shrug)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 66,
+    "nome": "Encolhimento de ombros na máquina articulada (Shrug Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 67,
+    "nome": "Encolhimento de ombros na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Ombros",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 68,
+    "nome": "Agachamento livre guiado no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 69,
+    "nome": "Agachamento sumô no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Adutores",
+      "Glúteos"
+    ]
+  },
+  {
+    "id": 70,
+    "nome": "Agachamento búlgaro no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 71,
+    "nome": "Agachamento frontal no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Abdômen"
+    ]
+  },
+  {
+    "id": 72,
+    "nome": "Agachamento Hack na máquina (Hack Squat)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 73,
+    "nome": "Agachamento Hack invertido na máquina",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Glúteos",
+    "grupos_musculares_secundarios": [
+      "Quadríceps",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 74,
+    "nome": "Agachamento V-Squat na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 75,
+    "nome": "Agachamento Pendulum na máquina (Pêndulo)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos"
+    ]
+  },
+  {
+    "id": 76,
+    "nome": "Agachamento Sissy na máquina (Sissy Squat)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Abdômen"
+    ]
+  },
+  {
+    "id": 77,
+    "nome": "Leg Press 45°",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 78,
+    "nome": "Leg Press 45° unilateral",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 79,
+    "nome": "Leg Press horizontal na máquina",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 80,
+    "nome": "Leg Press horizontal unilateral",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 81,
+    "nome": "Leg Press vertical na máquina",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 82,
+    "nome": "Cadeira extensora (Leg Extension)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 83,
+    "nome": "Cadeira extensora unilateral",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 84,
+    "nome": "Mesa flexora (Lying Leg Curl)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Panturrilhas",
+      "Glúteos"
+    ]
+  },
+  {
+    "id": 85,
+    "nome": "Mesa flexora unilateral",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Panturrilhas"
+    ]
+  },
+  {
+    "id": 86,
+    "nome": "Cadeira flexora (Seated Leg Curl)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Panturrilhas"
+    ]
+  },
+  {
+    "id": 87,
+    "nome": "Cadeira flexora unilateral",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Panturrilhas"
+    ]
+  },
+  {
+    "id": 88,
+    "nome": "Flexora em pé na máquina (Standing Leg Curl)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Glúteos"
+    ]
+  },
+  {
+    "id": 89,
+    "nome": "Flexora ajoelhada na máquina (Kneeling Leg Curl)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Glúteos"
+    ]
+  },
+  {
+    "id": 90,
+    "nome": "Cadeira abdutora",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Abdutores",
+    "grupos_musculares_secundarios": [
+      "Glúteos"
+    ]
+  },
+  {
+    "id": 91,
+    "nome": "Cadeira adutora",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Adutores",
+    "grupos_musculares_secundarios": [
+      "Quadríceps"
+    ]
+  },
+  {
+    "id": 92,
+    "nome": "Elevação pélvica na máquina (Hip Thrust Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Glúteos",
+    "grupos_musculares_secundarios": [
+      "Posteriores de Coxa",
+      "Quadríceps"
+    ]
+  },
+  {
+    "id": 93,
+    "nome": "Elevação pélvica no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Glúteos",
+    "grupos_musculares_secundarios": [
+      "Posteriores de Coxa",
+      "Quadríceps"
+    ]
+  },
+  {
+    "id": 94,
+    "nome": "Glúteo coice na máquina (Glute Kickback Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Glúteos",
+    "grupos_musculares_secundarios": [
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 95,
+    "nome": "Glúteo coice na polia baixa (com tornozeleira)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Glúteos",
+    "grupos_musculares_secundarios": [
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 96,
+    "nome": "Abdução de quadril na polia baixa (com tornozeleira)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Abdutores",
+    "grupos_musculares_secundarios": [
+      "Glúteos"
+    ]
+  },
+  {
+    "id": 97,
+    "nome": "Adução de quadril na polia baixa (com tornozeleira)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Adutores",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 98,
+    "nome": "Extensão de quadril estendida na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Glúteos",
+    "grupos_musculares_secundarios": [
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 99,
+    "nome": "Stiff no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Lombar"
+    ]
+  },
+  {
+    "id": 100,
+    "nome": "Levantamento terra romeno no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Posteriores de Coxa",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Lombar"
+    ]
+  },
+  {
+    "id": 101,
+    "nome": "Levantamento terra sumô no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Glúteos",
+    "grupos_musculares_secundarios": [
+      "Adutores",
+      "Quadríceps",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 102,
+    "nome": "Avanço / Passada estacionária no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Quadríceps",
+    "grupos_musculares_secundarios": [
+      "Glúteos",
+      "Posteriores de Coxa"
+    ]
+  },
+  {
+    "id": 103,
+    "nome": "Panturrilha em pé na máquina (Standing Calf Raise)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 104,
+    "nome": "Panturrilha sentado na máquina (Banco Solear)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 105,
+    "nome": "Panturrilha no Leg Press 45°",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 106,
+    "nome": "Panturrilha no Leg Press horizontal",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 107,
+    "nome": "Panturrilha no Smith (com step)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 108,
+    "nome": "Panturrilha unilateral no Smith",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 109,
+    "nome": "Panturrilha na máquina Hack",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 110,
+    "nome": "Panturrilha tipo burro na máquina (Donkey Calf Raise)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Panturrilhas",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 111,
+    "nome": "Rosca direta na polia baixa com barra reta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 112,
+    "nome": "Rosca direta na polia baixa com barra W",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 113,
+    "nome": "Rosca martelo na polia baixa com corda",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 114,
+    "nome": "Rosca unilateral na polia baixa (com pegador)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 115,
+    "nome": "Rosca bayesiana na polia baixa (de costas para a polia)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 116,
+    "nome": "Rosca concentrada na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 117,
+    "nome": "Rosca Scott na máquina articulada (Preacher Curl Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 118,
+    "nome": "Rosca Scott unilateral na máquina",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 119,
+    "nome": "Rosca Scott na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 120,
+    "nome": "Rosca direta na máquina articulada (Biceps Curl Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 121,
+    "nome": "Rosca dupla na polia alta (Crucifixo de bíceps)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 122,
+    "nome": "Rosca spider no banco inclinado com polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 123,
+    "nome": "Rosca inversa na polia baixa com barra reta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Antebraços",
+    "grupos_musculares_secundarios": [
+      "Bíceps"
+    ]
+  },
+  {
+    "id": 124,
+    "nome": "Rosca punho na polia baixa (flexão de punho)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Antebraços",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 125,
+    "nome": "Rosca punho inversa na polia baixa (extensão de punho)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Antebraços",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 126,
+    "nome": "Rosca Zottman na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Bíceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 127,
+    "nome": "Tríceps pulley na polia alta com barra reta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 128,
+    "nome": "Tríceps pulley na polia alta com barra V",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 129,
+    "nome": "Tríceps pulley na polia alta com corda",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 130,
+    "nome": "Tríceps pulley inverso (pegada supinada) na polia alta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 131,
+    "nome": "Tríceps pulley unilateral na polia alta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Antebraços"
+    ]
+  },
+  {
+    "id": 132,
+    "nome": "Tríceps francês na polia baixa com corda",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 133,
+    "nome": "Tríceps francês na polia alta com corda (inclinado à frente)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Abdômen"
+    ]
+  },
+  {
+    "id": 134,
+    "nome": "Tríceps testa no banco com polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 135,
+    "nome": "Tríceps coice na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 136,
+    "nome": "Tríceps na máquina articulada (Triceps Extension Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 137,
+    "nome": "Mergulho na máquina articulada (Seated Dip Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Peitoral",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 138,
+    "nome": "Paralelas assistidas na máquina (Graviton)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Peitoral",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 139,
+    "nome": "Supino fechado no Smith (foco em tríceps)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Smith",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": [
+      "Peitoral",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 140,
+    "nome": "Tríceps cruzado na polia alta (Cross Cable Triceps Extension)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Tríceps",
+    "grupos_musculares_secundarios": []
+  },
+  {
+    "id": 141,
+    "nome": "Abdominal crunch na máquina articulada",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Abdômen",
+    "grupos_musculares_secundarios": [
+      "Oblíquos"
+    ]
+  },
+  {
+    "id": 142,
+    "nome": "Abdominal infra na máquina articulada (elevação de pernas)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina Articulada",
+    "grupo_muscular_primario": "Abdômen",
+    "grupos_musculares_secundarios": [
+      "Quadríceps"
+    ]
+  },
+  {
+    "id": 143,
+    "nome": "Abdominal crunch ajoelhado na polia alta com corda",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Abdômen",
+    "grupos_musculares_secundarios": [
+      "Oblíquos"
+    ]
+  },
+  {
+    "id": 144,
+    "nome": "Abdominal crunch em pé na polia alta com corda",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Abdômen",
+    "grupos_musculares_secundarios": [
+      "Oblíquos"
+    ]
+  },
+  {
+    "id": 145,
+    "nome": "Rotação de tronco na máquina (Torso Rotation Machine)",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Máquina",
+    "grupo_muscular_primario": "Oblíquos",
+    "grupos_musculares_secundarios": [
+      "Abdômen"
+    ]
+  },
+  {
+    "id": 146,
+    "nome": "Woodchopper (lenhador) na polia alta para baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Oblíquos",
+    "grupos_musculares_secundarios": [
+      "Abdômen",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 147,
+    "nome": "Woodchopper (lenhador) na polia baixa para alta",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Oblíquos",
+    "grupos_musculares_secundarios": [
+      "Abdômen",
+      "Ombros"
+    ]
+  },
+  {
+    "id": 148,
+    "nome": "Pallof Press (anti-rotação) na polia média",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Abdômen",
+    "grupos_musculares_secundarios": [
+      "Oblíquos"
+    ]
+  },
+  {
+    "id": 149,
+    "nome": "Flexão lateral de tronco na polia baixa",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Oblíquos",
+    "grupos_musculares_secundarios": [
+      "Abdômen"
+    ]
+  },
+  {
+    "id": 150,
+    "nome": "Abdominal supra no banco declinado acoplado ao Smith / polia",
+    "segmento": "musculacao",
+    "tipo_execucao": "series_reps",
+    "equipamento": "Polia / Cabo",
+    "grupo_muscular_primario": "Abdômen",
+    "grupos_musculares_secundarios": [
+      "Oblíquos"
+    ]
+  }
+]

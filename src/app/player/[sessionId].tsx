@@ -37,7 +37,8 @@ export default function PlayerRoute() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View_ now={now} />
-      {v.effective === 'PREPARE' && <PrepareOverlay now={now} onClose={exit.openExit} />}
+      {/* Luta mostra o PREPARE-SE no próprio banner (com o visor do 1º combo); as outras usam o overlay. */}
+      {v.effective === 'PREPARE' && kind !== 'martial' && <PrepareOverlay now={now} onClose={exit.openExit} />}
       {exit.sheet}
     </View>
   );

@@ -3,8 +3,10 @@
  * consumida pela mesma FSM (timerMachine.ts).
  */
 import { COMBO_BY_ID, COMBOS, getExercise } from '../../../core/catalog/exercises';
+import { titleOf } from '../../../core/catalog/martial/strikes';
+import { PROGRAM_BY_ID, programRx } from '../../../core/catalog/martial/programs';
 import { CircuitGroup, Combo, MartialRx, MartialStyle, Modality, RoutineItem } from '../../../core/domain/types';
-import { Cue, PhaseSpec } from './timerMachine';
+import { Cue, Effect, PhaseSpec } from './timerMachine';
 
 const sec = (s: number) => s * 1000;
 
@@ -23,7 +25,7 @@ export function buildStrengthPlan(items: RoutineItem[], blockOffset = 0): PhaseS
         autoAdvance: false,
         label: `${ex?.name ?? 'Exercício'} — série ${j + 1}/${sets.length}`,
         ref: { blockIndex: blockOffset + b, entryIndex: j, itemId: item.id, exerciseId: item.exerciseId },
-        onEnter: j === 0 ? [{ type: 'speak', text: ex?.name ?? '' }] : [],
+        onEnter: [], // sem voz: musculação usa só sons (sino na próxima série, bipes no descanso)
       });
       plan.push({
         kind: 'REST',
@@ -63,57 +65,96 @@ export function randomCombos(style: MartialStyle | 'any', n: number, seed: numbe
   return Array.from({ length: n }, () => pool[Math.floor(r() * pool.length)]);
 }
 
-export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffset = 0): PhaseSpec[] {
+/** "Round N!" é falado no gongo; o 1º combo vem logo depois. */
+export const ROUND_INTRO_MS = 2000;
+/** Últimos segundos do round: aviso + bipe a cada segundo (sem narração por cima). */
+export const ROUND_COUNTDOWN_S = 10;
+
+export interface ResolvedRound {
+  codes?: string[];
+  title?: string;
+  comboId?: string;
+  workS: number;
+  restS: number;
+  calloutEveryS: number;
+}
+
+/** Rounds concretos de um item de luta: plano explícito, combos listados (em ciclo) ou sorteados. */
+export function resolveMartialRounds(item: RoutineItem, seed = Date.now()): ResolvedRound[] {
   const rx = item.prescription as MartialRx;
+  if (rx.roundPlan?.length) return rx.roundPlan.map((r) => ({ ...r, title: r.title ?? titleOf(r.codes) }));
   const style = getExercise(item.exerciseId)?.attributes.style ?? 'boxing';
   const listed = rx.comboIds.map((id) => COMBO_BY_ID[id]).filter(Boolean);
   const r = rng(seed);
-  const pickCombo = (round: number): Combo | undefined => {
-    if (rx.freestyle) return undefined;
-    if (rx.randomize || listed.length === 0) {
-      const pool = listed.length ? listed : COMBOS.filter((c) => c.style === style);
-      return pool[Math.floor(r() * pool.length)];
+  return Array.from({ length: rx.rounds }, (_, i) => {
+    let combo: Combo | undefined;
+    if (!rx.freestyle) {
+      if (rx.randomize || listed.length === 0) {
+        const pool = listed.length ? listed : COMBOS.filter((c) => c.style === style);
+        combo = pool[Math.floor(r() * pool.length)];
+      } else combo = listed[i % listed.length];
     }
-    return listed[(round - 1) % listed.length];
-  };
+    return { codes: combo?.codes, title: combo?.name, comboId: combo?.id, workS: rx.workS, restS: rx.restS, calloutEveryS: rx.calloutEveryS };
+  });
+}
 
+/** Instantes (ms desde o gongo) em que o combo é narrado: 2 s após o gongo e a cada intervalo, parando antes dos 10 s finais. */
+export function calloutTimes(workS: number, everyS: number): number[] {
+  const lastAt = workS * 1000 - (ROUND_COUNTDOWN_S * 1000 + 1500);
+  const out: number[] = [];
+  for (let t = ROUND_INTRO_MS; t <= lastAt; t += everyS * 1000) out.push(t);
+  return out.length ? out : [Math.min(ROUND_INTRO_MS, Math.max(0, workS * 1000 - 3000))];
+}
+
+/**
+ * Motor de rounds de luta:
+ *  ROUND (gongo + "Round N!" → combo narrado a cada `calloutEveryS` → aviso + bipes nos 10 s finais)
+ *  → DESCANSO (gongo de fim de round + "Próximo: …"; lembrete do combo aos 15 s; bipes nos 3 s finais) → …
+ * O gongo final e "Treino concluído" vêm da FSM ao terminar o plano.
+ */
+export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffset = 0): PhaseSpec[] {
+  const rounds = resolveMartialRounds(item, seed);
+  const total = rounds.length;
   const plan: PhaseSpec[] = [];
-  for (let round = 1; round <= rx.rounds; round++) {
-    const combo = pickCombo(round);
-    const cues: Cue[] = [];
-    if (combo) {
-      // Narra o combo periodicamente durante o round (TTS) — sem tocar no celular.
-      for (let t = rx.calloutEveryS; t < rx.workS - 5; t += rx.calloutEveryS) {
-        cues.push({ id: `call${t}`, ref: 'elapsed', at: sec(t), effects: [{ type: 'speak', text: combo.callout }] });
-      }
-    }
+  rounds.forEach((rd, i) => {
+    const n = i + 1;
+    const callouts = rd.codes ? calloutTimes(rd.workS, rd.calloutEveryS) : [];
+    const cues: Cue[] = callouts.map((t) => ({ id: `call${t}`, ref: 'elapsed', at: t, effects: [{ type: 'speak', text: '', combo: rd.codes }] }));
+    const ref = { blockIndex: blockOffset, entryIndex: i, itemId: item.id, exerciseId: item.exerciseId, round: n, rounds: total };
     plan.push({
       kind: 'ACTIVE_WORK',
-      durationMs: sec(rx.workS),
+      durationMs: sec(rd.workS),
       autoAdvance: true,
       countdownBeeps: true,
-      label: combo ? `R${round} — ${combo.name}` : `R${round} — Round livre`,
-      ref: { blockIndex: blockOffset, entryIndex: round - 1, itemId: item.id, exerciseId: item.exerciseId, comboId: combo?.id, round },
+      countdownFromS: ROUND_COUNTDOWN_S,
+      label: rd.title ? `R${n} — ${rd.title}` : `R${n} — Round livre`,
+      ref: { ...ref, comboId: rd.comboId, codes: rd.codes, comboTitle: rd.title, callouts },
       onEnter: [
         { type: 'sound', sound: 'gong' },
         { type: 'haptic', style: 'heavy' },
-        { type: 'speak', text: combo ? `Round ${round}. ${combo.callout}` : `Round ${round}. Livre!` },
+        { type: 'speak', text: rd.codes ? (n === total && total > 1 ? 'Último round!' : `Round ${n}!`) : `Round ${n}. Livre!` },
       ],
       cues,
     });
-    if (round < rx.rounds && rx.restS > 0) {
-      const next = `Fim do round ${round}. Descanse.`;
+    const next = rounds[i + 1];
+    if (next && rd.restS > 0) {
+      const say = (prefix: string): Effect => (next.codes ? { type: 'speak', text: prefix, combo: next.codes } : { type: 'speak', text: `${prefix} round livre.` });
       plan.push({
         kind: 'REST',
-        durationMs: sec(rx.restS),
+        durationMs: sec(rd.restS),
         autoAdvance: true,
         countdownBeeps: true,
         label: 'Descanso',
-        ref: { blockIndex: blockOffset, entryIndex: round - 1, itemId: item.id, exerciseId: item.exerciseId, round },
-        onEnter: [{ type: 'sound', sound: 'bell' }, { type: 'haptic', style: 'medium' }, { type: 'speak', text: next }],
+        ref,
+        onEnter: [
+          { type: 'sound', sound: 'gong' },
+          { type: 'haptic', style: 'medium' },
+          say(`Fim do round ${n}. Descanse. Próximo:`),
+        ],
+        cues: rd.restS >= 25 ? [{ id: 'next', ref: 'remaining', at: 15_000, effects: [say(`Prepare-se. Round ${n + 1}:`)] }] : [],
       });
     }
-  }
+  });
   return plan;
 }
 
@@ -134,7 +175,7 @@ export function buildCalisthenicsPlan(items: RoutineItem[], blockOffset = 0): Ph
           kind: 'ACTIVE_WORK', durationMs: sec(60), autoAdvance: true, countdownBeeps: true,
           label: `EMOM ${m + 1}/${circuit.minutes} — ${s0.reps ?? ''} ${name}`,
           ref: ref(m),
-          onEnter: [{ type: 'sound', sound: 'gong' }, { type: 'speak', text: `Minuto ${m + 1}. ${s0.reps ?? ''} ${name}` }],
+          onEnter: [{ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'heavy' }],
         });
       }
       return;
@@ -143,8 +184,8 @@ export function buildCalisthenicsPlan(items: RoutineItem[], blockOffset = 0): Ph
       plan.push({
         kind: 'ACTIVE_WORK', durationMs: sec(circuit.minutes * 60), autoAdvance: true, countdownBeeps: true,
         label: `AMRAP ${circuit.minutes} min — ${name}`, ref: ref(0),
-        onEnter: [{ type: 'sound', sound: 'gong' }, { type: 'speak', text: 'Vai! Máximo de rounds.' }],
-        cues: Array.from({ length: circuit.minutes - 1 }, (_, k) => ({ id: `min${k + 1}`, ref: 'elapsed' as const, at: sec(60 * (k + 1)), effects: [{ type: 'speak' as const, text: `${k + 1} minuto${k ? 's' : ''}` }] })),
+        onEnter: [{ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'heavy' }],
+        cues: Array.from({ length: circuit.minutes - 1 }, (_, k) => ({ id: `min${k + 1}`, ref: 'elapsed' as const, at: sec(60 * (k + 1)), effects: [{ type: 'sound' as const, sound: 'bell' as const }] })),
       });
       return;
     }
@@ -158,7 +199,7 @@ export function buildCalisthenicsPlan(items: RoutineItem[], blockOffset = 0): Ph
         label: `${name} — série ${j + 1}/${sets.length}`,
         ref: ref(j),
         onEnter: [
-          ...(j === 0 ? [{ type: 'speak' as const, text: name }] : [{ type: 'sound' as const, sound: 'bell' as const }]),
+          ...(j === 0 ? [] : [{ type: 'sound' as const, sound: 'bell' as const }]),
           { type: 'haptic', style: 'heavy' },
         ],
       });
@@ -202,7 +243,6 @@ export function buildCircuitPlan(items: RoutineItem[], indices: number[], group:
         onEnter: [
           ...(pos === 0 && r === 0 ? [] : [{ type: 'sound' as const, sound: 'bell' as const }]),
           { type: 'haptic', style: 'heavy' },
-          { type: 'speak', text: pos === 0 ? `Volta ${r + 1}. ${name}` : name },
         ],
       });
     });
@@ -211,7 +251,7 @@ export function buildCircuitPlan(items: RoutineItem[], indices: number[], group:
       plan.push({
         kind: 'REST', durationMs: sec(group.restS), autoAdvance: true, countdownBeeps: true, label: 'Descanso do ciclo',
         ref: last.ref,
-        onEnter: [{ type: 'haptic', style: 'medium' }, { type: 'speak', text: `Fim da volta ${r + 1}. Descanse.` }],
+        onEnter: [{ type: 'haptic', style: 'medium' }],
       });
     }
   }
@@ -219,7 +259,9 @@ export function buildCircuitPlan(items: RoutineItem[], indices: number[], group:
 }
 
 /** Plano completo de um dia de treino (itens podem misturar modalidades e formar circuitos). */
-export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS = PREPARE_S): PhaseSpec[] {
+export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS?: number): PhaseSpec[] {
+  const rx0 = items[0]?.prescription;
+  const prepS = prepareS ?? (rx0?.kind === 'martial' ? rx0.prepareS : PREPARE_S);
   const plan: PhaseSpec[] = [];
   let pendingRestS = 0; // descanso a inserir antes do próximo bloco
   for (let b = 0; b < items.length; ) {
@@ -252,16 +294,19 @@ export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS = PR
   }
   // Contagem "Prepare-se!" única antes do primeiro exercício/round, em qualquer modalidade.
   const first = plan.find((p) => p.kind === 'ACTIVE_WORK');
-  if (first && prepareS > 0) {
-    const firstName = getExercise(first.ref?.exerciseId)?.name;
+  if (first && prepS > 0) {
+    const martialFirst = items[first.ref?.blockIndex ?? 0]?.prescription.kind === 'martial';
+    const voice: Effect[] = !martialFirst ? [] // musculação/calistenia: só os bipes da contagem
+      : first.ref?.codes ? [{ type: 'speak', text: 'Prepare-se! Round 1:', combo: first.ref.codes }]
+      : [{ type: 'speak', text: 'Prepare-se!' }];
     plan.unshift({
       kind: 'PREPARE',
-      durationMs: sec(prepareS),
+      durationMs: sec(prepS),
       autoAdvance: true,
       countdownBeeps: true,
       label: 'Prepare-se!',
       ref: first.ref,
-      onEnter: [{ type: 'speak', text: firstName ? `Prepare-se! Primeiro: ${firstName}` : 'Prepare-se!' }],
+      onEnter: voice,
     });
   }
   return plan;
@@ -285,6 +330,9 @@ export function quickItemsFor(exerciseId: string): RoutineItem[] {
   if (!ex) return [];
   if (ex.modality === 'strength') {
     return [{ id: 'q1', exerciseId, prescription: { kind: 'strength', sets: Array.from({ length: 4 }, () => ({ reps: 10, kg: 20, restS: ex.attributes.defaultRestS ?? 90 })) } }];
+  }
+  if (ex.modality === 'martial' && PROGRAM_BY_ID[exerciseId]) {
+    return [{ id: 'q1', exerciseId, prescription: programRx(PROGRAM_BY_ID[exerciseId]) }];
   }
   if (ex.modality === 'martial') {
     const style = ex.attributes.style ?? 'boxing';

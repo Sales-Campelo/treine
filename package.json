@@ -51,7 +51,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "catalog:media": "node scripts/cali/build-media.mjs",
-    "catalog:sql": "npx tsx scripts/gen-catalog-sql.ts"
+    "catalog:sql": "npx tsx scripts/gen-catalog-sql.ts",
+    "audio:clips": "node scripts/audio/build-strike-clips.mjs"
   },
   "private": true,
   "jest": {

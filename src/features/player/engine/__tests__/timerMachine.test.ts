@@ -34,7 +34,7 @@ describe('timerMachine — artes marciais (ciclo automático)', () => {
     ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 }));
     expect(s.status).toBe('ACTIVE_WORK');
     expect(effects).toContainEqual({ type: 'sound', sound: 'gong' });
-    expect(effects.some((e) => e.type === 'speak' && e.text.startsWith('Round 1.'))).toBe(true);
+    expect(effects.some((e) => e.type === 'speak' && e.text === 'Round 1!')).toBe(true);
 
     ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 170_000 }));
     expect(effects).toContainEqual({ type: 'sound', sound: 'warning' }); // aviso de 10 s finais
@@ -44,10 +44,39 @@ describe('timerMachine — artes marciais (ciclo automático)', () => {
     expect(s.completed).toEqual([expect.objectContaining({ kind: 'ACTIVE_WORK', reason: 'timeout', elapsedMs: 180_000 })]);
   });
 
-  it('narra o combo durante o round a cada calloutEveryS', () => {
+  it('narra o combo 2 s após o gongo e depois a cada calloutEveryS (sequência de golpes por voz)', () => {
     let { s } = run(createTimer(plan), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
-    const { effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 12_000 });
+    let effects: Effect[];
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 12_000 }));
+    expect(effects).toEqual([{ type: 'speak', text: '', combo: ['1', '1', '2'] }]); // c_11_2 = ["1","1","2"]
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 12_000 + 6_000 }));
+    expect(effects).toHaveLength(0);
+    ({ effects } = run(s, { type: 'TICK', now: T0 + 12_000 + 12_000 }));
     expect(effects.filter((e) => e.type === 'speak')).toHaveLength(1);
+  });
+
+  it('últimos 10 s do round: aviso + bipe a cada segundo, sem narração por cima', () => {
+    const round = plan[1];
+    expect(round.countdownFromS).toBe(10);
+    const calls = round.ref?.callouts ?? [];
+    expect(Math.max(...calls)).toBeLessThanOrEqual(180_000 - 11_500);
+    let { s } = run(createTimer(plan), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
+    const beeps: string[] = [];
+    for (let t = 170_000; t < 180_000; t += 1_000) {
+      const r = run(s, { type: 'TICK', now: T0 + 10_000 + t });
+      s = r.s;
+      for (const e of r.effects) if (e.type === 'sound') beeps.push(e.sound);
+      expect(r.effects.some((e) => e.type === 'speak')).toBe(false);
+    }
+    expect(beeps).toEqual(['warning', 'beep', 'beep', 'beep', 'beep', 'beep', 'beep', 'beep', 'beep', 'beep']);
+  });
+
+  it('descanso: gongo de fim de round e anúncio do próximo combo', () => {
+    const rest = plan[2];
+    expect(rest.kind).toBe('REST');
+    expect(rest.onEnter).toContainEqual({ type: 'sound', sound: 'gong' });
+    expect(rest.onEnter?.find((e) => e.type === 'speak')).toEqual({ type: 'speak', text: 'Fim do round 1. Descanse. Próximo:', combo: ['1', '2', '3'] });
+    expect(rest.cues?.[0]).toMatchObject({ ref: 'remaining', at: 15_000 });
   });
 
   it('PAUSE congela o relógio e RESUME desloca endsAt', () => {

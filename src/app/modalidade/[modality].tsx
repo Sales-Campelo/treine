@@ -2,7 +2,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
 import { getExercise } from '../../core/catalog/exercises';
-import { MODALITY_LABEL, Modality } from '../../core/domain/types';
+import { MARTIAL_PROGRAMS, programMinutes } from '../../core/catalog/martial/programs';
+import { quickItemsFor } from '../../features/player/engine/plans';
+import { StrikeVisor } from '../../features/martial/StrikeVisor';
+import { LEVEL_LABEL, MARTIAL_STYLE_LABEL, MODALITY_LABEL, Modality } from '../../core/domain/types';
 import { useApp } from '../../core/store/appStore';
 import { colors, radius, space } from '../../core/theme/tokens';
 import { useStartWorkout } from '../../features/workouts/useStartWorkout';
@@ -61,6 +64,45 @@ export default function ModalityPicker() {
           );
         })}
       </View>
+
+      {m === 'martial' && (
+        <>
+          <SectionTitle title="Treinos prontos" right={<T v="labelMd" color={colors.textMuted}>{MARTIAL_PROGRAMS.length}</T>} />
+          <View style={{ gap: 10, marginBottom: space.xl }}>
+            {MARTIAL_PROGRAMS.map((p) => (
+              <Card key={p.id} style={{ gap: 10 }} onPress={() => start({ custom: { items: quickItemsFor(p.id), title: p.title, modality: 'martial' } })}>
+                <View style={[styles.row, { gap: 14 }]}>
+                  <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.surfaceHighest, alignItems: 'center', justifyContent: 'center' }}>
+                    <Icon name={p.style === 'boxing' ? 'boxing-glove' : 'karate'} size={26} color={colors.primarySoft} />
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <T v="labelLg" style={{ fontSize: 16 }} numberOfLines={1}>{p.title}</T>
+                    <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
+                      <Badge label={MARTIAL_STYLE_LABEL[p.style]} tone="primary" />
+                      <Badge label={p.level ? LEVEL_LABEL[p.level] : 'Todos os níveis'} tone="muted" />
+                      <Badge label={`${p.rounds.length} rounds • ~${Math.round(programMinutes(p.rounds))} min`} tone="muted" />
+                    </View>
+                  </View>
+                  <Icon name="play-circle" size={30} color={colors.primary} />
+                </View>
+                <StrikeVisor codes={p.rounds[0].codes} size="sm" />
+              </Card>
+            ))}
+          </View>
+
+          <SectionTitle title="Gerador infinito" />
+          <Card style={[styles.row, { gap: 14, marginBottom: space.xl, borderColor: colors.primary, borderWidth: 1 }]} onPress={() => router.push('/luta/gerador')}>
+            <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="dice-multiple" size={26} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <T v="labelLg" style={{ fontSize: 16 }}>Gerar treino freestyle</T>
+              <T v="bodySm" color={colors.textMuted}>Modalidade, nível, rounds e tempo — combos novos a cada sorteio</T>
+            </View>
+            <Icon name="chevron-right" size={22} color={colors.textMuted} />
+          </Card>
+        </>
+      )}
 
       <SectionTitle title="Sem ficha" />
       <Card style={[styles.row, { gap: 14, borderStyle: 'dashed', borderColor: colors.outlineVariant }]} onPress={() => start({ quick: m })}>

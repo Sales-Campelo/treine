@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, View } from 'react-native';
+import { loadVoice, sayHybrid } from '../../core/audio/voice';
 import { GOAL_LABEL, LEVEL_LABEL, MODALITY_LABEL, Modality } from '../../core/domain/types';
 import { useApp } from '../../core/store/appStore';
 import { colors, radius, space } from '../../core/theme/tokens';
@@ -13,6 +14,16 @@ import { Badge, Card, Chip, Icon, IconName, SectionTitle, Stepper, T, Toggle, st
 export default function Perfil() {
   const router = useRouter();
   const { profile, sessions, measurements, setProfile, setPrefs } = useApp();
+  const [voiceName, setVoiceName] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadVoice()
+      .then((v) => alive && setVoiceName(v ? `${v.name}${v.quality === 'Enhanced' ? ' • Enhanced' : ''}` : 'Voz padrão do sistema (pt-BR)'))
+      .catch(() => alive && setVoiceName('Voz padrão do sistema (pt-BR)'));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const completed = sessions.filter((s) => s.status === 'completed');
   const { last, weight30, fat30 } = deltas(measurements);
   const w = last?.weightKg ?? 0;
@@ -107,8 +118,22 @@ export default function Perfil() {
       <View style={{ gap: 10, marginBottom: space.xl }}>
         <Pref icon="bell-ring-outline" title="Lembretes & alertas de treino" sub="Notificação ao fim do descanso com a tela bloqueada" value={profile.prefs.reminders} onChange={(v) => setPrefs({ reminders: v })} />
         <Pref icon="vibrate" title="Feedback háptico" sub="Vibrar ao concluir séries e fim de contagem" value={profile.prefs.haptics} onChange={(v) => setPrefs({ haptics: v })} />
-        <Pref icon="volume-high" title="Sons do timer" sub="Gongo, sino e bipes dos 3 segundos finais" value={profile.prefs.sounds} onChange={(v) => setPrefs({ sounds: v })} />
-        <Pref icon="account-voice" title="Narração por voz (TTS)" sub="Combos e rounds narrados em pt-BR" value={profile.prefs.tts} onChange={(v) => setPrefs({ tts: v })} />
+        <Pref icon="volume-high" title="Sons do timer" sub="Gongo, sino, bipes da contagem/descanso/isometria e som de conclusão" value={profile.prefs.sounds} onChange={(v) => setPrefs({ sounds: v })} />
+        <Pref icon="account-voice" title="Narração por voz — Artes Marciais" sub="Golpes e combos falados (musculação e calistenia usam só sons)" value={profile.prefs.tts} onChange={(v) => setPrefs({ tts: v })} />
+        <Card style={[styles.rowBetween, { gap: 12 }]}>
+          <View style={{ flex: 1 }}>
+            <T v="labelLg">Voz escolhida</T>
+            <T v="bodySm" color={colors.textMuted} numberOfLines={2}>{voiceName ?? 'Procurando a voz mais natural…'}</T>
+          </View>
+          <Pressable
+            onPress={() => sayHybrid('Vamos lá!', ['1', '2', '3'], profile.prefs.ttsRate)}
+            accessibilityRole="button"
+            style={[styles.row, { gap: 6, backgroundColor: colors.primaryTint, borderRadius: radius.full, paddingHorizontal: 14, paddingVertical: 10 }]}
+          >
+            <Icon name="play" size={18} color={colors.primary} />
+            <T v="labelLg" color={colors.primary}>Testar voz</T>
+          </Pressable>
+        </Card>
         <Card style={styles.rowBetween}>
           <View style={[styles.row, { gap: 12, flex: 1 }]}>
             <Icon name="speedometer" size={22} color={colors.primary} />

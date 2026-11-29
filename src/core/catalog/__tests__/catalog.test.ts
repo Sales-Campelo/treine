@@ -1,21 +1,32 @@
 import { StrengthGroup } from '../../domain/types';
-import { EXERCISES, getExercise, LEGACY_EXERCISE_IDS, STRENGTH, STRENGTH_SHARED_NUMBERS } from '../exercises';
+import { EXERCISES, getExercise, LEGACY_EXERCISE_IDS, STRENGTH } from '../exercises';
+import { GROUP_FROM_PT, STRENGTH_SOURCE } from '../strength';
 import { CALISTHENICS } from '../calisthenics';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { MUSCLES } from '../muscles';
+import { MUSCLES, PT_MUSCLE_MAP } from '../muscles';
 import { SEED_ROUTINES } from '../seedRoutines';
 import { quickItems } from '../../../features/player/engine/plans';
 
 describe('catálogo de musculação (fase 1)', () => {
-  it('tem 149 cadastros cobrindo os 150 números da lista', () => {
-    expect(STRENGTH).toHaveLength(149);
-    const nums = new Set(STRENGTH.map((e) => e.catalogNo));
-    for (const [n, id] of Object.entries(STRENGTH_SHARED_NUMBERS)) {
-      expect(getExercise(id)).toBeDefined();
-      nums.add(Number(n));
+  it('importa os 150 exercícios do JSON, um cadastro por número', () => {
+    expect(STRENGTH_SOURCE).toHaveLength(150);
+    expect(STRENGTH).toHaveLength(150);
+    expect(STRENGTH.map((e) => e.catalogNo)).toEqual(Array.from({ length: 150 }, (_, i) => i + 1));
+  });
+
+  it.each(STRENGTH_SOURCE.map((r) => [r.id, r]))('nº %s espelha o JSON (nome, equipamento, grupos → músculos)', (_n, r) => {
+    const e = STRENGTH.find((x) => x.catalogNo === r.id)!;
+    expect(e.name).toBe(r.nome);
+    expect(e.tracking).toBe('reps');
+    expect(e.equipment[0]).toBe(r.equipamento);
+    expect(e.groups).toEqual([GROUP_FROM_PT[r.grupo_muscular_primario]]);
+    // primário do JSON → ao menos um músculo primário do grupo; secundários → presentes no exercício
+    const prim = e.muscles.filter((m) => m.role === 'primary').map((m) => m.muscle);
+    expect(PT_MUSCLE_MAP[r.grupo_muscular_primario].some((m) => prim.includes(m))).toBe(true);
+    for (const g of r.grupos_musculares_secundarios) {
+      expect(PT_MUSCLE_MAP[g].some((m) => e.muscles.some((x) => x.muscle === m))).toBe(true);
     }
-    expect([...nums].sort((a, b) => a! - b!)).toEqual(Array.from({ length: 150 }, (_, i) => i + 1));
   });
 
   it('ids únicos em todo o catálogo', () => {
@@ -31,8 +42,11 @@ describe('catálogo de musculação (fase 1)', () => {
     }).toEqual({ chest: 20, back: 25, shoulders: 22, legs: 35, calves: 8, biceps: 16, triceps: 14, core: 10 });
   });
 
-  it('supino fechado no Smith aparece em Peitoral e Tríceps', () => {
-    expect(getExercise('supino_fechado_smith')?.groups).toEqual(['chest', 'triceps']);
+  it('nº 9 e nº 139 (foco em tríceps) são cadastros separados, como no JSON', () => {
+    expect(getExercise('supino_fechado_smith')).toMatchObject({ catalogNo: 9, groups: ['chest'] });
+    const t = getExercise('supino_fechado_smith_triceps')!;
+    expect(t).toMatchObject({ catalogNo: 139, name: 'Supino fechado no Smith (foco em tríceps)', groups: ['triceps'] });
+    expect(t.muscles.find((m) => m.role === 'primary')?.muscle).toBe('triceps');
   });
 
   it.each(STRENGTH.map((e) => [e.catalogNo, e]))('nº %s tem dados completos', (_n, e) => {

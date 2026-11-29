@@ -1,24 +1,36 @@
-import * as Speech from 'expo-speech';
-import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+/**
+ * Player de Artes Marciais (Kinetic Amber dark: canvas #151311/#12100E · cards #221F1D/#1E1A17 · ação #F28522).
+ *
+ *  ┌ Banner de fase ─ PREPARE-SE / ROUND ATIVO / DESCANSO / PAUSADO + "Round 3/7" + combo atual/próximo
+ *  ├ Visor do combo ─ 1 – 2 – S1, cada golpe acende sincronizado com a narração (TTS)
+ *  │                  + container da animação Lottie do golpe em destaque
+ *  ├ Anel central   ─ cronômetro regressivo; é a ÚNICA zona de pausar/retomar (toque com luva):
+ *  │                  área grande, isolada dos outros botões, com trava de 700 ms contra toque duplo
+ *  └ Dock           ─ voz, round anterior, pular fase, encerrar (botões menores, longe do anel)
+ *
+ * Tudo é derivado do relógio da FSM (timestamps absolutos): funciona offline, em background e
+ * depois de restaurar o app. O áudio (gongo, bipes, TTS) é disparado pelos cues do plano.
+ */
+import React, { useRef, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COMBO_BY_ID } from '../../../core/catalog/exercises';
-import { Combo, MartialRx } from '../../../core/domain/types';
+import { STRIKES } from '../../../core/catalog/martial/strikes';
+import { martialRounds } from '../../../core/domain/martialRx';
+import { MARTIAL_STYLE_LABEL, MartialRx } from '../../../core/domain/types';
 import { useApp } from '../../../core/store/appStore';
 import { colors, radius, space, type } from '../../../core/theme/tokens';
 import { mmss, mmssCeil } from '../../../core/utils/format';
 import { ProgressRing } from '../../../shared/components/charts';
-import { Badge, HeroGradient, Icon, IconButton, Segmented, T, styles } from '../../../shared/components/ui';
-import { randomCombos } from '../engine/plans';
+import { Icon, IconButton, PillButton, Segmented, T, styles } from '../../../shared/components/ui';
+import { strikeHighlight } from '../../martial/callout';
+import { StrikeAnimation } from '../../martial/StrikeAnimation';
+import { StrikeVisor } from '../../martial/StrikeVisor';
+import { PhaseRef } from '../engine/timerMachine';
 import { draftKey, usePlayer } from '../playerStore';
-import { AudioPrefs, PlayerTopBar, TipCard, TopAction, useExitFlow, usePlayerView } from './common';
+import { AudioPrefs, PlayerTopBar, TopAction, useExitFlow, usePlayerView } from './common';
 
-const TIPS = [
-  'Mantenha a guarda colada ao queixo com a mão esquerda ao soltar o direto. Expire com vigor em cada golpe para manter o tônus do core.',
-  'Gire o pé de trás no direto: a força vem do chão, passa pelo quadril e só termina no punho.',
-  'Volte sempre à guarda depois do último golpe do combo — a defesa faz parte da combinação.',
-  'No descanso, respire pelo nariz e solte os ombros. Recupere a frequência antes do gongo.',
-];
+/** Toques no anel mais próximos que isso são ignorados (luva batendo duas vezes). */
+const TAP_GUARD_MS = 700;
 
 export function MartialPlayer({ now }: { now: number }) {
   const insets = useSafeAreaInsets();
@@ -29,108 +41,113 @@ export function MartialPlayer({ now }: { now: number }) {
   const setPrefs = useApp((s) => s.setPrefs);
   const { openExit, finish, sheet } = useExitFlow();
   const [showPrefs, setShowPrefs] = useState(false);
-  // O combo sorteado vale só para a fase em que foi sorteado.
-  const [rolled, setRolled] = useState<{ combo: Combo; phase: number } | null>(null);
-  const randomCombo = rolled && rolled.phase === v.timer.index ? rolled.combo : null;
+  const lastTap = useRef(0);
 
-  const rx = v.item?.prescription as MartialRx | undefined;
-  const totalRounds = rx?.rounds ?? 0;
-  // No round: o round atual. Na preparação/descanso: o próximo round (combo, título e intensidade).
-  const upcoming = v.timer.plan.slice(v.timer.index).find((p) => p.kind === 'ACTIVE_WORK');
-  const ref = v.effective === 'ACTIVE_WORK' ? v.phase?.ref : upcoming?.ref;
-  const round = ref?.round ?? (v.timer.status === 'COMPLETED' ? rx?.rounds ?? 1 : 1);
-  const comboId = ref?.comboId;
-  const combo = randomCombo ?? (comboId ? COMBO_BY_ID[comboId] : undefined);
+  const { timer } = v;
+  const rx = v.item?.prescription.kind === 'martial' ? (v.item.prescription as MartialRx) : undefined;
+  const idle = timer.status === 'IDLE';
+  const completed = timer.status === 'COMPLETED';
+  const inRound = v.effective === 'ACTIVE_WORK';
+  // No round: o round atual. Na preparação/descanso: o próximo. Concluído: o último.
+  const upcoming = timer.plan.slice(timer.index).find((p) => p.kind === 'ACTIVE_WORK');
+  const lastRound = [...timer.plan].reverse().find((p) => p.kind === 'ACTIVE_WORK');
+  const ref: PhaseRef | undefined = inRound ? v.phase?.ref : completed ? lastRound?.ref : upcoming?.ref;
+  const codes = ref?.codes;
+  const totalRounds = ref?.rounds ?? (rx ? martialRounds(rx).length : 1);
+  const round = ref?.round ?? 1;
   const roundsDone = v.session?.entries.filter((e) => e.blockIndex === v.block).length ?? 0;
-  const idle = v.timer.status === 'IDLE';
-  const completed = v.timer.status === 'COMPLETED';
+  const callouts = ref?.callouts ?? [];
+  const everyS = callouts.length > 1 ? Math.round((callouts[1] - callouts[0]) / 1000) : rx?.calloutEveryS ?? 0;
+
+  const hl = inRound ? strikeHighlight(callouts, codes, v.clock.elapsedMs, prefs.ttsRate) : { index: -1, calls: 0 };
+  const animCode = codes ? codes[hl.index >= 0 ? hl.index : 0] : undefined;
   const intensity = v.drafts[draftKey(v.block, ref?.entryIndex ?? 0)]?.intensity ?? 0.8;
 
-  const phaseLabel =
-    idle ? 'PRONTO' : completed ? 'FIM' : v.effective === 'PREPARE' ? 'PREPARE-SE' : v.effective === 'REST' ? 'DESCANSO' : `ROUND ${round}`;
-  const ringColor = v.effective === 'REST' ? colors.success : colors.primary;
-  const display = idle ? mmss((rx?.workS ?? 180) * 1000) : completed ? '00:00' : mmssCeil(v.clock.remainingMs ?? 0);
+  const status =
+    idle ? { label: 'PRONTO', color: colors.textSubtle }
+    : completed ? { label: 'CONCLUÍDO', color: colors.success }
+    : v.isPaused ? { label: 'PAUSADO', color: colors.warning }
+    : v.effective === 'PREPARE' ? { label: 'PREPARE-SE', color: colors.warning }
+    : v.effective === 'REST' ? { label: 'DESCANSO', color: colors.success }
+    : { label: 'ROUND ATIVO', color: colors.primary };
+  const ringColor = v.isPaused ? colors.textMuted : v.effective === 'REST' ? colors.success : v.effective === 'PREPARE' ? colors.warning : colors.primary;
+  const firstWorkS = upcoming?.durationMs ?? (rx?.workS ?? 180) * 1000;
+  const display = idle ? mmss(firstWorkS) : completed ? '00:00' : mmssCeil(v.clock.remainingMs ?? 0);
+  const comboTitle = ref?.comboTitle ?? 'Round livre';
 
-  const rollCombo = () => {
-    const c = randomCombos(v.exercise?.attributes.style ?? 'boxing', 1, Date.now())[0];
-    setRolled({ combo: c, phase: v.timer.index });
-    if (prefs.tts) {
-      Speech.stop();
-      Speech.speak(c.callout, { language: 'pt-BR', rate: prefs.ttsRate });
-    }
+  const onRing = () => {
+    const t = Date.now();
+    if (t - lastTap.current < TAP_GUARD_MS || completed) return;
+    lastTap.current = t;
+    if (idle) dispatch({ type: 'START' });
+    else dispatch({ type: v.isPaused ? 'RESUME' : 'PAUSE' });
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
-      <PlayerTopBar sessionMs={v.clock.sessionMs} onClose={openExit} right={<TopAction icon="tune-variant" label="Ajustar" onPress={() => setShowPrefs((x) => !x)} />} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: 150 + insets.bottom, gap: space.md }} showsVerticalScrollIndicator={false}>
-        <View style={[styles.row, { gap: 8, flexWrap: 'wrap' }]}>
-          <Badge label={idle ? 'PRONTO' : completed ? 'CONCLUÍDO' : 'EM ANDAMENTO'} tone="primary" dot />
-          <Badge label={`Round ${Math.min(round, totalRounds)} de ${totalRounds}`} tone="muted" />
-          {combo && <Badge label={`${combo.strikes.length} golpes`} tone="muted" />}
-        </View>
-
+      <PlayerTopBar sessionMs={v.clock.sessionMs} onClose={openExit} right={<TopAction icon="tune-variant" label="Áudio" onPress={() => setShowPrefs((x) => !x)} />} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: 130 + insets.bottom, gap: space.md }} showsVerticalScrollIndicator={false}>
         {showPrefs && <AudioPrefs />}
 
-        <View style={[styles.row, { gap: 12 }]}>
-          <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colors.primary }} />
-          <View style={{ flex: 1 }}>
-            <T v="headlineLg">{combo ? `R${round} — ${combo.name}` : `R${round} — Round livre`}</T>
-            <T v="bodyMd" color={colors.textSubtle}>{v.exercise?.name ?? 'Shadow boxing'} • Foco: velocidade e rotação de quadril</T>
-          </View>
-        </View>
-
-        {/* Combo atual / próximo */}
-        <HeroGradient style={{ height: 150, padding: space.md, justifyContent: 'space-between', borderWidth: 1, borderColor: colors.border }}>
+        {/* Banner de fase */}
+        <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: 8, borderLeftWidth: 4, borderLeftColor: status.color }} accessibilityRole="header">
           <View style={styles.rowBetween}>
-            <T v="labelMd" color={colors.textMuted}>{v.effective === 'ACTIVE_WORK' ? 'COMBO ATUAL' : 'PRÓXIMO COMBO'}</T>
-            <Icon name="boxing-glove" size={28} color={colors.primary} />
+            <View style={[styles.row, { gap: 8, backgroundColor: `${status.color}26`, borderRadius: radius.full, paddingHorizontal: 12, paddingVertical: 6 }]}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: status.color }} />
+              <T v="labelLg" color={status.color} style={{ letterSpacing: 1.5 }}>{status.label}</T>
+            </View>
+            <T v="labelLg" color={colors.textSubtle}>Round {Math.min(round, totalRounds)}/{totalRounds}</T>
           </View>
-          <View style={[styles.rowBetween, { alignItems: 'flex-end' }]}>
-            <View style={[styles.row, { flexWrap: 'wrap', gap: 6, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: radius.full, paddingHorizontal: 14, paddingVertical: 8, flexShrink: 1 }]}>
-              {(combo?.strikes ?? ['Livre']).map((s, i, a) => (
-                <T key={i} v="labelLg" color={i === a.length - 1 ? colors.white : colors.primarySoft} style={{ fontSize: 16, textTransform: 'uppercase' }}>
-                  {s}{i < a.length - 1 ? '  •' : ''}
-                </T>
-              ))}
-            </View>
-            <View style={[styles.row, { gap: 4, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: radius.full, paddingHorizontal: 12, paddingVertical: 8 }]}>
-              <Icon name="account-voice" size={16} color={colors.textSubtle} />
-              <T v="labelMd" color={colors.textSubtle}>“{combo?.callout ?? 'Livre'}”</T>
-            </View>
-          </View>
-        </HeroGradient>
-
-        {/* Anel do round */}
-        <View style={{ alignItems: 'center', marginVertical: space.sm }}>
-          <ProgressRing size={260} stroke={14} progress={idle ? 0 : completed ? 1 : v.clock.progress} color={ringColor}>
-            <View style={[styles.row, { gap: 6 }]}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ringColor }} />
-              <T v="labelLg" color={ringColor} style={{ letterSpacing: 2 }}>{phaseLabel}</T>
-            </View>
-            <T style={[type.metric, { fontSize: 64, lineHeight: 72 }]}>{display}</T>
-            <T v="bodyMd" color={colors.textSubtle}>
-              {v.effective === 'REST' ? `Próximo: round ${round}` : `Restante / Total ${mmss((rx?.workS ?? 0) * 1000)}`}
-            </T>
-          </ProgressRing>
+          <T v="labelMd" color={colors.textMuted}>{inRound ? 'COMBO ATUAL' : completed ? 'ÚLTIMO COMBO' : 'PRÓXIMO COMBO'}</T>
+          <T v="headlineMd" numberOfLines={2}>{comboTitle}</T>
+          <T v="bodySm" color={colors.textSubtle} numberOfLines={1}>
+            {v.exercise?.name ?? 'Shadow boxing'}{v.exercise?.attributes.style ? ` • ${MARTIAL_STYLE_LABEL[v.exercise.attributes.style]}` : ''}
+          </T>
         </View>
 
+        {/* Visor sequencial + animação do golpe */}
+        <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: 12 }}>
+          {codes ? <StrikeVisor codes={codes} active={hl.index} /> : <T v="bodyMd" color={colors.textMuted} style={{ textAlign: 'center' }}>Round livre: combine golpes à vontade.</T>}
+          <StrikeAnimation code={animCode} trigger={`${timer.index}:${hl.calls}:${hl.index}`} playing={inRound && !v.isPaused && hl.index >= 0} />
+        </View>
+
+        {/* Anel central = zona segura de pausar/retomar */}
+        <Pressable
+          onPress={onRing}
+          disabled={completed}
+          accessibilityRole="button"
+          accessibilityLabel={idle ? 'Iniciar treino' : v.isPaused ? 'Retomar' : 'Pausar'}
+          style={({ pressed }) => ({ alignSelf: 'center', borderRadius: 999, padding: 8, opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+        >
+          <ProgressRing size={250} stroke={16} progress={idle ? 0 : completed ? 1 : v.clock.progress} color={ringColor}>
+            <T v="labelLg" color={ringColor} style={{ letterSpacing: 2 }}>{status.label}</T>
+            <T style={[type.metric, { fontSize: 64, lineHeight: 72 }]}>{display}</T>
+            <View style={[styles.row, { gap: 6 }]}>
+              <Icon name={completed ? 'flag-checkered' : idle || v.isPaused ? 'play' : 'gesture-tap'} size={16} color={colors.textMuted} />
+              <T v="bodySm" color={colors.textMuted}>
+                {completed ? 'Treino concluído' : idle ? 'Toque para começar' : v.isPaused ? 'Toque para retomar' : 'Toque para pausar'}
+              </T>
+            </View>
+          </ProgressRing>
+        </Pressable>
+
+        {/* Progresso + narração + intensidade */}
         <View style={[styles.row, { gap: 10 }]}>
           <MiniStat label="Rounds">
             <T v="headlineLg">{roundsDone}<T v="bodyMd" color={colors.textMuted}>/{totalRounds}</T></T>
-            <View style={[styles.row, { gap: 4 }]}>
-              {Array.from({ length: Math.min(totalRounds, 10) }, (_, i) => (
+            <View style={[styles.row, { gap: 4, flexWrap: 'wrap', justifyContent: 'center' }]}>
+              {Array.from({ length: Math.min(totalRounds, 12) }, (_, i) => (
                 <View key={i} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: i < roundsDone ? colors.primary : colors.surfaceHighest }} />
               ))}
             </View>
           </MiniStat>
-          <MiniStat label="Intervalo">
-            <T v="headlineLg" color={colors.primary}>{rx?.restS ?? 0}s</T>
-            <T v="bodySm" color={colors.textSubtle}>Descanso ativo</T>
-          </MiniStat>
           <MiniStat label="Narração">
             <Icon name={prefs.tts ? 'account-voice' : 'microphone-off'} size={26} color={prefs.tts ? colors.primary : colors.textMuted} />
-            <T v="bodySm" color={colors.textSubtle}>a cada {rx?.calloutEveryS ?? 0}s</T>
+            <T v="bodySm" color={colors.textSubtle}>{prefs.tts ? `a cada ${everyS}s` : 'só visual'}</T>
+          </MiniStat>
+          <MiniStat label="Golpes">
+            <T v="headlineLg" color={colors.primary}>{codes?.length ?? 0}</T>
+            <T v="bodySm" color={colors.textSubtle} numberOfLines={1}>{codes ? [...new Set(codes.map((c) => STRIKES[c]?.category))].length : 0} tipo(s)</T>
           </MiniStat>
         </View>
 
@@ -142,30 +159,20 @@ export function MartialPlayer({ now }: { now: number }) {
             options={[{ key: 'low', label: 'Técnica' }, { key: 'mid', label: 'Moderada' }, { key: 'high', label: 'Alta' }]}
           />
         </View>
-
-        <TipCard title="Dica Tática do Treinador" icon="karate" text={TIPS[(round - 1) % TIPS.length]} />
       </ScrollView>
 
-      {/* Controles — botões grandes, operáveis de luva */}
-      <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: insets.bottom + 16, backgroundColor: colors.surface, borderRadius: radius.xl, padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.borderStrong }}>
-        <IconButton icon={prefs.tts ? 'account-voice' : 'microphone-off'} size={52} bg={colors.surfaceHigh} color={prefs.tts ? colors.onSurface : colors.textMuted} label="Alternar narração" onPress={() => setPrefs({ tts: !prefs.tts })} />
-        <IconButton icon="skip-previous" size={52} bg={colors.surfaceHigh} label="Round anterior" onPress={() => dispatch({ type: 'PREV' })} />
+      {/* Dock — longe do anel para não pausar sem querer */}
+      <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: insets.bottom + 16 }}>
         {completed ? (
-          <IconButton icon="flag-checkered" size={76} bg={colors.primary} color={colors.bg} label="Ver relatório" onPress={finish} />
-        ) : idle ? (
-          <IconButton icon="play" size={76} bg={colors.primary} color={colors.bg} label="Iniciar" onPress={() => dispatch({ type: 'START' })} />
+          <PillButton label="Ver relatório" icon="flag-checkered" onPress={finish} />
         ) : (
-          <IconButton
-            icon={v.isPaused ? 'play' : 'pause'}
-            size={76}
-            bg={colors.primary}
-            color={colors.bg}
-            label={v.isPaused ? 'Retomar' : 'Pausar'}
-            onPress={() => dispatch({ type: v.isPaused ? 'RESUME' : 'PAUSE' })}
-          />
+          <View style={{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.borderStrong }}>
+            <IconButton icon={prefs.tts ? 'account-voice' : 'microphone-off'} size={52} bg={colors.surfaceHigh} color={prefs.tts ? colors.onSurface : colors.textMuted} label="Alternar narração" onPress={() => setPrefs({ tts: !prefs.tts })} />
+            <IconButton icon="skip-previous" size={52} bg={colors.surfaceHigh} label="Round anterior" onPress={() => dispatch({ type: 'PREV' })} />
+            <IconButton icon="skip-next" size={52} bg={colors.surfaceHigh} label="Pular fase" onPress={() => dispatch({ type: 'SKIP' })} />
+            <IconButton icon="stop" size={52} bg={colors.surfaceHigh} color={colors.danger} label="Encerrar treino" onPress={openExit} />
+          </View>
         )}
-        <IconButton icon="skip-next" size={52} bg={colors.surfaceHigh} label="Pular fase" onPress={() => dispatch({ type: 'SKIP' })} />
-        <IconButton icon="dice-5" size={52} bg={colors.surfaceHigh} label="Combo aleatório" onPress={rollCombo} />
       </View>
       {sheet}
     </View>
@@ -174,7 +181,7 @@ export function MartialPlayer({ now }: { now: number }) {
 
 function MiniStat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 12, alignItems: 'center', gap: 4, minHeight: 110, justifyContent: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 12, alignItems: 'center', gap: 4, minHeight: 104, justifyContent: 'center' }}>
       <T v="bodySm" color={colors.textSubtle}>{label}</T>
       {children}
     </View>

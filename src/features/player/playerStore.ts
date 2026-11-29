@@ -76,7 +76,8 @@ function toEntry(state: PlayerState, c: CompletedPhase, liveTargetMs: number | n
     result = { kind: 'strength', kg: d.kg, reps: d.reps };
   } else if (rx.kind === 'martial') {
     if (secs < 10) return null;
-    result = { kind: 'martial', workS: secs, comboIds: comboId && COMBO_BY_ID[comboId] ? [comboId] : [], freestyle: !comboId, intensity: d.intensity };
+    const codes = phase.ref.codes;
+    result = { kind: 'martial', workS: secs, comboIds: comboId && COMBO_BY_ID[comboId] ? [comboId] : [], ...(codes ? { codes } : {}), freestyle: !codes, intensity: d.intensity };
   } else {
     if (c.reason === 'skip' && !rx.timed) return null;
     const hold = d.mode === 'hold' && !rx.timed;

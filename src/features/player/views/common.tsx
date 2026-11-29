@@ -151,8 +151,10 @@ export function useExitFlow() {
 export function AudioPrefs() {
   const prefs = useApp((s) => s.profile.prefs);
   const setPrefs = useApp((s) => s.setPrefs);
+  // Voz só existe em treinos com Artes Marciais; musculação e calistenia usam apenas sons.
+  const hasVoice = usePlayer((s) => s.items.some((i) => i.prescription.kind === 'martial'));
   const rows: { label: string; k: 'tts' | 'sounds' | 'haptics' }[] = [
-    { label: 'Narração por voz (TTS)', k: 'tts' },
+    ...(hasVoice ? [{ label: 'Narração dos golpes (voz)', k: 'tts' as const }] : []),
     { label: 'Sons (gongo / bipes)', k: 'sounds' },
     { label: 'Vibração', k: 'haptics' },
   ];

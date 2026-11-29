@@ -17,7 +17,8 @@ export type TimerStatus = 'IDLE' | PhaseKind | 'PAUSED' | 'COMPLETED';
 export type SoundId = 'gong' | 'bell' | 'beep' | 'beep_final' | 'warning';
 export type Effect =
   | { type: 'sound'; sound: SoundId }
-  | { type: 'speak'; text: string }
+  /** Narração (só Artes Marciais): `text` falado e, em seguida, o `combo` (códigos de golpe). */
+  | { type: 'speak'; text: string; combo?: string[] }
   | { type: 'haptic'; style: 'light' | 'medium' | 'heavy' | 'success' | 'warning' };
 
 export interface Cue {
@@ -35,6 +36,12 @@ export interface PhaseRef {
   exerciseId?: string | null;
   comboId?: string;
   round?: number;
+  /** Luta: total de rounds do bloco, sequência de golpes (códigos) e título do combo. */
+  rounds?: number;
+  codes?: string[];
+  comboTitle?: string;
+  /** Luta: instantes (ms desde o início do round) em que a narração do combo começa. */
+  callouts?: number[];
   /** Circuito/ciclo: id do grupo, volta (1..n), posição no grupo (0..size-1). */
   circuitId?: string;
   circuitRound?: number;
@@ -53,6 +60,8 @@ export interface PhaseSpec {
   autoAdvance: boolean;
   /** Bipe nos 3 s finais e aviso aos 10 s. */
   countdownBeeps?: boolean;
+  /** Substitui o padrão: aviso aos N s e bipe a cada segundo até o fim (rounds de luta: 10). */
+  countdownFromS?: number;
   label: string;
   ref?: PhaseRef;
   onEnter?: Effect[];
@@ -127,19 +136,24 @@ export const currentPhase = (s: TimerState): PhaseSpec | undefined => s.plan[s.i
 /** Todos os cues de uma fase: os do plano + contagem regressiva + meta de hold. */
 export function phaseCues(p: PhaseSpec, targetMs: number | null): Cue[] {
   const cues = [...(p.cues ?? [])];
-  if (p.countdownBeeps && p.durationMs != null) {
+  if (p.countdownBeeps && p.durationMs != null && p.countdownFromS && p.durationMs > p.countdownFromS * 1000) {
+    const n = p.countdownFromS;
+    cues.push({ id: `cd${n}`, ref: 'remaining', at: n * 1000, effects: [{ type: 'sound', sound: 'warning' }, { type: 'haptic', style: 'warning' }] });
+    for (let sec = n - 1; sec >= 1; sec--) {
+      cues.push({ id: `cd${sec}`, ref: 'remaining', at: sec * 1000, effects: [{ type: 'sound', sound: 'beep' }] });
+    }
+  } else if (p.countdownBeeps && p.durationMs != null) {
     if (p.durationMs > 15_000) cues.push({ id: 'cd10', ref: 'remaining', at: 10_000, effects: [{ type: 'sound', sound: 'warning' }, { type: 'haptic', style: 'warning' }] });
     for (const sec of [3, 2, 1]) {
       if (p.durationMs > sec * 1000) cues.push({ id: `cd${sec}`, ref: 'remaining', at: sec * 1000, effects: [{ type: 'sound', sound: 'beep' }] });
     }
   }
   if (p.durationMs == null && targetMs != null) {
-    cues.push({
-      id: 'target',
-      ref: 'elapsed',
-      at: targetMs,
-      effects: [{ type: 'sound', sound: 'bell' }, { type: 'haptic', style: 'success' }, { type: 'speak', text: 'Meta atingida' }],
-    });
+    // Isometria (hold): bipe nos 3 s antes da meta e sino de conclusão ao atingi-la — sem voz.
+    for (const sec of [3, 2, 1]) {
+      if (targetMs > sec * 1000 + 1000) cues.push({ id: `tg${sec}`, ref: 'elapsed', at: targetMs - sec * 1000, effects: [{ type: 'sound', sound: 'beep' }] });
+    }
+    cues.push({ id: 'target', ref: 'elapsed', at: targetMs, effects: [{ type: 'sound', sound: 'bell' }, { type: 'haptic', style: 'success' }] });
   }
   return cues;
 }
@@ -148,6 +162,10 @@ const cueDueAt = (c: Cue, s: TimerState): number | null => {
   if (c.ref === 'elapsed') return s.phaseStartedAt + c.at;
   return s.endsAt == null ? null : s.endsAt - c.at;
 };
+
+/** O plano tem narração? (só planos de Artes Marciais falam; musculação/calistenia usam apenas sons.) */
+export const planHasVoice = (plan: PhaseSpec[]) =>
+  plan.some((p) => p.onEnter?.some((e) => e.type === 'speak') || p.cues?.some((c) => c.effects.some((e) => e.type === 'speak')));
 
 /** Relógio derivado para a UI. */
 export function clock(s: TimerState, now: number) {
@@ -165,7 +183,8 @@ export function clock(s: TimerState, now: number) {
 
 function enter(s: TimerState, index: number, at: number, effects: Effect[]): TimerState {
   if (index >= s.plan.length) {
-    effects.push({ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'success' }, { type: 'speak', text: 'Treino concluído. Excelente trabalho!' });
+    effects.push({ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'success' });
+    if (planHasVoice(s.plan)) effects.push({ type: 'speak', text: 'Treino concluído. Excelente trabalho!' });
     return { ...s, status: 'COMPLETED', index: s.plan.length, phaseStartedAt: at, endsAt: null, targetMs: null, firedCues: [] };
   }
   const p = s.plan[index];

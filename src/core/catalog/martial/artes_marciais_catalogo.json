@@ -1,0 +1,763 @@
+{
+  "segmento": "artes_marciais",
+  "versao_schema": "1.0",
+  "golpes_base": {
+    "1": {
+      "codigo": "1",
+      "nome": "Jab",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Jab",
+      "animacao": "jab.json"
+    },
+    "2": {
+      "codigo": "2",
+      "nome": "Direto (Cross)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Direto",
+      "animacao": "cross.json"
+    },
+    "3": {
+      "codigo": "3",
+      "nome": "Cruzado Esquerdo (Lead Hook)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Cruzado",
+      "animacao": "lead_hook.json"
+    },
+    "4": {
+      "codigo": "4",
+      "nome": "Cruzado Direito (Rear Hook)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Cruzado direito",
+      "animacao": "rear_hook.json"
+    },
+    "5": {
+      "codigo": "5",
+      "nome": "Uppercut Esquerdo (Lead Upper)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Upper",
+      "animacao": "lead_upper.json"
+    },
+    "6": {
+      "codigo": "6",
+      "nome": "Uppercut Direito (Rear Upper)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Upper direito",
+      "animacao": "rear_upper.json"
+    },
+    "1B": {
+      "codigo": "1B",
+      "nome": "Jab no Corpo",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Jab no corpo",
+      "animacao": "jab_body.json"
+    },
+    "2B": {
+      "codigo": "2B",
+      "nome": "Direto no Corpo",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Direto no corpo",
+      "animacao": "cross_body.json"
+    },
+    "3B": {
+      "codigo": "3B",
+      "nome": "Gancho no Fígado (Body Hook)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Gancho no corpo",
+      "animacao": "liver_hook.json"
+    },
+    "S1": {
+      "codigo": "S1",
+      "nome": "Esquiva Lateral (Slip)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Esquiva",
+      "animacao": "slip.json"
+    },
+    "D1": {
+      "codigo": "D1",
+      "nome": "Pêndulo (Roll / Duck)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Pêndulo",
+      "animacao": "roll.json"
+    },
+    "PB": {
+      "codigo": "PB",
+      "nome": "Passo Atrás (Pullback)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Recua",
+      "animacao": "pullback.json"
+    },
+    "BLK": {
+      "codigo": "BLK",
+      "nome": "Bloqueio / Guarda Alta",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Bloqueio",
+      "animacao": "block.json"
+    },
+    "K1": {
+      "codigo": "K1",
+      "nome": "Chute Baixo (Low Kick)",
+      "categoria": "chute",
+      "modalidades": [
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Low kick",
+      "animacao": "low_kick.json"
+    },
+    "K2": {
+      "codigo": "K2",
+      "nome": "Chute Médio (Body Kick)",
+      "categoria": "chute",
+      "modalidades": [
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Chute médio",
+      "animacao": "body_kick.json"
+    },
+    "K3": {
+      "codigo": "K3",
+      "nome": "Chute Alto (High Kick)",
+      "categoria": "chute",
+      "modalidades": [
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Chute alto",
+      "animacao": "high_kick.json"
+    },
+    "T1": {
+      "codigo": "T1",
+      "nome": "Chute Frontal (Teep / Push Kick)",
+      "categoria": "chute",
+      "modalidades": [
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Teep",
+      "animacao": "teep.json"
+    },
+    "KN1": {
+      "codigo": "KN1",
+      "nome": "Joelhada Direta",
+      "categoria": "joelho",
+      "modalidades": [
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Joelhada",
+      "animacao": "knee.json"
+    },
+    "EL1": {
+      "codigo": "EL1",
+      "nome": "Cotovelada Horizontal",
+      "categoria": "cotovelo",
+      "modalidades": [
+        "muay_thai"
+      ],
+      "tts": "Cotovelada",
+      "animacao": "elbow.json"
+    }
+  },
+  "treinos_prontos": [
+    {
+      "id": "am_boxe_01",
+      "titulo": "A. Slips & Esquivas",
+      "modalidade": "boxe",
+      "nivel": "intermediario",
+      "duracao_total_min": 29,
+      "tempo_preparacao_seg": 10,
+      "impacto_muscular": {
+        "Ombros": 0.85,
+        "Abdômen": 0.8,
+        "Oblíquos": 0.85,
+        "Peitoral": 0.5,
+        "Quadríceps": 0.65,
+        "Panturrilhas": 0.75
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Jab, Direto, Esquiva",
+          "sequencia": [
+            "1",
+            "2",
+            "S1"
+          ]
+        },
+        {
+          "round": 2,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Esquiva, Direto, Cruzado",
+          "sequencia": [
+            "S1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "round": 3,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Jab, Esquiva, Jab, Direto",
+          "sequencia": [
+            "1",
+            "S1",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "round": 4,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Jab, Direto, Pêndulo, Cruzado",
+          "sequencia": [
+            "1",
+            "2",
+            "D1",
+            "3"
+          ]
+        },
+        {
+          "round": 5,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Duplo Jab, Esquiva, Upper, Direto",
+          "sequencia": [
+            "1",
+            "1",
+            "S1",
+            "5",
+            "2"
+          ]
+        },
+        {
+          "round": 6,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Jab, Direto, Cruzado, Pêndulo, Direto",
+          "sequencia": [
+            "1",
+            "2",
+            "3",
+            "D1",
+            "2"
+          ]
+        },
+        {
+          "round": 7,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 8,
+          "combo_titulo": "Esquiva, Gancho no Corpo, Cruzado, Direto",
+          "sequencia": [
+            "S1",
+            "3B",
+            "3",
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "am_boxe_02",
+      "titulo": "B. Must-Know Combos 10",
+      "modalidade": "boxe",
+      "nivel": "iniciante",
+      "duracao_total_min": 29,
+      "tempo_preparacao_seg": 10,
+      "impacto_muscular": {
+        "Ombros": 0.9,
+        "Peitoral": 0.65,
+        "Tríceps": 0.7,
+        "Abdômen": 0.65,
+        "Panturrilhas": 0.7
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 5,
+          "combo_titulo": "Jab, Direto, Cruzado",
+          "sequencia": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "round": 2,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 5,
+          "combo_titulo": "Duplo Jab, Direto",
+          "sequencia": [
+            "1",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "round": 3,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 5,
+          "combo_titulo": "Jab, Direto, Jab, Direto",
+          "sequencia": [
+            "1",
+            "2",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "round": 4,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Jab, Cruzado, Direto",
+          "sequencia": [
+            "1",
+            "3",
+            "2"
+          ]
+        },
+        {
+          "round": 5,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Jab, Direto, Upper, Cruzado",
+          "sequencia": [
+            "1",
+            "2",
+            "5",
+            "3"
+          ]
+        },
+        {
+          "round": 6,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Jab no Corpo, Direto na Cabeça",
+          "sequencia": [
+            "1B",
+            "2"
+          ]
+        },
+        {
+          "round": 7,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Jab, Direto, Gancho no Fígado",
+          "sequencia": [
+            "1",
+            "2",
+            "3B"
+          ]
+        },
+        {
+          "round": 8,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Cruzado, Direto, Cruzado",
+          "sequencia": [
+            "3",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "round": 9,
+          "duracao_seg": 120,
+          "descanso_seg": 45,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Jab, Direto, Recuo, Direto",
+          "sequencia": [
+            "1",
+            "2",
+            "PB",
+            "2"
+          ]
+        },
+        {
+          "round": 10,
+          "duracao_seg": 120,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 5,
+          "combo_titulo": "Volume Máximo (1-2-3-2)",
+          "sequencia": [
+            "1",
+            "2",
+            "3",
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "am_boxe_03",
+      "titulo": "C. CounterAttacks (Contra-Ataques)",
+      "modalidade": "boxe",
+      "nivel": "avancado",
+      "duracao_total_min": 26,
+      "tempo_preparacao_seg": 10,
+      "impacto_muscular": {
+        "Ombros": 0.85,
+        "Oblíquos": 0.9,
+        "Abdômen": 0.8,
+        "Quadríceps": 0.75,
+        "Tríceps": 0.65
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Bloqueio, Direto, Cruzado",
+          "sequencia": [
+            "BLK",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "round": 2,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Recuo, Direto, Cruzado, Direto",
+          "sequencia": [
+            "PB",
+            "2",
+            "3",
+            "2"
+          ]
+        },
+        {
+          "round": 3,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Esquiva, Upper Direito, Cruzado",
+          "sequencia": [
+            "S1",
+            "6",
+            "3"
+          ]
+        },
+        {
+          "round": 4,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Pêndulo, Cruzado, Direto, Gancho no Corpo",
+          "sequencia": [
+            "D1",
+            "3",
+            "2",
+            "3B"
+          ]
+        },
+        {
+          "round": 5,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Bloqueio, Gancho no Corpo, Upper, Direto",
+          "sequencia": [
+            "BLK",
+            "3B",
+            "5",
+            "2"
+          ]
+        },
+        {
+          "round": 6,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Esquiva, Direto no Corpo, Cruzado na Cabeça",
+          "sequencia": [
+            "S1",
+            "2B",
+            "3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "am_muaythai_01",
+      "titulo": "Muay Thai — Armas Completas",
+      "modalidade": "muay_thai",
+      "nivel": "intermediario",
+      "duracao_total_min": 24,
+      "tempo_preparacao_seg": 10,
+      "impacto_muscular": {
+        "Ombros": 0.8,
+        "Quadríceps": 0.85,
+        "Glúteos": 0.75,
+        "Oblíquos": 0.85,
+        "Panturrilhas": 0.9,
+        "Abdômen": 0.75
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Jab, Direto, Low Kick",
+          "sequencia": [
+            "1",
+            "2",
+            "K1"
+          ]
+        },
+        {
+          "round": 2,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Teep Frontal, Jab, Chute Médio",
+          "sequencia": [
+            "T1",
+            "1",
+            "K2"
+          ]
+        },
+        {
+          "round": 3,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Jab, Cruzado, Joelhada Direta",
+          "sequencia": [
+            "1",
+            "3",
+            "KN1"
+          ]
+        },
+        {
+          "round": 4,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Jab, Direto, Cotovelada, Joelhada",
+          "sequencia": [
+            "1",
+            "2",
+            "EL1",
+            "KN1"
+          ]
+        },
+        {
+          "round": 5,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 7,
+          "combo_titulo": "Low Kick, Cruzado, Direto, Chute Alto",
+          "sequencia": [
+            "K1",
+            "3",
+            "2",
+            "K3"
+          ]
+        },
+        {
+          "round": 6,
+          "duracao_seg": 180,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 6,
+          "combo_titulo": "Clinch & Joelhadas Contínuas",
+          "sequencia": [
+            "KN1",
+            "KN1",
+            "EL1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "am_hiit_01",
+      "titulo": "Power Combo HIIT (Alta Intensidade)",
+      "modalidade": "kickboxing",
+      "nivel": "todos",
+      "duracao_total_min": 14,
+      "tempo_preparacao_seg": 10,
+      "impacto_muscular": {
+        "Ombros": 0.95,
+        "Abdômen": 0.85,
+        "Quadríceps": 0.8,
+        "Panturrilhas": 0.85,
+        "Peitoral": 0.6
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "duracao_seg": 90,
+          "descanso_seg": 30,
+          "intervalo_tts_seg": 4,
+          "combo_titulo": "Velocidade: Jab, Direto",
+          "sequencia": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "round": 2,
+          "duracao_seg": 90,
+          "descanso_seg": 30,
+          "intervalo_tts_seg": 4,
+          "combo_titulo": "Potência: Cruzado, Direto, Low Kick",
+          "sequencia": [
+            "3",
+            "2",
+            "K1"
+          ]
+        },
+        {
+          "round": 3,
+          "duracao_seg": 90,
+          "descanso_seg": 30,
+          "intervalo_tts_seg": 4,
+          "combo_titulo": "Corpo e Cabeça: Jab, Direto no Corpo, Cruzado",
+          "sequencia": [
+            "1",
+            "2B",
+            "3"
+          ]
+        },
+        {
+          "round": 4,
+          "duracao_seg": 90,
+          "descanso_seg": 30,
+          "intervalo_tts_seg": 4,
+          "combo_titulo": "Defesa e Ataque: Pêndulo, Direto, Cruzado",
+          "sequencia": [
+            "D1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "round": 5,
+          "duracao_seg": 90,
+          "descanso_seg": 30,
+          "intervalo_tts_seg": 4,
+          "combo_titulo": "Explosão: Jab, Direto, Joelhada",
+          "sequencia": [
+            "1",
+            "2",
+            "KN1"
+          ]
+        },
+        {
+          "round": 6,
+          "duracao_seg": 90,
+          "descanso_seg": 30,
+          "intervalo_tts_seg": 4,
+          "combo_titulo": "Sprint Final: 1-2-3-2",
+          "sequencia": [
+            "1",
+            "2",
+            "3",
+            "2"
+          ]
+        },
+        {
+          "round": 7,
+          "duracao_seg": 90,
+          "descanso_seg": 60,
+          "intervalo_tts_seg": 4,
+          "combo_titulo": "Chutes Alternados + 1-2",
+          "sequencia": [
+            "1",
+            "2",
+            "K2"
+          ]
+        }
+      ]
+    }
+  ]
+}

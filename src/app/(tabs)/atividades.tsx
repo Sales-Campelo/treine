@@ -10,6 +10,7 @@ import { computeFatigue, FATIGUE_STATE_LABEL, FatigueState, MuscleFatigue } from
 import { AnatomyBody } from '../../shared/components/AnatomyBody';
 import { BarChart } from '../../shared/components/charts';
 import { MonthCalendar } from '../../shared/components/MonthCalendar';
+import { plannedOn } from '../../core/domain/routinePlan';
 import { SessionRow } from '../../features/workouts/SessionRow';
 import { EmptyState, Screen, TabHeader } from '../../shared/components/Screen';
 import { Badge, Card, Icon, IconButton, Segmented, T, styles } from '../../shared/components/ui';
@@ -195,6 +196,7 @@ function MiniBox({ label, value, sub }: { label: string; value: string; sub?: st
 function History() {
   const sessions = useApp((s) => s.sessions).filter((s) => s.status === 'completed');
   const schedule = useApp((s) => s.schedule);
+  const routines = useApp((s) => s.routines);
   const [today] = useState(() => startOfDay(Date.now()));
   const [cursor, setCursor] = useState(() => ({ y: new Date(today).getFullYear(), m: new Date(today).getMonth() }));
   const [day, setDay] = useState<number | null>(null);
@@ -211,7 +213,7 @@ function History() {
 
   return (
     <View style={{ gap: space.lg }}>
-      <MonthCalendar year={cursor.y} month={cursor.m} sessions={sessions} schedule={schedule} selected={day} today={today} onSelect={setDay} onPrev={() => move(-1)} onNext={() => move(1)} canNext={!isCurrent} />
+      <MonthCalendar year={cursor.y} month={cursor.m} sessions={sessions} isPlanned={(t) => plannedOn(t, routines, schedule, today).length > 0} selected={day} today={today} onSelect={setDay} onPrev={() => move(-1)} onNext={() => move(1)} canNext={!isCurrent} />
       <View style={{ gap: 10 }}>
         <T v="headlineMd">{day ? new Date(day).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) : `${inMonth.length} sessões no mês`}</T>
         {list.length === 0 && <EmptyState icon="calendar-blank-outline" title="Sem treinos" text="Nenhuma sessão registrada neste período." />}
