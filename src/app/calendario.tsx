@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SheetModal, useSheetBottomPadding } from '../shared/components/insets';
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useApp } from '../core/store/appStore';
 import { colors, radius, space } from '../core/theme/tokens';
 import { sameDay, startOfDay } from '../core/utils/format';
@@ -25,6 +26,7 @@ export default function Calendario() {
     return { y: d.getFullYear(), m: d.getMonth() };
   });
   const [picking, setPicking] = useState(false);
+  const sheetPad = useSheetBottomPadding();
 
   const move = (delta: number) => {
     const d = new Date(cursor.y, cursor.m + delta, 1);
@@ -133,9 +135,9 @@ export default function Calendario() {
         {done.map((s) => <SessionRow key={s.id} s={s} />)}
       </View>
 
-      <Modal transparent visible={picking} animationType="fade" onRequestClose={() => setPicking(false)}>
+      <SheetModal visible={picking} onRequestClose={() => setPicking(false)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={() => setPicking(false)}>
-          <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, gap: 12, maxHeight: '80%' }}>
+          <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: sheetPad, gap: 12, maxHeight: '80%' }}>
             <T v="headlineMd">Escolha a ficha</T>
             <T v="bodySm" color={colors.textMuted}>{label}</T>
             <ScrollView contentContainerStyle={{ gap: 8 }}>
@@ -166,7 +168,7 @@ export default function Calendario() {
             </ScrollView>
           </Pressable>
         </Pressable>
-      </Modal>
+      </SheetModal>
     </Screen>
   );
 }

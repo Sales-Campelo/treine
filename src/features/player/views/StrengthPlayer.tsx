@@ -1,6 +1,7 @@
+import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
 import React, { useMemo, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EXERCISES, getExercise } from '../../../core/catalog/exercises';
 import { useApp } from '../../../core/store/appStore';
@@ -217,7 +218,7 @@ function NoteModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const session = usePlayer((s) => s.session);
   const [text, setText] = useState(session?.notes ?? '');
   return (
-    <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
+    <SheetModal visible={open} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: space.lg }}>
         <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: 12 }}>
           <T v="headlineMd">Nota do treino</T>
@@ -232,12 +233,13 @@ function NoteModal({ open, onClose }: { open: boolean; onClose: () => void }) {
           <PillButton label="Salvar nota" onPress={() => { usePlayer.setState((s) => ({ session: s.session ? { ...s.session, notes: text } : null })); onClose(); }} />
         </View>
       </View>
-    </Modal>
+    </SheetModal>
   );
 }
 
 /** Substituição: troca o exercício do bloco por outro com o mesmo músculo primário. */
 function SwapModal({ open, onClose, block }: { open: boolean; onClose: () => void; block: number }) {
+  const sheetPad = useSheetBottomPadding();
   const items = usePlayer((s) => s.items);
   const current = getExercise(items[block]?.exerciseId);
   const primary = current?.muscles.find((m) => m.role === 'primary')?.muscle;
@@ -253,9 +255,9 @@ function SwapModal({ open, onClose, block }: { open: boolean; onClose: () => voi
     onClose();
   };
   return (
-    <Modal transparent visible={open} animationType="fade" onRequestClose={onClose}>
+    <SheetModal visible={open} onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={onClose}>
-        <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, gap: 10, maxHeight: '75%' }}>
+        <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: sheetPad, gap: 10, maxHeight: '75%' }}>
           <T v="headlineMd">Substituir {current?.name}</T>
           <T v="bodySm" color={colors.textMuted}>{options.length} alternativas que trabalham o mesmo músculo</T>
           {options.length === 0 && <T color={colors.textMuted}>Nenhuma alternativa para este músculo no catálogo.</T>}
@@ -272,12 +274,13 @@ function SwapModal({ open, onClose, block }: { open: boolean; onClose: () => voi
           </ScrollView>
         </Pressable>
       </Pressable>
-    </Modal>
+    </SheetModal>
   );
 }
 
 /** Editor da série (aberto por toque longo): reps e carga; opcionalmente aplica às séries seguintes. */
 function EditSetSheet({ block, entry, total, onClose }: { block: number; entry: number; total: number; onClose: () => void }) {
+  const sheetPad = useSheetBottomPadding();
   const items = usePlayer((s) => s.items);
   const drafts = usePlayer((s) => s.drafts);
   const session = usePlayer((s) => s.session);
@@ -298,9 +301,9 @@ function EditSetSheet({ block, entry, total, onClose }: { block: number; entry: 
   };
 
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <SheetModal onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={onClose}>
-        <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, gap: space.md }}>
+        <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: sheetPad, gap: space.md }}>
           <View style={styles.rowBetween}>
             <T v="headlineMd">Editar série {entry + 1}</T>
             {recorded && <Badge label="Já concluída" tone="success" />}
@@ -321,6 +324,6 @@ function EditSetSheet({ block, entry, total, onClose }: { block: number; entry: 
           </View>
         </Pressable>
       </Pressable>
-    </Modal>
+    </SheetModal>
   );
 }

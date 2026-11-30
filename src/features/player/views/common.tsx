@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
 import React, { ReactNode, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getExercise } from '../../../core/catalog/exercises';
 import { MUSCLES } from '../../../core/catalog/muscles';
@@ -131,10 +132,11 @@ export function useExitFlow() {
     if (router.canGoBack()) router.back();
     else router.replace('/');
   };
+  const sheetPad = useSheetBottomPadding();
   const sheet = (
-    <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
+    <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={() => setOpen(false)}>
-        <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, gap: 12 }}>
+        <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: sheetPad, gap: 12 }}>
           <T v="headlineMd">Encerrar treino?</T>
           <T v="bodyMd" color={colors.textMuted}>As séries concluídas serão salvas no histórico e o mapa de fadiga será atualizado.</T>
           <AudioPrefs />
@@ -143,7 +145,7 @@ export function useExitFlow() {
           <PillButton label="Descartar treino" icon="delete-outline" variant="danger" onPress={discard} />
         </Pressable>
       </Pressable>
-    </Modal>
+    </SheetModal>
   );
   return { openExit: () => setOpen(true), finish, sheet };
 }

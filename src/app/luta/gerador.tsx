@@ -1,3 +1,4 @@
+import { FixedFooter } from '../../shared/components/insets';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { LEVEL_LABEL, Level, MARTIAL_STYLE_LABEL, MartialStyle } from '../../core/domain/types';
@@ -32,10 +33,10 @@ export default function MartialGenerator() {
       tabBar={false}
       header={<StackHeader title="Gerador de treino" kicker="FREESTYLE" />}
       footer={
-        <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: 24, gap: 10 }}>
+        <FixedFooter style={{ gap: 10 }}>
           <PillButton label="Sortear de novo" icon="dice-multiple" variant="secondary" onPress={() => setSeed((s) => (s * 48271) % 2_147_483_647)} />
           <PillButton label={`Iniciar • ~${totalMin} min`} icon="play" onPress={() => start({ custom: { items: [g.item], title: g.title, modality: 'martial' } })} />
-        </View>
+        </FixedFooter>
       }
     >
       <T v="bodyMd" color={colors.textSubtle} style={{ marginVertical: space.md }}>

@@ -1,3 +1,4 @@
+import { FixedFooter } from '../../shared/components/insets';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { View } from 'react-native';
@@ -38,9 +39,9 @@ export default function TemplateDetail() {
       tabBar={false}
       header={<StackHeader kicker="TREINO PRONTO" title={t.name} />}
       footer={
-        <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: 24 }}>
+        <FixedFooter>
           <PillButton label={mine ? 'Abrir minha cópia' : 'Usar esta rotina'} icon={mine ? 'folder-open-outline' : 'content-copy'} onPress={adopt} />
-        </View>
+        </FixedFooter>
       }
     >
       <Card style={{ gap: 10, marginTop: space.sm, marginBottom: space.lg }}>

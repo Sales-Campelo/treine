@@ -1,3 +1,4 @@
+import { useBottomInset } from '../shared/components/insets';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
@@ -27,6 +28,7 @@ export default function BoasVindas() {
   const [target, setTarget] = useState<number | null>(null);
   const [mods, setMods] = useState<Modality[]>(['strength', 'martial', 'calisthenics']);
   const targetValue = target ?? weight;
+  const footerPad = useBottomInset(14);
 
   const finish = (save: boolean) => {
     const now = Date.now();
@@ -43,7 +45,7 @@ export default function BoasVindas() {
     <Screen
       tabBar={false}
       footer={
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.margin, paddingTop: 12, paddingBottom: 14, gap: 2, backgroundColor: colors.bg, borderTopWidth: 1, borderColor: colors.border }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.margin, paddingTop: 12, paddingBottom: footerPad, gap: 2, backgroundColor: colors.bg, borderTopWidth: 1, borderColor: colors.border }}>
           <PillButton label="Começar a treinar" icon="arrow-right" onPress={() => finish(true)} />
           <Pressable onPress={() => finish(false)} style={{ alignItems: 'center', padding: 10 }} accessibilityRole="button">
             <T v="labelLg" color={colors.textSubtle}>Pular por enquanto</T>

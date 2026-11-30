@@ -1,3 +1,4 @@
+import { FixedFooter } from '../shared/components/insets';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
@@ -49,9 +50,9 @@ export default function Corpo() {
       tabBar={false}
       footer={
         dirty ? (
-          <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: 24 }}>
+          <FixedFooter>
             <PillButton label="Salvar e Atualizar Perfil" icon="check-circle-outline" onPress={save} />
-          </View>
+          </FixedFooter>
         ) : undefined
       }
       header={<StackHeader icon="close" title="Biometria & Medidas" right={<IconButton icon="content-save-outline" bg={dirty ? colors.primary : colors.surface} color={dirty ? colors.bg : colors.textMuted} onPress={dirty ? save : undefined} label="Salvar" />} />}

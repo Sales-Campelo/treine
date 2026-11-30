@@ -1,5 +1,6 @@
+import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, space, type } from '../../../core/theme/tokens';
 import { mmss, mmssCeil } from '../../../core/utils/format';
@@ -20,6 +21,7 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
   const setDraft = usePlayer((s) => s.setDraft);
   const routineName = usePlayer((s) => s.session?.title ?? '');
   const { openExit, finish, sheet } = useExitFlow();
+  const sheetPad = useSheetBottomPadding();
   const [levelsOpen, setLevelsOpen] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
 
@@ -255,9 +257,9 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
         )}
       </BottomDock>
 
-      <Modal transparent visible={levelsOpen} animationType="fade" onRequestClose={() => setLevelsOpen(false)}>
+      <SheetModal visible={levelsOpen} onRequestClose={() => setLevelsOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' }} onPress={() => setLevelsOpen(false)}>
-          <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, gap: space.md }}>
+          <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: sheetPad, gap: space.md }}>
             <T v="headlineMd">Progressão & Lastro</T>
             <T v="bodyMd" color={colors.textMuted}>Árvore: {v.exercise?.attributes.progressionTree?.replace('_', ' ')} (máx. nível {v.exercise?.attributes.maxLevel ?? 5})</T>
             <View style={[styles.row, { justifyContent: 'space-around' }]}>
@@ -267,7 +269,7 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
             <PillButton label="Aplicar" onPress={() => setLevelsOpen(false)} />
           </Pressable>
         </Pressable>
-      </Modal>
+      </SheetModal>
       {sheet}
     </View>
   );

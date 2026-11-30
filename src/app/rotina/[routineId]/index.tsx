@@ -1,3 +1,4 @@
+import { FixedFooter } from '../../../shared/components/insets';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { Alert, Platform, Pressable, View } from 'react-native';
@@ -65,9 +66,9 @@ export default function RoutineBuilder() {
         />
       }
       footer={
-        <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: 24 }}>
+        <FixedFooter>
           <PillButton label="Adicionar Treino" icon="plus" onPress={() => router.push({ pathname: '/rotina/[routineId]/divisao', params: { routineId: routine.id } })} />
-        </View>
+        </FixedFooter>
       }
     >
       {/* Cabeçalho da rotina */}

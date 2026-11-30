@@ -1,5 +1,6 @@
 import React, { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleProp, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, space } from '../../core/theme/tokens';
@@ -7,19 +8,22 @@ import { useApp } from '../../core/store/appStore';
 import { useNotices } from '../../features/notices/useNotices';
 import { Icon, IconButton, T, styles } from './ui';
 
-/** Tela rolável com margens do design (20 px) e respiro para a tab bar. */
+/**
+ * Tela rolável com margens do design (20 px) e respiro para a tab bar/rodapé fixo + barra de navegação
+ * do sistema (edge-to-edge). A rolagem acompanha o teclado: o campo focado nunca fica coberto.
+ */
 export function Screen({ children, header, footer, contentStyle, scroll = true, tabBar = true }: {
   children: ReactNode; header?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; scroll?: boolean; tabBar?: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const pad = { paddingHorizontal: space.margin, paddingBottom: (tabBar ? 110 : 40) + (footer ? 120 : 0) };
+  const pad = { paddingHorizontal: space.margin, paddingBottom: (tabBar ? 110 : 40) + (footer ? 120 : 0) + insets.bottom };
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
       {header}
       {scroll ? (
-        <ScrollView contentContainerStyle={[pad, contentStyle]} showsVerticalScrollIndicator={false}>
+        <KeyboardAwareScrollView bottomOffset={24} keyboardShouldPersistTaps="handled" contentContainerStyle={[pad, contentStyle]} showsVerticalScrollIndicator={false}>
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : (
         <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
       )}

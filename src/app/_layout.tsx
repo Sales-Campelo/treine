@@ -10,6 +10,7 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useApp } from '../core/store/appStore';
 import { colors } from '../core/theme/tokens';
@@ -38,6 +39,8 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      {/* Edge-to-edge: o keyboard-controller entrega a altura real do teclado (o adjustResize não age mais). */}
+      <KeyboardProvider>
       {ready && (
       <ThemeProvider value={theme}>
         <StatusBar style="light" />
@@ -54,6 +57,7 @@ export default function RootLayout() {
       </ThemeProvider>
       )}
       {!introDone && <BrandSplash ready={ready} onDone={() => setIntroDone(true)} />}
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

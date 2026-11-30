@@ -1,3 +1,4 @@
+import { FixedFooter } from '../../shared/components/insets';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { getExercise } from '../../core/catalog/exercises';
@@ -109,7 +110,7 @@ export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSav
       tabBar={false}
       header={<StackHeader title={title} kicker={isHybrid ? 'HÍBRIDO' : kicker} />}
       footer={
-        <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: 24, gap: 8 }}>
+        <FixedFooter style={{ gap: 8 }}>
           {toast && (
             <View style={[styles.row, { alignSelf: 'center', gap: 6, backgroundColor: colors.surfaceHighest, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full }]}>
               <Icon name="check-circle" size={16} color={colors.success} />
@@ -122,7 +123,7 @@ export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSav
             onPress={() => onSave(items)}
             disabled={items.length === 0 || !dirty}
           />
-        </View>
+        </FixedFooter>
       }
     >
       {subtitle ? <T v="bodySm" color={colors.textMuted} style={{ marginTop: space.sm, marginBottom: space.md }}>{subtitle}</T> : <View style={{ height: space.md }} />}

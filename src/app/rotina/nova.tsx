@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { useSheetBottomPadding } from '../../shared/components/insets';
 import { deriveRoutineMeta } from '../../core/domain/routinePlan';
 import { useApp } from '../../core/store/appStore';
 import { colors, radius, space } from '../../core/theme/tokens';
@@ -17,7 +18,7 @@ const COMMENT_MAX = 240;
  */
 export default function NovaRotina() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const sheetPad = useSheetBottomPadding();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editing = useApp((s) => (id ? s.routines.find((r) => r.id === id) : undefined));
   const [name, setName] = useState(editing?.name ?? '');
@@ -40,11 +41,15 @@ export default function NovaRotina() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    // Edge-to-edge: o KeyboardAvoidingView do keyboard-controller sobe o sheet com o teclado (Android e iOS).
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Pressable accessibilityLabel="Fechar" onPress={close} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'flex-end' }}>
-        <Pressable
-          onPress={() => undefined}
-          style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: space.lg + insets.bottom, gap: space.md, borderTopWidth: 1, borderColor: colors.borderStrong }}
+        <Pressable onPress={() => undefined} style={{ maxHeight: '100%' }}>
+        <ScrollView
+          bounces={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: 0, backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, borderTopWidth: 1, borderColor: colors.borderStrong }}
+          contentContainerStyle={{ padding: space.lg, paddingBottom: sheetPad, gap: space.md }}
         >
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.surfaceHighest }} />
           <View style={styles.rowBetween}>
@@ -93,6 +98,7 @@ export default function NovaRotina() {
             <PillButton label="Cancelar" variant="secondary" style={{ flex: 0.6 }} onPress={close} />
             <PillButton label={editing ? 'Salvar' : 'Salvar e montar'} icon={editing ? 'check' : 'arrow-right'} style={{ flex: 1 }} onPress={save} disabled={touched && !valid} />
           </View>
+        </ScrollView>
         </Pressable>
       </Pressable>
     </KeyboardAvoidingView>

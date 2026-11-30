@@ -1,3 +1,4 @@
+import { FixedFooter } from '../../../shared/components/insets';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -62,9 +63,9 @@ export default function DivisionConfig() {
       tabBar={false}
       header={<StackHeader icon="close" kicker={routine.name.toUpperCase()} title={existing ? 'Configurar treino' : 'Adicionar treino'} />}
       footer={
-        <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: 24 }}>
+        <FixedFooter>
           <PillButton label={existing ? 'Salvar alterações' : 'Salvar treino'} icon="check" onPress={save} disabled={touched && !valid} />
-        </View>
+        </FixedFooter>
       }
     >
       <View style={{ gap: 6, marginTop: space.md }}>

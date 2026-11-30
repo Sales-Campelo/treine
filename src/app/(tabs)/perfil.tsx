@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
+import { SheetModal } from '../../shared/components/insets';
 import React, { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
+import { Image, Pressable, ScrollView, View } from 'react-native';
 import { resetAppData } from '../../features/settings/resetApp';
 import { loadVoice, sayHybrid } from '../../core/audio/voice';
 import { GOAL_LABEL, LEVEL_LABEL, MODALITY_LABEL, Modality } from '../../core/domain/types';
@@ -153,7 +154,7 @@ export default function Perfil() {
       </Pressable>
       <T v="bodySm" color={colors.textMuted} style={{ textAlign: 'center', marginTop: 4 }}>Treine v1.0 (MVP) • Dados salvos offline neste dispositivo</T>
 
-      <Modal transparent visible={resetOpen} animationType="fade" onRequestClose={() => setResetOpen(false)}>
+      <SheetModal visible={resetOpen} onRequestClose={() => setResetOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'center', padding: space.lg }} onPress={() => !resetting && setResetOpen(false)}>
           <Pressable style={{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: space.lg, gap: 12 }}>
             <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center' }}>
@@ -180,7 +181,7 @@ export default function Perfil() {
             <PillButton label="Cancelar" variant="secondary" disabled={resetting} onPress={() => setResetOpen(false)} />
           </Pressable>
         </Pressable>
-      </Modal>
+      </SheetModal>
     </Screen>
   );
 }

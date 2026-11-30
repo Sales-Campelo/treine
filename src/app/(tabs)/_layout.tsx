@@ -1,5 +1,6 @@
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import React from 'react';
 import { View } from 'react-native';
 import { isOnboarded } from '../../core/store/initialState';
@@ -17,6 +18,8 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
 export default function TabLayout() {
   // Primeira abertura (instalação nova ou após "Resetar dados"): onboarding antes das abas.
   const onboarded = useApp((s) => isOnboarded(s.profile));
+  // Altura fixa anula o inset automático da tab bar → soma a barra de navegação (3 botões ≈ 48 dp).
+  const navBar = useSafeAreaInsets().bottom;
   if (!onboarded) return <Redirect href="/boas-vindas" />;
   return (
     <Tabs
@@ -29,7 +32,7 @@ export default function TabLayout() {
           backgroundColor: colors.navBg,
           borderTopColor: colors.borderStrong,
           borderTopWidth: 1,
-          height: 72,
+          height: 72 + navBar,
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
