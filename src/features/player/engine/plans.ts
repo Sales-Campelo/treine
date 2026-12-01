@@ -19,11 +19,14 @@ export function buildStrengthPlan(items: RoutineItem[], blockOffset = 0): PhaseS
     const ex = getExercise(item.exerciseId);
     const sets = item.prescription.sets;
     sets.forEach((set, j) => {
+      const cardio = set.durationS != null;
       plan.push({
         kind: 'ACTIVE_WORK',
-        durationMs: null,
-        autoAdvance: false,
-        label: `${ex?.name ?? 'Exercício'} — série ${j + 1}/${sets.length}`,
+        // Cardio: contagem regressiva com bipes no fim (avança sozinho); musculação: série aberta (SET_DONE).
+        durationMs: cardio ? sec(set.durationS!) : null,
+        autoAdvance: cardio,
+        countdownBeeps: cardio || undefined,
+        label: `${ex?.name ?? 'Exercício'} — ${cardio ? `${Math.round(set.durationS! / 60)} min` : `série ${j + 1}/${sets.length}`}`,
         ref: { blockIndex: blockOffset + b, entryIndex: j, itemId: item.id, exerciseId: item.exerciseId },
         onEnter: [], // sem voz: musculação usa só sons (sino na próxima série, bipes no descanso)
       });
@@ -328,6 +331,9 @@ export function quickItems(modality: Modality): RoutineItem[] {
 export function quickItemsFor(exerciseId: string): RoutineItem[] {
   const ex = getExercise(exerciseId);
   if (!ex) return [];
+  if (ex.modality === 'strength' && ex.groups?.includes('cardio')) {
+    return [{ id: 'q1', exerciseId, prescription: { kind: 'strength', sets: [{ reps: 0, kg: 0, restS: 60, durationS: ex.attributes.defaultDurationS ?? 1200 }] } }];
+  }
   if (ex.modality === 'strength') {
     return [{ id: 'q1', exerciseId, prescription: { kind: 'strength', sets: Array.from({ length: 4 }, () => ({ reps: 10, kg: 20, restS: ex.attributes.defaultRestS ?? 90 })) } }];
   }

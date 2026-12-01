@@ -1,13 +1,16 @@
 /**
  * Estado inicial de um usuário novo (instalação limpa) e migração do armazenamento local.
  *
- * O que é do USUÁRIO começa vazio: perfil (sem nome/medidas), rotinas, sessões (histórico, fotos,
- * relatórios), medidas, agenda e avisos. A fadiga é derivada das sessões → 0% em todos os músculos.
+ * O que é do USUÁRIO começa vazio: perfil (sem nome/medidas), sessões (histórico, fotos,
+ * relatórios), medidas, agenda e avisos. Exceção: a rotina padrão "Treino dos Deuses" já vem em
+ * Meus treinos (ativa), como cópia editável do modelo. A fadiga é derivada das sessões → 0% em todos os músculos.
  * O que é CONTEÚDO DO APP não mora aqui e nunca é apagado: catálogos (musculação, calistenia, golpes),
  * treinos prontos da aba Explorar (`TEMPLATE_ROUTINES`) e treinos de luta do JSON.
  *
  * Funções puras (sem AsyncStorage) — testáveis.
  */
+import { GODS_ROUTINE } from '../catalog/godsRoutine';
+import { cloneTemplate } from '../domain/templates';
 import { BodyMeasurement, Profile, Routine, ScheduledWorkout, Session } from '../domain/types';
 
 export const NEW_USER_PROFILE: Profile = {
@@ -34,22 +37,31 @@ export interface UserData {
   noticesSeenAt: number;
 }
 
-export const freshUserData = (): UserData => ({
-  profile: { ...NEW_USER_PROFILE, modalities: [...NEW_USER_PROFILE.modalities], prefs: { ...NEW_USER_PROFILE.prefs } },
-  routines: [],
-  sessions: [],
-  measurements: [],
-  schedule: [],
-  activeRoutineId: undefined,
-  noticesSeenAt: 0,
-});
+/** Cópia do "Treino dos Deuses" para as rotinas do usuário (ids determinísticos: mesma rotina em todo reset). */
+export function defaultRoutine(): Routine {
+  let k = 0;
+  return cloneTemplate(GODS_ROUTINE, () => `deuses_${++k}`);
+}
+
+export const freshUserData = (): UserData => {
+  const gods = defaultRoutine();
+  return {
+    profile: { ...NEW_USER_PROFILE, modalities: [...NEW_USER_PROFILE.modalities], prefs: { ...NEW_USER_PROFILE.prefs } },
+    routines: [gods],
+    sessions: [],
+    measurements: [],
+    schedule: [],
+    activeRoutineId: gods.id,
+    noticesSeenAt: 0,
+  };
+};
 
 /**
  * v5: fim dos dados de demonstração. Instalações anteriores tinham histórico, medidas, agenda e
  * rotinas fictícias (inclusive rotinas de teste criadas sobre a demo) → voltam ao estado de
  * instalação nova uma única vez. Daqui em diante, dados reais do usuário são preservados.
  */
-export const APP_STATE_VERSION = 5;
+export const APP_STATE_VERSION = 6;
 
 export function migrateAppState<T extends object>(persisted: T, version: number): T & UserData {
   if (version < 5) {
@@ -57,6 +69,13 @@ export function migrateAppState<T extends object>(persisted: T, version: number)
     const { seededAt: _drop, ...rest } = persisted as T & { seededAt?: number };
     void _drop;
     return { ...(rest as T), ...freshUserData() };
+  }
+  // v6: rotina padrão "Treino dos Deuses" — adicionada (e ativada se não houver ativa) sem tocar nos dados do usuário.
+  if (version < 6) {
+    const st = persisted as T & UserData;
+    if ((st.routines ?? []).some((r) => r.templateId === GODS_ROUTINE.id)) return st;
+    const gods = defaultRoutine();
+    return { ...st, routines: [gods, ...(st.routines ?? [])], activeRoutineId: st.activeRoutineId ?? gods.id };
   }
   return persisted as T & UserData;
 }

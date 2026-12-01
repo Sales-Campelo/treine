@@ -10,22 +10,26 @@ import { buildNotices, hasUnread } from '../../../features/notices/notices';
 import { summarize } from '../../../features/report/summary';
 import { deltas, streakDays } from '../../../features/body/metrics';
 import { APP_STATE_VERSION, firstName, freshUserData, isOnboarded, migrateAppState, NEW_USER_PROFILE } from '../initialState';
+import { GODS_ROUTINE_ID } from '../../catalog/godsRoutine';
+import { STRENGTH_FREE } from '../../catalog/strengthFree';
 
 const NOW = new Date(2026, 10, 29, 10).getTime();
 
 describe('instalação nova: estado do usuário zerado', () => {
   const st = freshUserData();
 
-  it('sem perfil preenchido, rotinas, histórico, medidas, agenda nem avisos lidos', () => {
+  it('sem perfil, histórico, medidas, agenda nem avisos lidos — só a rotina padrão "Treino dos Deuses", ativa', () => {
     expect(st.profile.name).toBe('');
     expect(isOnboarded(st.profile)).toBe(false);
     expect(st.profile.targetWeightKg).toBe(0);
-    expect(st.routines).toEqual([]);
+    expect(st.routines).toHaveLength(1);
+    expect(st.routines[0]).toMatchObject({ name: 'Treino dos Deuses', templateId: GODS_ROUTINE_ID, isHybrid: true });
+    expect(st.activeRoutineId).toBe(st.routines[0].id);
     expect(st.sessions).toEqual([]);
     expect(st.measurements).toEqual([]);
     expect(st.schedule).toEqual([]);
-    expect(st.activeRoutineId).toBeUndefined();
     expect(st.noticesSeenAt).toBe(0);
+    expect(freshUserData().routines[0].id).toBe(st.routines[0].id); // ids determinísticos (reset = mesma rotina)
   });
 
   it('cada chamada devolve uma cópia (reset não compartilha referências)', () => {
@@ -46,15 +50,23 @@ describe('instalação nova: estado do usuário zerado', () => {
     }
   });
 
-  it('sino: nenhum aviso não lido (o lembrete de peso só vence em 7 dias)', () => {
-    const notices = buildNotices({ now: NOW, routines: st.routines, sessions: st.sessions, schedule: st.schedule, measurements: st.measurements });
-    expect(notices.every((n) => n.kind === 'weight')).toBe(true);
-    expect(hasUnread(notices, st.noticesSeenAt, NOW)).toBe(false);
+  it('sino: sem alertas fictícios — só o lembrete real do treino do dia da rotina padrão', () => {
+    const MON = new Date(2026, 10, 30, 10).getTime(); // segunda
+    const notices = buildNotices({ now: MON, routines: st.routines, sessions: st.sessions, schedule: st.schedule, measurements: st.measurements });
+    expect(notices.every((n) => n.kind === 'weight' || n.kind === 'schedule')).toBe(true);
+    expect(notices.some((n) => n.kind === 'recovered' || n.kind === 'streak')).toBe(false);
+    expect(notices.filter((n) => n.kind === 'schedule').map((n) => n.title)).toEqual(['Treino de amanhã', 'Treino do dia']);
+    // Domingo é descanso: nada para hoje, só o lembrete de amanhã (que só vira "novo" às 18h).
+    const sunMorning = buildNotices({ now: NOW, routines: st.routines, sessions: [], schedule: [], measurements: [] });
+    expect(hasUnread(sunMorning, 0, NOW)).toBe(false);
   });
 
   it('Home/agenda/resumos sem dados não quebram (sem undefined/NaN)', () => {
-    expect(nextWorkout(st.routines, st.sessions, st.schedule, NOW, undefined)).toBeUndefined();
+    // Domingo (NOW) é descanso → próximo treino = segunda (dia fixo A).
+    const next = nextWorkout(st.routines, st.sessions, st.schedule, NOW, st.activeRoutineId);
+    expect(next?.day.name).toMatch(/^A — Peito/);
     expect(plannedOn(NOW, st.routines, st.schedule, NOW)).toEqual([]);
+    expect(nextWorkout([], [], [], NOW, undefined)).toBeUndefined();
     expect(streakDays([])).toBe(0);
     expect(deltas([])).toEqual({ last: undefined, prev: undefined, weight30: 0, fat30: 0 });
     const s = summarize([], 'strength', 0, 70);
@@ -64,11 +76,32 @@ describe('instalação nova: estado do usuário zerado', () => {
   });
 
   it('conteúdo do app continua: catálogos, golpes e treinos prontos', () => {
-    expect(EXERCISES.filter((e) => e.modality === 'strength')).toHaveLength(150);
+    expect(EXERCISES.filter((e) => e.modality === 'strength')).toHaveLength(150 + STRENGTH_FREE.length);
     expect(EXERCISES.filter((e) => e.modality === 'calisthenics')).toHaveLength(150);
     expect(Object.keys(STRIKES)).toHaveLength(19);
     expect(MARTIAL_PROGRAMS).toHaveLength(5);
     expect(TEMPLATE_ROUTINES.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('migração v6: rotina padrão "Treino dos Deuses"', () => {
+  const user = { ...freshUserData(), routines: [{ id: 'minha', name: 'Minha rotina', modality: 'strength', goal: 'hypertrophy', tag: 'Personalizado', description: '', days: [] } as Routine], activeRoutineId: 'minha', sessions: [{ id: 's9' }] as never };
+
+  it('adiciona a rotina padrão sem apagar nada e sem trocar a rotina ativa', () => {
+    const m = migrateAppState(user, 5);
+    expect(m.routines.map((r) => r.name)).toEqual(['Treino dos Deuses', 'Minha rotina']);
+    expect(m.activeRoutineId).toBe('minha');
+    expect(m.sessions).toHaveLength(1);
+  });
+
+  it('ativa a rotina padrão quando não há rotina ativa', () => {
+    const m = migrateAppState({ ...user, activeRoutineId: undefined }, 5);
+    expect(m.activeRoutineId).toBe(m.routines[0].id);
+  });
+
+  it('não duplica se o usuário já tem o Treino dos Deuses', () => {
+    const once = migrateAppState(user, 5);
+    expect(migrateAppState(once, 5).routines).toHaveLength(2);
   });
 });
 
@@ -87,7 +120,7 @@ describe('migração do armazenamento local (v5: fim da demo)', () => {
   it('instalação anterior (v4) volta ao estado de usuário novo', () => {
     const m = migrateAppState(oldDemo, 4) as ReturnType<typeof freshUserData> & { seededAt?: number };
     expect(m).toMatchObject(freshUserData());
-    expect(m.routines).toEqual([]);
+    expect(m.routines.map((r) => r.name)).toEqual(['Treino dos Deuses']); // a "Treino dos deuses" fictícia some
     expect(m.seededAt).toBeUndefined();
     expect(isOnboarded(m.profile)).toBe(false);
   });

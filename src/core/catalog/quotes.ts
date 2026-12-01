@@ -1,5 +1,7 @@
-/** Frases motivacionais de treino — uma por dia, rotacionadas pelo dia do ano. */
-export const QUOTES: string[] = [
+import { HERO_QUOTES } from './quotesHeroes';
+
+/** Frases próprias do Treine (as primeiras do app). */
+export const BASE_QUOTES: string[] = [
   'Disciplina é fazer o treino mesmo quando a motivação não aparece.',
   'Cada série conta. Cada repetição constrói quem você está se tornando.',
   'O corpo alcança o que a mente acredita.',
@@ -48,4 +50,24 @@ export function dayOfYear(t = Date.now()) {
   return Math.floor((d.getTime() - start.getTime() - (d.getTimezoneOffset() - start.getTimezoneOffset()) * 60_000) / 86_400_000);
 }
 
-export const quoteOfDay = (t = Date.now()) => QUOTES[(dayOfYear(t) + new Date(t).getFullYear()) % QUOTES.length];
+/**
+ * Todas as frases do dia: as do Treine + 360 inspiradas em animes e Marvel (docs/fontes/…).
+ * Intercaladas (a cada ~9 heroicas, 1 do Treine) para variar o tom de um dia para o outro.
+ */
+export const QUOTES: string[] = (() => {
+  const out: string[] = [];
+  const step = Math.ceil(HERO_QUOTES.length / BASE_QUOTES.length);
+  HERO_QUOTES.forEach((q, i) => {
+    if (i % step === 0 && BASE_QUOTES[i / step]) out.push(BASE_QUOTES[i / step]);
+    out.push(q.text);
+  });
+  return [...new Set(out)];
+})();
+
+/** Dias desde 1/1/1970 no fuso local — percorre a lista inteira antes de repetir (400 frases ≈ 13 meses). */
+const localDay = (t: number) => {
+  const d = new Date(t);
+  return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86_400_000);
+};
+
+export const quoteOfDay = (t = Date.now()) => QUOTES[localDay(t) % QUOTES.length];

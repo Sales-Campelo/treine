@@ -72,8 +72,15 @@ function toEntry(state: PlayerState, c: CompletedPhase, liveTargetMs: number | n
   let result: EntryResult;
   const rx = item.prescription;
   if (rx.kind === 'strength') {
-    if (c.reason === 'skip') return null;
-    result = { kind: 'strength', kg: d.kg, reps: d.reps };
+    const planned = rx.sets[Math.min(j, rx.sets.length - 1)];
+    if (planned?.durationS != null) {
+      // Cardio: vale o tempo feito (concluir antes do fim também conta; pular sem fazer não).
+      if (secs < 30) return null;
+      result = { kind: 'strength', kg: 0, reps: 0, durationS: secs };
+    } else {
+      if (c.reason === 'skip') return null;
+      result = { kind: 'strength', kg: d.kg, reps: d.reps };
+    }
   } else if (rx.kind === 'martial') {
     if (secs < 10) return null;
     const codes = phase.ref.codes;

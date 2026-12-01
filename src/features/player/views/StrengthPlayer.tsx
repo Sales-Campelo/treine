@@ -90,7 +90,9 @@ export function StrengthPlayer({ now }: { now: number }) {
           <T v="labelLg" color={colors.textSubtle}>PROGRESSÃO DE SÉRIES</T>
           <T v="labelLg" color={colors.primary}>ALVO: {sets.length} SÉRIES</T>
         </View>
-        <T v="bodySm" color={colors.textMuted} style={{ marginTop: -8, paddingHorizontal: 4 }}>Segure uma série para editar repetições e carga</T>
+        <T v="bodySm" color={colors.textMuted} style={{ marginTop: -8, paddingHorizontal: 4 }}>
+          {sets.some((x) => x.durationS != null) ? 'Cardio cronometrado: o tempo para sozinho no fim, ou toque em “Concluir cardio”' : 'Segure uma série para editar repetições e carga'}
+        </T>
 
         {sets.map((s, j) => {
           const recorded = v.session?.entries.find((e) => e.blockIndex === v.block && e.entryIndex === j)?.result;
@@ -98,13 +100,15 @@ export function StrengthPlayer({ now }: { now: number }) {
           const isActive = j === activeEntry;
           const done = doneEntries.has(j);
           const isLast = j === sets.length - 1;
+          const cardio = s.durationS != null;
+          const doneS = recorded?.kind === 'strength' ? recorded.durationS : undefined;
           return (
             <Pressable
               key={j}
-              accessibilityLabel={`Série ${j + 1}`}
-              accessibilityHint="Segure para editar repetições e carga"
+              accessibilityLabel={cardio ? `Cardio ${Math.round((s.durationS ?? 0) / 60)} minutos` : `Série ${j + 1}`}
+              accessibilityHint={cardio ? undefined : 'Segure para editar repetições e carga'}
               delayLongPress={400}
-              onLongPress={() => openEdit(j)}
+              onLongPress={cardio ? undefined : () => openEdit(j)}
               style={({ pressed }) => ({ backgroundColor: isActive ? colors.surfaceHigh : colors.surface, borderRadius: radius.lg, padding: space.md, overflow: 'hidden', opacity: !isActive && !done && activeEntry >= 0 && j > activeEntry ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] })}
             >
               {isActive && <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: colors.primary }} />}
@@ -113,16 +117,22 @@ export function StrengthPlayer({ now }: { now: number }) {
                   {done ? <Icon name="check" size={20} color={colors.primary} /> : <T v="headlineMd" color={isActive ? colors.bg : colors.textMuted}>{j + 1}</T>}
                 </View>
                 <View style={{ flex: 1 }}>
-                  <T v="headlineMd" style={{ fontVariant: ['tabular-nums'] }}>
-                    {d.reps} reps  •  <T v="headlineMd" color={isActive ? colors.primary : colors.onSurface}>{num(d.kg, d.kg % 1 ? 1 : 0)} kg</T>
-                  </T>
+                  {cardio ? (
+                    <T v="headlineMd" style={{ fontVariant: ['tabular-nums'] }} color={isActive ? colors.primary : colors.onSurface}>
+                      {doneS != null ? mmss(doneS * 1000) : `${Math.round((s.durationS ?? 0) / 60)} min`}
+                    </T>
+                  ) : (
+                    <T v="headlineMd" style={{ fontVariant: ['tabular-nums'] }}>
+                      {d.reps} reps  •  <T v="headlineMd" color={isActive ? colors.primary : colors.onSurface}>{num(d.kg, d.kg % 1 ? 1 : 0)} kg</T>
+                    </T>
+                  )}
                   <T v="bodySm" color={isActive ? colors.primary : colors.textMuted}>
-                    {isActive ? '● Série ativa' : done ? 'Concluída' : isLast && s.toFailure ? 'Falha concêntrica' : 'Série principal'}
+                    {isActive ? (cardio ? '● Cardio em andamento' : '● Série ativa') : done ? 'Concluída' : cardio ? 'Cardio' : isLast && s.toFailure ? 'Falha concêntrica' : 'Série principal'}
                   </T>
                 </View>
                 {isLast && s.toFailure && !isActive && !done && <Badge label="ATÉ A FALHA" tone="muted" />}
                 {!isActive && !done && !(isLast && s.toFailure) && <Icon name="lock-clock" size={22} color={colors.textMuted} />}
-                {isActive && <Icon name="gesture-tap-hold" size={22} color={colors.textMuted} />}
+                {isActive && <Icon name={cardio ? 'timer-sand' : 'gesture-tap-hold'} size={22} color={colors.textMuted} />}
               </View>
             </Pressable>
           );
@@ -169,6 +179,25 @@ export function StrengthPlayer({ now }: { now: number }) {
               <IconButton icon="plus" size={56} bg={colors.surfaceHigh} label="Mais 15 segundos" onPress={() => dispatch({ type: 'ADJUST', deltaMs: 15000 })} />
               {pauseBtn}
               <PillButton label="Pular descanso" icon="skip-next" style={{ flex: 1 }} onPress={() => dispatch({ type: 'SKIP' })} />
+            </View>
+          </>
+        ) : v.phase?.durationMs != null && v.effective === 'ACTIVE_WORK' ? (
+          <>
+            <View style={styles.rowBetween}>
+              <View style={{ flex: 1 }}>
+                <T v="headlineLg">Cardio <T v="headlineLg" color={colors.primary}>●</T></T>
+                <T v="bodyMd" color={colors.textSubtle}>{v.exercise?.name} • ritmo constante</T>
+              </View>
+              <View style={[styles.row, { gap: 6, backgroundColor: colors.surfaceHigh, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.full }]}>
+                <Icon name="timer-sand" size={22} color={colors.primary} />
+                <T v="metricSm" color={colors.primary}>{mmssCeil(v.clock.remainingMs ?? 0)}</T>
+              </View>
+            </View>
+            <ProgressBar value={v.clock.progress} />
+            <View style={[styles.row, { gap: 12 }]}>
+              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.55 }} onPress={() => dispatch({ type: 'PREV' })} />
+              {pauseBtn}
+              <PillButton label="Concluir cardio" iconRight="check-circle-outline" style={{ flex: 1 }} onPress={() => dispatch({ type: 'SET_DONE' })} />
             </View>
           </>
         ) : (

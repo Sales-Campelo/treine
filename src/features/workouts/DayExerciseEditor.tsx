@@ -177,8 +177,14 @@ export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSav
                 {rx.kind === 'strength' && (
                   <View style={[styles.row, { justifyContent: 'space-between' }]}>
                     <Stepper compact label="Séries" value={rx.sets.length} min={1} onChange={(n) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: Array.from({ length: n }, (_, k) => rx.sets[k] ?? rx.sets[0]) } }))} />
-                    <Stepper compact label="Reps" value={rx.sets[0].reps} min={1} onChange={(r) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: rx.sets.map((s) => ({ ...s, reps: r })) } }))} />
-                    <Stepper compact label="kg" value={rx.sets[0].kg} min={0} step={2.5} onChange={(k) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: rx.sets.map((s) => ({ ...s, kg: k })) } }))} />
+                    {rx.sets[0].durationS != null ? (
+                      <Stepper compact label="Minutos" value={Math.round(rx.sets[0].durationS / 60)} min={1} max={180} onChange={(m) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: rx.sets.map((s) => ({ ...s, durationS: Math.round(m) * 60 })) } }))} />
+                    ) : (
+                      <>
+                        <Stepper compact label="Reps" value={rx.sets[0].reps} min={1} onChange={(r) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: rx.sets.map((s) => ({ ...s, reps: r })) } }))} />
+                        <Stepper compact label="kg" value={rx.sets[0].kg} min={0} step={2.5} onChange={(k) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: rx.sets.map((s) => ({ ...s, kg: k })) } }))} />
+                      </>
+                    )}
                   </View>
                 )}
                 {rx.kind === 'martial' && (

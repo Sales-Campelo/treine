@@ -45,7 +45,7 @@ export type MuscleId =
   | 'glutes' | 'quads' | 'hamstrings' | 'calves' | 'adductors';
 
 /** Grupos de organização do catálogo (musculação e calistenia). */
-export type CatalogGroup = 'chest' | 'back' | 'shoulders' | 'legs' | 'calves' | 'biceps' | 'triceps' | 'core' | 'plyo' | 'mobility';
+export type CatalogGroup = 'chest' | 'back' | 'shoulders' | 'legs' | 'calves' | 'biceps' | 'triceps' | 'core' | 'cardio' | 'plyo' | 'mobility';
 /** @deprecated use CatalogGroup */
 export type StrengthGroup = CatalogGroup;
 export const STRENGTH_GROUP_LABEL: Record<CatalogGroup, string> = {
@@ -57,6 +57,7 @@ export const STRENGTH_GROUP_LABEL: Record<CatalogGroup, string> = {
   biceps: 'Bíceps / Antebraços',
   triceps: 'Tríceps',
   core: 'Abdômen / Core',
+  cardio: 'Cardio',
   plyo: 'Pliometria',
   mobility: 'Mobilidade',
 };
@@ -93,6 +94,8 @@ export interface Exercise {
   /** strength: descanso padrão; calisthenics: árvore/nível; martial: estilo */
   attributes: {
     defaultRestS?: number;
+    /** Cardio: duração padrão (s) ao adicionar o exercício. */
+    defaultDurationS?: number;
     progressionTree?: string;
     progressionLevel?: number;
     maxLevel?: number;
@@ -141,6 +144,8 @@ export const StrengthSetRx = z.object({
   restS: z.number().int().min(0),
   rpe: z.number().min(1).max(10).optional(),
   toFailure: z.boolean().optional(),
+  /** Cardio (esteira, corda, escada…): série cronometrada em segundos no lugar de reps × kg. */
+  durationS: z.number().int().min(10).optional(),
 });
 export const CaliSetRx = z.object({
   mode: z.enum(['reps', 'hold']),
@@ -255,6 +260,8 @@ export const StrengthResult = z.object({
   reps: z.number().int().min(0),
   kg: z.number().min(0),
   rpe: z.number().optional(),
+  /** Cardio: tempo efetivamente feito (s). */
+  durationS: z.number().int().min(0).optional(),
 });
 export const MartialResult = z.object({
   kind: z.literal('martial'),

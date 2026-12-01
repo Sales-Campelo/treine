@@ -617,10 +617,58 @@ O gerador é determinístico pela seed: a mesma configuração gera a mesma sess
 
 **Supabase:** os seeds (`catalog.sql`, `martial.sql`) só têm conteúdo do app (exercícios, músculos, golpes, treinos prontos, combos). Não há usuário, sessão nem rotina fictícia no banco.
 
+### 5.8 Rotina padrão "Treino dos Deuses" e pesos livres
+
+**Pesos livres:** `src/core/catalog/strengthFree.ts` traz 13 exercícios de barra e halteres (nº 151–163), por exemplo supino reto com barra, supino inclinado com halteres, roscas direta W, alternada e martelo, desenvolvimentos e agachamento livre com barra.
+- Complementam o catálogo de máquinas, que continua fiel ao JSON de 150.
+- `catalog.sql` passa a ter 163 exercícios de musculação.
+
+**Treino dos Deuses:** `src/core/catalog/godsRoutine.ts`, 6 dias fixos para hipertrofia distribuída. Fontes: os prints de musculação, os rounds do HeavyBag e a etapa 06 de calistenia em `exerciciosGifs/`.
+
+| Dia | Treino |
+|---|---|
+| Seg | A — Peito, Ombro e Tríceps + **Boxe Slips** (3 rounds) |
+| Ter | Calistenia PULL |
+| Qua | B — Costas e Bíceps + **Boxe Body hooks** (3 rounds) |
+| Qui | Calistenia PUSH |
+| Sex | C — Peito, Costas e Ombro + **Boxe Counterattacks** (3 rounds) |
+| Sáb | D — Pernas e Abdômen + ciclo LEG |
+| Dom | descanso |
+
+- O boxe (3 × 3 min / 60 s, narrado) substitui os 30 min de esteira dos prints.
+- A rotina vem pronta e ativa em **Meus treinos**: `freshUserData()` faz um clone com ids determinísticos, então o "Resetar dados" recria a mesma rotina.
+- Também está em **Explorar**.
+- A migração **v6** adiciona a rotina a quem já usava o app, sem apagar dados nem trocar a rotina ativa.
+
+**Abertura:** o `BrandSplash` fica 3 s na tela.
+
+### 5.9 Mapa anatômico ilustrado, cardio e frases
+
+**Mapa anatômico:** `AnatomyBody` desenha a ilustração do usuário (`assets/brand/anatomy-source.png`).
+- `npm run brand:anatomy` separa frente e costas, remove o fundo branco (preenchimento a partir das bordas) e converte para tons de cinza.
+- As regiões tocáveis ficam em `anatomyShapes.ts`, no sistema de coordenadas da ilustração (768×1024 por vista), e são espelhadas no eixo do corpo.
+- Por cima da imagem, cada região recebe a cor de fadiga com 55% de opacidade. A cor "idle" mostra só a anatomia.
+
+**Catálogo de musculação (`strengthFree.ts`, nº 151–203):**
+- 151–163: pesos livres do Treino dos Deuses.
+- 164–196: 33 versões com barra/halteres de movimentos que só existiam em máquina, Smith ou polia.
+- 197–203: 7 de **Cardio** — esteira (caminhada e corrida), pular corda, escada, bicicleta, elíptico e remo.
+- No total são 203 exercícios de musculação.
+
+**Cardio:**
+- A série de musculação aceita `durationS`. O motor a transforma numa contagem regressiva com bipes, que avança sozinha.
+- O player mostra o modo "Cardio", e "Concluir cardio" encerra antes do tempo; o tempo feito é registrado.
+- Na fadiga conta como estímulo leve: 30 min ≈ meia série dura.
+- No relatório entra como tempo de trabalho, não como série de carga.
+
+**Frases:** `docs/fontes/360_frases_motivacionais_com_referencias.txt` gera `quotesHeroes.ts` (`node scripts/content/build-quotes.mjs`).
+- São 360 frases originais inspiradas em animes e Marvel. A referência fica só como metadado: a interface mostra apenas o texto.
+- A frase do dia intercala essas 360 com as 40 do Treine e percorre as 400 antes de repetir.
+
 ## Verificação
 
 ```bash
-npm test           # 563 testes: instalação nova (estado zerado, migração v5, clonar modelo); áudio por modalidade e escolha de voz; musculação espelhando o JSON (150); poses SVG dos golpes; motor de luta (golpes/treinos do JSON, plano de rounds, gerador coerente, sincronia do visor, paridade de fadiga com o SQL); rotinas (fila FIFO, dias fixos, agenda, próximo treino); catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
+npm test           # 590 testes: mapa anatômico, cardio e frases; Treino dos Deuses e pesos livres; instalação nova (estado zerado, migração v5, clonar modelo); áudio por modalidade e escolha de voz; musculação espelhando o JSON (150); poses SVG dos golpes; motor de luta (golpes/treinos do JSON, plano de rounds, gerador coerente, sincronia do visor, paridade de fadiga com o SQL); rotinas (fila FIFO, dias fixos, agenda, próximo treino); catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
 npx tsc --noEmit   # typecheck strict
 npx expo start     # Expo Go / dev build; "w" abre no navegador
 ```

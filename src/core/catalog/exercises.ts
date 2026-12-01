@@ -1,6 +1,7 @@
 /**
  * Catálogo agregado. Cada modalidade vive no seu arquivo:
- *  - strength.ts      — Musculação (fase 1: 150 exercícios em máquinas, Smith e polias)
+ *  - strength.ts      — Musculação (fase 1: 150 exercícios em máquinas, Smith e polias, do JSON)
+ *  - strengthFree.ts  — Musculação com pesos livres (barra/halteres, nº 151+)
  *  - calisthenics.ts  — Calistenia (fase 2)
  *  - martial.ts       — Artes marciais + combos (fase 3)
  */
@@ -8,11 +9,13 @@ import { Exercise } from '../domain/types';
 import { CALISTHENICS } from './calisthenics';
 import { COMBOS, MARTIAL } from './martial';
 import { STRENGTH } from './strength';
+import { STRENGTH_FREE } from './strengthFree';
 
 export { COMBOS };
 export { STRENGTH, STRENGTH_SHARED_NUMBERS } from './strength';
+export { STRENGTH_FREE } from './strengthFree';
 
-export const EXERCISES: Exercise[] = [...STRENGTH, ...CALISTHENICS, ...MARTIAL];
+export const EXERCISES: Exercise[] = [...STRENGTH, ...STRENGTH_FREE, ...CALISTHENICS, ...MARTIAL];
 export const EXERCISE_BY_ID: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
 /**

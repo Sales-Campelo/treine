@@ -49,7 +49,8 @@ export default function Exercicios() {
   const page = usePaged(results, [q, level, modality, goal, muscle, group].join('|'));
 
   const countFor = (m: Modality) => EXERCISES.filter((e) => e.modality === m).length;
-  const colorFor = (m: MuscleId) => (m === muscle ? colors.primary : EXERCISES.some((e) => (!modality || e.modality === modality) && e.muscles.some((x) => x.muscle === m && x.role === 'primary')) ? '#5a4d44' : fatigueColors.idle);
+  // Ilustração anatômica limpa; só o músculo escolhido como filtro fica destacado.
+  const colorFor = (m: MuscleId) => (m === muscle ? colors.primary : fatigueColors.idle);
 
   if (tab === 'prontos') {
     return (

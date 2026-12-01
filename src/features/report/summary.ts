@@ -8,7 +8,9 @@ export function summarize(entries: SessionEntry[], modality: Modality, activeSec
   const s: SessionSummary = { tonnageKg: 0, sets: 0, reps: 0, rounds: 0, workS: 0, holdS: 0, maxLevel: 0 };
   for (const e of entries) {
     const r = e.result;
-    if (r.kind === 'strength') {
+    if (r.kind === 'strength' && r.durationS != null) {
+      s.workS! += r.durationS; // cardio: tempo de trabalho, não série de carga
+    } else if (r.kind === 'strength') {
       s.tonnageKg! += r.kg * r.reps;
       s.sets!++;
       s.reps! += r.reps;
@@ -46,6 +48,10 @@ export function entriesByBlock(entries: SessionEntry[]) {
 export function describeEntries(list: SessionEntry[]): string {
   const r0 = list[0]?.result;
   if (!r0) return '';
+  if (r0.kind === 'strength' && r0.durationS != null) {
+    const mins = list.reduce((a, e) => a + (e.result.kind === 'strength' ? e.result.durationS ?? 0 : 0), 0) / 60;
+    return `${Math.round(mins)} min de cardio`;
+  }
   if (r0.kind === 'strength') {
     const reps = [...new Set(list.map((e) => (e.result.kind === 'strength' ? e.result.reps : 0)))];
     const kg = Math.max(...list.map((e) => (e.result.kind === 'strength' ? e.result.kg : 0)));

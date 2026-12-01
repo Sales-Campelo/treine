@@ -4,6 +4,10 @@ import { RoutineItem } from '../../core/domain/types';
 /** Resumo textual de uma prescrição ("4 séries • 6 reps • 60 kg"). */
 export function describeRx(item: RoutineItem): string {
   const rx = item.prescription;
+  if (rx.kind === 'strength' && rx.sets[0]?.durationS != null) {
+    const min = Math.round(rx.sets.reduce((a, s) => a + (s.durationS ?? 0), 0) / 60);
+    return `${rx.sets.length > 1 ? `${rx.sets.length} × ` : ''}${Math.round((rx.sets[0].durationS ?? 0) / 60)} min de cardio${rx.sets.length > 1 ? ` • ${min} min no total` : ''}`;
+  }
   if (rx.kind === 'strength') {
     const reps = [...new Set(rx.sets.map((s) => s.reps))];
     const kgs = [...new Set(rx.sets.map((s) => s.kg))];

@@ -39,6 +39,8 @@ export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.ma
 export function entryStimulus(r: EntryResult, bodyWeightKg: number): number {
   switch (r.kind) {
     case 'strength': {
+      // Cardio: estímulo leve proporcional ao tempo (30 min ≈ meia série dura nos músculos envolvidos).
+      if (r.durationS != null) return BASE_SET * 0.5 * clamp(r.durationS / 1800, 0, 1.5);
       // Intensidade pelo RPE (padrão 8): RPE 10 → 1.2, RPE 8 → 0.92, RPE 5 → 0.6
       const rpe = r.rpe ?? 8;
       const intensity = clamp(0.6 + 0.6 * ((rpe - 5) / 5), 0.4, 1.2);

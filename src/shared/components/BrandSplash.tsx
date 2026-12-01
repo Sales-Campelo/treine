@@ -4,7 +4,7 @@
  * A splash nativa (expo-splash-screen) só mostra o ícone centralizado em #151311 — no Android 12+
  * é o limite da API do sistema. Assim que o JS sobe, este componente cobre a tela com o pôster
  * completo e uma barra de progresso REAL (fontes + dados locais carregando), e some com fade.
- *  - fica no mínimo ~1,4 s (para a arte não "piscar");
+ *  - fica 3 s (tempo da marca na tela);
  *  - tocar na tela pula a abertura quando o app já está pronto;
  *  - a splash nativa só é escondida quando o pôster já foi desenhado (sem flash preto).
  */
@@ -17,7 +17,7 @@ import { colors } from '../../core/theme/tokens';
 
 const POSTER = require('../../../assets/brand/splash-poster.jpg');
 const POSTER_RATIO = 1600 / 941; // altura / largura do pôster
-const MIN_MS = 1400;
+const MIN_MS = 3000; // abertura com 3 s (a barra real completa quando o app está pronto)
 
 export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const { width, height } = useWindowDimensions();
