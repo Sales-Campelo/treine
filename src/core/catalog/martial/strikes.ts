@@ -15,7 +15,7 @@ export type RawStrike = {
   animacao: string;
 };
 
-const CATEGORY: Record<string, StrikeCategory> = { soco: 'punch', chute: 'kick', joelho: 'knee', cotovelo: 'elbow', defesa: 'defense' };
+const CATEGORY: Record<string, StrikeCategory> = { soco: 'punch', chute: 'kick', joelho: 'knee', cotovelo: 'elbow', defesa: 'defense', movimentacao: 'footwork' };
 export const STYLE_FROM_PT: Record<string, MartialStyle> = { boxe: 'boxing', muay_thai: 'muay_thai', kickboxing: 'kickboxing' };
 export const STYLE_TO_PT: Record<MartialStyle, string> = { boxing: 'boxe', muay_thai: 'muay_thai', kickboxing: 'kickboxing' };
 
@@ -40,6 +40,27 @@ const EXTRA: Record<string, { short: string; side: Strike['side']; minLevel: Lev
   T1: { short: 'Teep', side: 'lead', minLevel: 'beginner' },
   KN1: { short: 'Joelhada', side: 'rear', minLevel: 'intermediate' },
   EL1: { short: 'Cotovelada', side: 'rear', minLevel: 'advanced' },
+  // Variações de golpes
+  '4B': { short: 'Gancho corpo dir.', side: 'rear', minLevel: 'intermediate' },
+  '5B': { short: 'Upper corpo', side: 'lead', minLevel: 'intermediate' },
+  OH: { short: 'Overhand', side: 'rear', minLevel: 'intermediate' },
+  BO: { short: 'Bolo', side: 'lead', minLevel: 'advanced' },
+  GZ: { short: 'Gazela', side: 'lead', minLevel: 'advanced' },
+  SM: { short: 'Superman', side: 'rear', minLevel: 'advanced' },
+  CH: { short: 'Check hook', side: 'lead', minLevel: 'advanced' },
+  // Defesas
+  PR: { short: 'Aparada', side: 'none', minLevel: 'beginner' },
+  DK: { short: 'Abaixa', side: 'none', minLevel: 'beginner' },
+  SR: { short: 'Rol. ombro', side: 'none', minLevel: 'advanced' },
+  CL: { short: 'Clinch', side: 'none', minLevel: 'intermediate' },
+  // Movimentação de pernas
+  STF: { short: 'Passo frente', side: 'none', minLevel: 'beginner' },
+  STB: { short: 'Passo atrás', side: 'none', minLevel: 'beginner' },
+  PV: { short: 'Pivô', side: 'none', minLevel: 'intermediate' },
+  SS: { short: 'Passo lateral', side: 'none', minLevel: 'intermediate' },
+  SW: { short: 'Troca base', side: 'none', minLevel: 'advanced' },
+  PD: { short: 'Entra e sai', side: 'none', minLevel: 'intermediate' },
+  CR: { short: 'Corta ringue', side: 'none', minLevel: 'advanced' },
 };
 
 export function toStrike(raw: RawStrike): Strike {
@@ -62,7 +83,7 @@ export const STRIKES: Record<string, Strike> = Object.fromEntries(
 );
 export const STRIKE_CODES = Object.keys(STRIKES);
 
-export const STRIKE_CATEGORY_LABEL: Record<StrikeCategory, string> = { punch: 'Soco', kick: 'Chute', knee: 'Joelhada', elbow: 'Cotovelada', defense: 'Defesa' };
+export const STRIKE_CATEGORY_LABEL: Record<StrikeCategory, string> = { punch: 'Soco', kick: 'Chute', knee: 'Joelhada', elbow: 'Cotovelada', defense: 'Defesa', footwork: 'Movimentação' };
 
 /** Texto falado para uma sequência: ["1","2","S1"] → "Jab, Direto, Esquiva". */
 export const calloutOf = (codes: string[]) => codes.map((c) => STRIKES[c]?.tts ?? c).join(', ');

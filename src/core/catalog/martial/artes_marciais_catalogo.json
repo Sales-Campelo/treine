@@ -222,6 +222,219 @@
       ],
       "tts": "Cotovelada",
       "animacao": "elbow.json"
+    },
+    "4B": {
+      "codigo": "4B",
+      "nome": "Gancho de Trás no Corpo (Rear Body Hook)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Gancho direito no corpo",
+      "animacao": "rear_body_hook.json"
+    },
+    "5B": {
+      "codigo": "5B",
+      "nome": "Uppercut no Corpo (Body Uppercut)",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Upper no corpo",
+      "animacao": "lead_body_upper.json"
+    },
+    "OH": {
+      "codigo": "OH",
+      "nome": "Overhand",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Overhand",
+      "animacao": "overhand.json"
+    },
+    "BO": {
+      "codigo": "BO",
+      "nome": "Bolo Punch",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "kickboxing"
+      ],
+      "tts": "Bolo",
+      "animacao": "bolo_punch.json"
+    },
+    "GZ": {
+      "codigo": "GZ",
+      "nome": "Gazelle Punch",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "kickboxing"
+      ],
+      "tts": "Gazela",
+      "animacao": "gazelle_punch.json"
+    },
+    "SM": {
+      "codigo": "SM",
+      "nome": "Superman Punch",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Superman",
+      "animacao": "superman_punch.json"
+    },
+    "CH": {
+      "codigo": "CH",
+      "nome": "Check Hook",
+      "categoria": "soco",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Check hook",
+      "animacao": "check_hook.json"
+    },
+    "PR": {
+      "codigo": "PR",
+      "nome": "Aparada (Parry)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Aparada",
+      "animacao": "parry.json"
+    },
+    "DK": {
+      "codigo": "DK",
+      "nome": "Agachamento (Duck)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Abaixa",
+      "animacao": "duck.json"
+    },
+    "SR": {
+      "codigo": "SR",
+      "nome": "Rolamento de Ombro (Shoulder Roll)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "kickboxing"
+      ],
+      "tts": "Rola o ombro",
+      "animacao": "shoulder_roll.json"
+    },
+    "CL": {
+      "codigo": "CL",
+      "nome": "Clinch (Agarrão Técnico)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Clinch",
+      "animacao": "clinch.json"
+    },
+    "STF": {
+      "codigo": "STF",
+      "nome": "Passo à Frente (Step)",
+      "categoria": "movimentacao",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Passo à frente",
+      "animacao": "step_forward.json"
+    },
+    "STB": {
+      "codigo": "STB",
+      "nome": "Passo Atrás (Step Back)",
+      "categoria": "movimentacao",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Passo atrás",
+      "animacao": "step_back.json"
+    },
+    "PV": {
+      "codigo": "PV",
+      "nome": "Pivô (Pivot)",
+      "categoria": "movimentacao",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Pivô",
+      "animacao": "pivot.json"
+    },
+    "SS": {
+      "codigo": "SS",
+      "nome": "Passo Lateral (Side Step)",
+      "categoria": "movimentacao",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Passo lateral",
+      "animacao": "side_step.json"
+    },
+    "SW": {
+      "codigo": "SW",
+      "nome": "Troca de Base (Switch Step)",
+      "categoria": "movimentacao",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Troca a base",
+      "animacao": "switch_step.json"
+    },
+    "PD": {
+      "codigo": "PD",
+      "nome": "Salto Pendular (Pendulum Step)",
+      "categoria": "movimentacao",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Entra e sai",
+      "animacao": "pendulum_step.json"
+    },
+    "CR": {
+      "codigo": "CR",
+      "nome": "Corte de Ringue (Cutting off the Ring)",
+      "categoria": "movimentacao",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Corta o ringue",
+      "animacao": "cut_ring.json"
     }
   },
   "treinos_prontos": [

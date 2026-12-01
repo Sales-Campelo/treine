@@ -4,6 +4,7 @@
  */
 import { COMBO_BY_ID, COMBOS, getExercise } from '../../../core/catalog/exercises';
 import { titleOf } from '../../../core/catalog/martial/strikes';
+import { roundCombos } from '../../../core/domain/martialRx';
 import { PROGRAM_BY_ID, programRx } from '../../../core/catalog/martial/programs';
 import { CircuitGroup, Combo, MartialRx, MartialStyle, Modality, RoutineItem } from '../../../core/domain/types';
 import { Cue, Effect, PhaseSpec } from './timerMachine';
@@ -75,6 +76,8 @@ export const ROUND_COUNTDOWN_S = 10;
 
 export interface ResolvedRound {
   codes?: string[];
+  /** Combos do round (narração alterna entre eles). */
+  combos?: string[][];
   title?: string;
   comboId?: string;
   workS: number;
@@ -85,7 +88,12 @@ export interface ResolvedRound {
 /** Rounds concretos de um item de luta: plano explícito, combos listados (em ciclo) ou sorteados. */
 export function resolveMartialRounds(item: RoutineItem, seed = Date.now()): ResolvedRound[] {
   const rx = item.prescription as MartialRx;
-  if (rx.roundPlan?.length) return rx.roundPlan.map((r) => ({ ...r, title: r.title ?? titleOf(r.codes) }));
+  if (rx.roundPlan?.length) {
+    return rx.roundPlan.map((r) => {
+      const combos = roundCombos(r);
+      return { ...r, codes: combos[0], combos, title: r.title ?? (combos.length > 1 ? `${combos.length} combos` : titleOf(combos[0])) };
+    });
+  }
   const style = getExercise(item.exerciseId)?.attributes.style ?? 'boxing';
   const listed = rx.comboIds.map((id) => COMBO_BY_ID[id]).filter(Boolean);
   const r = rng(seed);
@@ -122,7 +130,10 @@ export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffs
   rounds.forEach((rd, i) => {
     const n = i + 1;
     const callouts = rd.codes ? calloutTimes(rd.workS, rd.calloutEveryS) : [];
-    const cues: Cue[] = callouts.map((t) => ({ id: `call${t}`, ref: 'elapsed', at: t, effects: [{ type: 'speak', text: '', combo: rd.codes }] }));
+    // Vários combos no round: cada narração fala o próximo da lista (em ciclo).
+    const combos = rd.combos ?? (rd.codes ? [rd.codes] : []);
+    const calloutCodes = callouts.map((_, k) => combos[k % combos.length]);
+    const cues: Cue[] = callouts.map((t, k) => ({ id: `call${t}`, ref: 'elapsed', at: t, effects: [{ type: 'speak', text: '', combo: calloutCodes[k] }] }));
     const ref = { blockIndex: blockOffset, entryIndex: i, itemId: item.id, exerciseId: item.exerciseId, round: n, rounds: total };
     plan.push({
       kind: 'ACTIVE_WORK',
@@ -131,7 +142,7 @@ export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffs
       countdownBeeps: true,
       countdownFromS: ROUND_COUNTDOWN_S,
       label: rd.title ? `R${n} — ${rd.title}` : `R${n} — Round livre`,
-      ref: { ...ref, comboId: rd.comboId, codes: rd.codes, comboTitle: rd.title, callouts },
+      ref: { ...ref, comboId: rd.comboId, codes: rd.codes, combos: rd.combos, comboTitle: rd.title, callouts, calloutCodes },
       onEnter: [
         { type: 'sound', sound: 'gong' },
         { type: 'haptic', style: 'heavy' },

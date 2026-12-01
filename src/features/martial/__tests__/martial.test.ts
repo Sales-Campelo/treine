@@ -156,7 +156,7 @@ describe('gerador infinito (freestyle)', () => {
   it('respeita o estilo: boxe sem chutes, cotovelada só no Muay Thai', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const box = generateSession({ style: 'boxing', level: 'advanced', rounds: 6, workS: 180, restS: 60, seed });
-      expect(box.rounds.flatMap((r) => r.codes).some((c) => ['punch', 'defense'].includes(STRIKES[c].category) === false)).toBe(false);
+      expect(box.rounds.flatMap((r) => r.codes).some((c) => ['punch', 'defense', 'footwork'].includes(STRIKES[c].category) === false)).toBe(false);
       const kick = generateSession({ style: 'kickboxing', level: 'advanced', rounds: 6, workS: 180, restS: 60, seed });
       expect(kick.rounds.flatMap((r) => r.codes)).not.toContain('EL1');
     }

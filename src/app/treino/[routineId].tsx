@@ -2,6 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { COMBO_BY_ID, getExercise } from '../../core/catalog/exercises';
+import { titleOf } from '../../core/catalog/martial/strikes';
+import { roundCombos } from '../../core/domain/martialRx';
 import { MUSCLES } from '../../core/catalog/muscles';
 import { latestWeight, useApp } from '../../core/store/appStore';
 import { colors, radius, space } from '../../core/theme/tokens';
@@ -66,7 +68,7 @@ export default function RoutineDetail() {
           const prevSame = !!it.circuit && day.items[idx - 1]?.circuit?.id === it.circuit.id;
           const groupHeader = it.circuit && !prevSame ? it.circuit : null;
           const prim = ex?.muscles.filter((m) => m.role === 'primary').slice(0, 2) ?? [];
-          const combos = it.prescription.kind === 'martial' ? (it.prescription.roundPlan?.map((r) => r.title ?? r.codes.join('-')) ?? it.prescription.comboIds.map((c) => COMBO_BY_ID[c]?.name)).filter(Boolean) : [];
+          const combos = it.prescription.kind === 'martial' ? [...new Set(it.prescription.roundPlan?.flatMap((r) => roundCombos(r).map((c) => titleOf(c))) ?? it.prescription.comboIds.map((c) => COMBO_BY_ID[c]?.name))].filter(Boolean) : [];
           return (
             <View key={it.id} style={{ gap: 6 }}>
             {groupHeader && (

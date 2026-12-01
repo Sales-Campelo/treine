@@ -1,0 +1,165 @@
+import catalog from '../../../core/catalog/martial/artes_marciais_catalogo.json';
+import { GODS_ROUTINE } from '../../../core/catalog/godsRoutine';
+import { SEED_ROUTINES } from '../../../core/catalog/seedRoutines';
+import { STRIKES } from '../../../core/catalog/martial/strikes';
+import { roundCombos } from '../../../core/domain/martialRx';
+import { MartialRx, Prescription, Stance } from '../../../core/domain/types';
+import { buildPlan, quickItemsFor } from '../../player/engine/plans';
+import { comboViolations, generateSession } from '../generator';
+import { addCombo, copyRound, newCustomItem, normalizeMartial, removeCombo, removeRound, setCombo, setRoundCount, setStance, setStyle, setTiming, toEditable } from '../martialEdit';
+import { GUARDS, MOTIONS, poseAt, STANCE_MIRRORED } from '../strikePoses';
+
+const rxOf = (it: { prescription: unknown }) => it.prescription as MartialRx;
+
+describe('dicionário completo do boxe', () => {
+  it('37 movimentos: golpes 1–6, variações, defesas e movimentação de pernas', () => {
+    expect(Object.keys(STRIKES)).toHaveLength(Object.keys(catalog.golpes_base).length);
+    expect(Object.keys(STRIKES)).toHaveLength(37);
+    for (const c of ['4B', '5B', 'OH', 'BO', 'GZ', 'SM', 'CH']) expect(STRIKES[c].category).toBe('punch');
+    for (const c of ['PR', 'DK', 'SR', 'CL']) expect(STRIKES[c].category).toBe('defense');
+    for (const c of ['STF', 'STB', 'PV', 'SS', 'SW', 'PD', 'CR']) expect(STRIKES[c].category).toBe('footwork');
+    expect(STRIKES.OH).toMatchObject({ name: 'Overhand', side: 'rear', tts: 'Overhand' });
+  });
+
+  it('todo movimento tem animação própria e fica no quadro em qualquer guarda', () => {
+    for (const code of Object.keys(STRIKES)) {
+      expect(MOTIONS[code]).toBeDefined();
+      for (const stance of Object.keys(GUARDS) as Stance[]) {
+        for (const p of [0.2, 0.45, 0.8]) {
+          for (const [x, y] of Object.values(poseAt(code, p, stance).pose)) {
+            expect(x).toBeGreaterThan(5);
+            expect(x).toBeLessThan(195);
+            expect(y).toBeGreaterThan(5);
+            expect(y).toBeLessThan(197);
+          }
+        }
+      }
+    }
+  });
+
+  it('guardas: canhota espelhada, peek-a-boo com luvas altas, philly com a mão da frente baixa', () => {
+    expect(STANCE_MIRRORED.southpaw).toBe(true);
+    expect(STANCE_MIRRORED.orthodox).toBe(false);
+    expect(GUARDS.peekaboo.leadHand[1]).toBeLessThan(GUARDS.orthodox.leadHand[1]);
+    expect(GUARDS.philly.leadHand[1]).toBeGreaterThan(GUARDS.orthodox.leadHand[1] + 30);
+    expect(poseAt(undefined, 0.5, 'philly').pose).toEqual(GUARDS.philly);
+  });
+
+  it('footwork desloca o corpo inteiro (entra e sai) e volta para a guarda', () => {
+    const mid = poseAt('STF', 0.45).pose;
+    expect(mid.head[0]).toBeGreaterThan(GUARDS.orthodox.head[0] + 10);
+    expect(poseAt('STB', 0.45).pose.head[0]).toBeLessThan(GUARDS.orthodox.head[0] - 10);
+    expect(poseAt('STF', 1).pose).toEqual(GUARDS.orthodox);
+  });
+
+  it('gerador: footwork só a partir do intermediário, no máximo 1 por combo, nunca seguido', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const level of ['beginner', 'intermediate', 'advanced'] as const) {
+        const g = generateSession({ style: 'boxing', level, rounds: 6, workS: 120, restS: 30, seed });
+        for (const r of g.rounds) {
+          const fw = r.codes.filter((c) => STRIKES[c].category === 'footwork');
+          if (level === 'beginner') expect(fw).toHaveLength(0);
+          expect(fw.length).toBeLessThanOrEqual(1);
+          expect(comboViolations(r.codes, 'boxing', level)).toEqual([]);
+        }
+      }
+    }
+    expect(comboViolations(['1', 'PV', 'SS', '2'], 'boxing', 'advanced')).toEqual(expect.arrayContaining(['movimentação demais', 'movimentações seguidas']));
+    expect(comboViolations(['GZ', '2'], 'boxing', 'intermediate')).toContain('GZ fora do estilo/nível');
+  });
+});
+
+describe('vários combos por round', () => {
+  const item = newCustomItem('boxing', 'x');
+
+  it('treino novo: 3 rounds × 3 min / 60 s com 2 combos cada, prescrição válida', () => {
+    const rx = rxOf(item);
+    expect(Prescription.safeParse(rx).success).toBe(true);
+    expect(rx.rounds).toBe(3);
+    expect(rx.roundPlan!.every((r) => roundCombos(r).length === 2)).toBe(true);
+    expect(rx.roundPlan![0].codes).toEqual(roundCombos(rx.roundPlan![0])[0]);
+    expect(rx.stance).toBe('orthodox');
+  });
+
+  it('motor: a narração alterna entre os combos do round, alinhada ao visor', () => {
+    const three = addCombo(item, 0, ['1', 'OH', 'PV']);
+    const round1 = buildPlan([three], 1).find((p) => p.kind === 'ACTIVE_WORK')!;
+    const combos = roundCombos(rxOf(three).roundPlan![0]);
+    expect(round1.ref?.calloutCodes?.slice(0, 4)).toEqual([combos[0], combos[1], combos[2], combos[0]]);
+    const spoken = round1.cues!.map((c) => c.effects.find((e) => e.type === 'speak')).map((e) => (e && e.type === 'speak' ? e.combo : undefined));
+    expect(spoken).toEqual(round1.ref!.calloutCodes);
+  });
+
+  it('treinos prontos e Treino dos Deuses continuam com 1 combo por round', () => {
+    const plan = buildPlan(quickItemsFor('am_boxe_01'), 1).find((p) => p.kind === 'ACTIVE_WORK')!;
+    expect(plan.ref?.calloutCodes?.every((c) => c.join() === '1,2,S1')).toBe(true);
+    const boxe = GODS_ROUTINE.days[0].items.at(-1)!;
+    expect(buildPlan([boxe], 1).filter((p) => p.kind === 'ACTIVE_WORK')).toHaveLength(3);
+  });
+});
+
+describe('editor de rounds (funções puras)', () => {
+  const base = newCustomItem('boxing', 'x');
+
+  it('rounds, tempos e guarda mantêm o resumo coerente', () => {
+    let it = setRoundCount(base, 5);
+    expect(rxOf(it).rounds).toBe(5);
+    expect(rxOf(it).roundPlan).toHaveLength(5);
+    it = setTiming(it, { workS: 120, restS: 45, calloutEveryS: 5 });
+    expect(rxOf(it)).toMatchObject({ workS: 120, restS: 45, calloutEveryS: 5 });
+    expect(rxOf(it).roundPlan!.every((r) => r.workS === 120 && r.restS === 45)).toBe(true);
+    it = setStance(it, 'southpaw');
+    expect(rxOf(it).stance).toBe('southpaw');
+    expect(Prescription.safeParse(it.prescription).success).toBe(true);
+  });
+
+  it('editar, adicionar, remover combos e copiar/remover rounds', () => {
+    let it = setCombo(base, 0, 1, ['1', 'BO', 'CH']);
+    expect(roundCombos(rxOf(it).roundPlan![0])[1]).toEqual(['1', 'BO', 'CH']);
+    it = addCombo(it, 0, ['DK', '2']);
+    expect(roundCombos(rxOf(it).roundPlan![0])).toHaveLength(3);
+    it = removeCombo(it, 0, 0);
+    expect(rxOf(it).roundPlan![0].codes).toEqual(['1', 'BO', 'CH']); // codes acompanha o 1º combo
+    it = copyRound(it, 0);
+    expect(rxOf(it).rounds).toBe(4);
+    expect(rxOf(it).roundPlan![1]).toEqual(rxOf(it).roundPlan![0]);
+    it = removeRound(it, 1);
+    expect(rxOf(it).rounds).toBe(3);
+    // não remove o último combo nem o último round
+    const one = setRoundCount(removeCombo(removeCombo(base, 0, 0), 0, 0), 1);
+    expect(roundCombos(rxOf(removeRound(one, 0)).roundPlan![0]).length).toBeGreaterThanOrEqual(1);
+    expect(rxOf(removeRound(one, 0)).rounds).toBe(1);
+  });
+
+  it('não altera o item original (imutável)', () => {
+    const before = JSON.stringify(base);
+    setCombo(base, 0, 0, ['SM']);
+    copyRound(base, 0);
+    expect(JSON.stringify(base)).toBe(before);
+  });
+
+  it('trocar a modalidade troca o exercício-base e remove golpes que o estilo não tem', () => {
+    const muay = setCombo(setStyle(base, 'muay_thai', (c) => STRIKES[c].styles.includes('muay_thai')), 0, 0, ['1', 'EL1', 'KN1']);
+    expect(muay.exerciseId).toBe('muay_thai_rounds');
+    const boxing = setStyle(muay, 'boxing', (c) => STRIKES[c].styles.includes('boxing'));
+    expect(roundCombos(rxOf(boxing).roundPlan![0])[0]).toEqual(['1']);
+    expect(boxing.exerciseId).toBe('boxing_rounds');
+  });
+
+  it('itens antigos (combos por id / aleatórios) viram editáveis sem perder o conteúdo', () => {
+    const seedBoxe = SEED_ROUTINES.find((r) => r.id === 'r_boxe')!.days[0].items[0];
+    const ed = toEditable(seedBoxe);
+    expect(rxOf(ed).roundPlan).toHaveLength(rxOf(seedBoxe).rounds);
+    expect(rxOf(ed).roundPlan![0].codes).toEqual(['1', '1', '2']); // 1º combo listado (c_11_2)
+    expect(Prescription.safeParse(ed.prescription).success).toBe(true);
+    const random = SEED_ROUTINES.find((r) => r.id === 'r_boxe')!.days[1].items[0];
+    expect(roundCombos(rxOf(toEditable(random)).roundPlan![0]).length).toBeGreaterThan(1);
+  });
+
+  it('normalizeMartial descarta combos vazios', () => {
+    const rx = rxOf(base);
+    const broken = normalizeMartial({ ...rx, roundPlan: [{ ...rx.roundPlan![0], combos: [[], ['2']] }] });
+    expect(roundCombos(broken.roundPlan![0])).toEqual([['2']]);
+    expect(broken.roundPlan![0].codes).toEqual(['2']);
+  });
+});

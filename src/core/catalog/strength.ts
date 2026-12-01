@@ -12,6 +12,7 @@ import { CatalogGroup, Exercise, ExerciseMuscle, Goal, Level, MuscleId, Strength
 import { p, s, st } from './helpers';
 import { PT_MUSCLE_MAP } from './muscles';
 import raw from './exercicios_musculacao_maquinas_150.json';
+import { STRENGTH_MEDIA } from './strengthMedia';
 
 const B: Level = 'beginner';
 const I: Level = 'intermediate';
@@ -304,7 +305,8 @@ export function fromSource(r: RawStrengthExercise, byNo: Map<number, Exercise>):
 
 const CURATED_BY_NO = new Map(CURATED.map((e) => [e.catalogNo!, e]));
 
-export const STRENGTH: Exercise[] = STRENGTH_SOURCE.map((r) => fromSource(r, CURATED_BY_NO));
+/** Cada exercício ganha a animação de 2 quadros do free-exercise-db (scripts/strength/media-map.txt). */
+export const STRENGTH: Exercise[] = STRENGTH_SOURCE.map((r) => fromSource(r, CURATED_BY_NO)).map((e) => ({ ...e, media: STRENGTH_MEDIA[e.id] }));
 
 /** @deprecated o nº 139 agora é um cadastro próprio; mantido vazio por compatibilidade. */
 export const STRENGTH_SHARED_NUMBERS: Record<number, string> = {};

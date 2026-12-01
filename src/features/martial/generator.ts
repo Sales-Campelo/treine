@@ -47,15 +47,20 @@ export const LEVEL_RULES: Record<Level, { len: [number, number]; maxDefense: num
 const BASE_WEIGHT: Record<string, number> = {
   '1': 3, '2': 3, '3': 2.2, '4': 0.8, '5': 1.2, '6': 1.2, '1B': 1, '2B': 1, '3B': 1.1,
   S1: 1, D1: 0.9, PB: 0.6, BLK: 0.7, K1: 1.3, K2: 1.2, K3: 0.8, T1: 0.9, KN1: 1, EL1: 0.7,
+  // Variações, defesas e footwork (mais raras: temperam o combo, não dominam)
+  '4B': 0.6, '5B': 0.6, OH: 0.6, BO: 0.3, GZ: 0.25, SM: 0.25, CH: 0.35,
+  PR: 0.5, DK: 0.5, SR: 0.35, CL: 0.25,
+  STF: 0.4, STB: 0.4, PV: 0.45, SS: 0.4, SW: 0.2, PD: 0.35, CR: 0.2,
 };
 
 const BODY = new Set(['1B', '2B', '3B']);
 const REPEATABLE = new Set(['1', 'KN1']);
 const cat = (c: string) => STRIKES[c]?.category;
 const isDefense = (c: string) => cat(c) === 'defense';
+const isFootwork = (c: string) => cat(c) === 'footwork';
 const isKick = (c: string) => cat(c) === 'kick';
 const isPunch = (c: string) => cat(c) === 'punch';
-const isOffense = (c: string) => !!c && !isDefense(c);
+const isOffense = (c: string) => !!c && !isDefense(c) && !isFootwork(c);
 const rearPunch = (c: string) => isPunch(c) && STRIKES[c].side === 'rear';
 
 /** Golpes disponíveis para o estilo e nível. */
@@ -82,6 +87,8 @@ export function comboViolations(codes: string[], style: MartialStyle, level: Lev
     if (c === 'T1' && i > 0 && prev && !isPunch(prev)) v.push('teep fora de posição');
   });
   if (codes.filter(isDefense).length > rules.maxDefense) v.push('defesas demais');
+  if (codes.filter(isFootwork).length > 1) v.push('movimentação demais');
+  if (codes.some((c, i) => i > 0 && isFootwork(c) && isFootwork(codes[i - 1]))) v.push('movimentações seguidas');
   if (codes.filter(isKick).length > rules.maxKicks) v.push('chutes demais');
   if (codes.filter(isOffense).length < 2) v.push('poucos golpes ofensivos');
   return v;
@@ -110,10 +117,11 @@ function weight(cand: string, seq: string[], pos: number, len: number, level: Le
   if (cand === 'EL1' && !(prev && (isPunch(prev) || prev === 'KN1'))) return 0;
   if (cand === 'T1' && pos > 0 && prev && !isPunch(prev)) return 0;
   if (isDefense(cand) && seq.filter(isDefense).length >= rules.maxDefense) return 0;
+  if (isFootwork(cand) && (seq.some(isFootwork) || level === 'beginner')) return 0;
   if (isKick(cand) && seq.filter(isKick).length >= rules.maxKicks) return 0;
   // Garante ao menos 2 golpes ofensivos: as últimas posições não podem ser defesa se faltar ataque.
   const offenseLeft = 2 - seq.filter(isOffense).length;
-  if (isDefense(cand) && len - pos - 1 < offenseLeft) return 0;
+  if ((isDefense(cand) || isFootwork(cand)) && len - pos - 1 < offenseLeft) return 0;
 
   let w = w0;
   const last = pos === len - 1;

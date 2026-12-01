@@ -1,6 +1,11 @@
-import { FixedFooter } from '../../shared/components/insets';
+import { FixedFooter, SheetModal } from '../../shared/components/insets';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MartialRoundsEditor } from '../martial/MartialRoundsEditor';
+import { toEditable } from '../martial/martialEdit';
+import { StrikeVisor } from '../martial/StrikeVisor';
+import { editMartialRx, roundCombos } from '../../core/domain/martialRx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { getExercise } from '../../core/catalog/exercises';
 import { filterExercises, GroupChips, hasGroups, ShowMore, usePaged } from '../catalog/catalogFilter';
 import { ExerciseThumb } from '../../shared/components/ExerciseAnimation';
@@ -9,7 +14,6 @@ import { useApp } from '../../core/store/appStore';
 import { colors, radius, space } from '../../core/theme/tokens';
 import { uuid } from '../../core/utils/id';
 import { quickItemsFor } from '../player/engine/plans';
-import { editMartialRx } from '../../core/domain/martialRx';
 import { describeRx } from './describe';
 import { Screen, StackHeader } from '../../shared/components/Screen';
 import { Badge, Card, Icon, IconButton, MODALITY_ICON, PillButton, SectionTitle, Segmented, Stepper, T, styles } from '../../shared/components/ui';
@@ -43,6 +47,9 @@ export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSav
   const defaultRest = useApp((s) => s.profile.prefs.defaultRestS);
   const [filter, setFilter] = useState<Modality>(() => initialItems[0]?.prescription.kind ?? 'strength');
   const [items, setItems] = useState<RoutineItem[]>(initialItems);
+  // Item de luta aberto no editor de golpes/rounds (cópia editável; só aplica ao confirmar).
+  const [martialEdit, setMartialEdit] = useState<{ index: number; item: RoutineItem } | null>(null);
+  const insets = useSafeAreaInsets();
   const dirty = items !== initialItems;
   const [toast, setToast] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -188,6 +195,30 @@ export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSav
                   </View>
                 )}
                 {rx.kind === 'martial' && (
+                  <Pressable
+                    onPress={() => setMartialEdit({ index: i, item: toEditable(it) })}
+                    accessibilityRole="button"
+                    accessibilityLabel="Editar golpes e rounds"
+                    style={{ gap: 8, backgroundColor: colors.bgDeep, borderRadius: radius.md, padding: 10, borderWidth: 1, borderColor: colors.primary }}
+                  >
+                    <View style={styles.rowBetween}>
+                      <T v="labelLg" color={colors.primary}>Golpes e rounds</T>
+                      <View style={[styles.row, { gap: 4 }]}>
+                        <T v="labelMd" color={colors.primary}>Editar</T>
+                        <Icon name="pencil-outline" size={16} color={colors.primary} />
+                      </View>
+                    </View>
+                    {(rx.roundPlan ?? []).slice(0, 2).map((r, ri) => (
+                      <View key={ri} style={[styles.row, { gap: 8 }]}>
+                        <T v="labelMd" color={colors.textMuted} style={{ width: 22 }}>R{ri + 1}</T>
+                        <View style={{ flex: 1, alignItems: 'flex-start' }}><StrikeVisor codes={roundCombos(r)[0]} size="sm" /></View>
+                        {roundCombos(r).length > 1 && <T v="bodySm" color={colors.textMuted}>+{roundCombos(r).length - 1}</T>}
+                      </View>
+                    ))}
+                    {!rx.roundPlan?.length && <T v="bodySm" color={colors.textMuted}>Combos automáticos — toque para escolher os golpes de cada round.</T>}
+                  </Pressable>
+                )}
+                {rx.kind === 'martial' && (
                   <View style={[styles.row, { justifyContent: 'space-around' }]}>
                     <Stepper compact label="Rounds" value={rx.rounds} min={1} onChange={(r) => patch(i, (x) => ({ ...x, prescription: editMartialRx(rx, { rounds: r }) }))} />
                     <Stepper compact label="Min/round" value={rx.workS / 60} min={1} step={0.5} onChange={(m) => patch(i, (x) => ({ ...x, prescription: editMartialRx(rx, { workS: Math.round(m * 60) }) }))} />
@@ -250,6 +281,34 @@ export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSav
         })}
         <ShowMore remaining={page.remaining} onPress={page.more} />
       </View>
+      <SheetModal visible={!!martialEdit} onRequestClose={() => setMartialEdit(null)} animationType="slide">
+        {martialEdit && (
+          <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+            <View style={[styles.rowBetween, { paddingHorizontal: space.margin, paddingVertical: 10, gap: 12 }]}>
+              <IconButton icon="close" onPress={() => setMartialEdit(null)} label="Fechar sem aplicar" />
+              <View style={{ flex: 1, alignItems: 'center' }}>
+                <T v="labelMd" color={colors.primary} style={{ letterSpacing: 2 }}>LUTA</T>
+                <T v="headlineMd" numberOfLines={1}>Golpes e rounds</T>
+              </View>
+              <View style={{ width: 40 }} />
+            </View>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: 8, paddingBottom: 140 + insets.bottom }} keyboardShouldPersistTaps="handled">
+              <MartialRoundsEditor item={martialEdit.item} onChange={(next) => setMartialEdit({ ...martialEdit, item: next })} />
+            </ScrollView>
+            <View style={{ position: 'absolute', left: space.margin, right: space.margin, bottom: insets.bottom + 20 }}>
+              <PillButton
+                label="Aplicar ao treino"
+                icon="check"
+                onPress={() => {
+                  const { index, item } = martialEdit;
+                  patch(index, (x) => ({ ...x, exerciseId: item.exerciseId, prescription: item.prescription }));
+                  setMartialEdit(null);
+                }}
+              />
+            </View>
+          </View>
+        )}
+      </SheetModal>
     </Screen>
   );
 }

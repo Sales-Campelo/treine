@@ -75,7 +75,7 @@ async function martialSeed() {
   const { COMBOS } = await import('../src/core/catalog/martial');
   const out: string[] = [
     '-- ARQUIVO GERADO por scripts/gen-catalog-sql.ts a partir de src/core/catalog/martial/artes_marciais_catalogo.json — não editar à mão.',
-    '-- Requer: migrações 0001–0004 e supabase/seed/catalog.sql (exercícios dos treinos prontos).',
+    '-- Requer: migrações 0001–0005 e supabase/seed/catalog.sql (exercícios dos treinos prontos).',
     'begin;',
     '',
     `-- Dicionário de golpes (${Object.keys(STRIKES).length})`,

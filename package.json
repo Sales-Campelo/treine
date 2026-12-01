@@ -54,6 +54,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "catalog:media": "node scripts/cali/build-media.mjs",
+    "catalog:strength-media": "node scripts/strength/build-media.mjs",
     "catalog:sql": "npx tsx scripts/gen-catalog-sql.ts",
     "audio:clips": "node scripts/audio/build-strike-clips.mjs",
     "brand:assets": "node scripts/brand/build-assets.mjs",

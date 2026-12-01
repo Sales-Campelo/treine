@@ -90,6 +90,18 @@ export default function ModalityPicker() {
             ))}
           </View>
 
+          <SectionTitle title="Monte o seu" />
+          <Card style={[styles.row, { gap: 14, marginBottom: space.md, borderColor: colors.primary, borderWidth: 1 }]} onPress={() => router.push('/luta/montar')}>
+            <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="playlist-edit" size={26} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <T v="labelLg" style={{ fontSize: 16 }}>Montar meu treino</T>
+              <T v="bodySm" color={colors.textMuted}>Escolha os golpes de cada combo, os rounds, o tempo e a guarda</T>
+            </View>
+            <Icon name="chevron-right" size={22} color={colors.textMuted} />
+          </Card>
+
           <SectionTitle title="Gerador infinito" />
           <Card style={[styles.row, { gap: 14, marginBottom: space.xl, borderColor: colors.primary, borderWidth: 1 }]} onPress={() => router.push('/luta/gerador')}>
             <View style={{ width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' }}>

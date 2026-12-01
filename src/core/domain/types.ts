@@ -107,7 +107,7 @@ export type MartialStyle = 'boxing' | 'muay_thai' | 'kickboxing';
 export const MARTIAL_STYLE_LABEL: Record<MartialStyle, string> = { boxing: 'Boxe', muay_thai: 'Muay Thai', kickboxing: 'Kickboxing' };
 
 /** Golpe atômico do dicionário (`golpes_base`): 1 = Jab, 2 = Direto, S1 = Esquiva… */
-export type StrikeCategory = 'punch' | 'kick' | 'knee' | 'elbow' | 'defense';
+export type StrikeCategory = 'punch' | 'kick' | 'knee' | 'elbow' | 'defense' | 'footwork';
 export interface Strike {
   code: string;
   name: string;
@@ -179,7 +179,10 @@ export const MartialRx = z.object({
   roundPlan: z
     .array(
       z.object({
+        /** 1º combo do round (compatibilidade: treinos prontos/sessões antigas têm só este). */
         codes: z.array(z.string()).min(1),
+        /** Vários combos no round: a narração alterna entre eles (combos[0] === codes). */
+        combos: z.array(z.array(z.string()).min(1)).min(1).optional(),
         title: z.string().optional(),
         workS: z.number().int().min(5),
         restS: z.number().int().min(0),
@@ -188,7 +191,11 @@ export const MartialRx = z.object({
     )
     .min(1)
     .optional(),
+  /** Guarda usada pelo lutador animado (não é falada). */
+  stance: z.enum(['orthodox', 'southpaw', 'peekaboo', 'philly']).optional(),
 });
+export type Stance = 'orthodox' | 'southpaw' | 'peekaboo' | 'philly';
+export const STANCE_LABEL: Record<Stance, string> = { orthodox: 'Ortodoxa', southpaw: 'Canhota', peekaboo: 'Peek-a-boo', philly: 'Philly Shell' };
 export type MartialRound = NonNullable<z.infer<typeof MartialRx>['roundPlan']>[number];
 export const Prescription = z.discriminatedUnion('kind', [StrengthRx, CaliRx, MartialRx]);
 export type StrengthSetRx = z.infer<typeof StrengthSetRx>;

@@ -3,7 +3,10 @@
  *  - uniforme (`rounds` × `workS`/`restS`, combos por id ou aleatórios), ou
  *  - explícita round a round (`roundPlan`: treinos prontos e gerador freestyle).
  */
-import { MartialRx } from './types';
+import { MartialRound, MartialRx } from './types';
+
+/** Combos de um round (o plano antigo tem só `codes`). */
+export const roundCombos = (r: Pick<MartialRound, 'codes' | 'combos'>): string[][] => (r.combos?.length ? r.combos : [r.codes]);
 
 export interface RoundTiming {
   workS: number;

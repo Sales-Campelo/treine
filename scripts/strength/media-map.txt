@@ -1,0 +1,208 @@
+# Mapeamento curado: exercício de musculação do app → par de fotos do free-exercise-db (domínio público).
+# Formato: appId | id no free-exercise-db | exact / equivalent / fallback [| observação]
+#  exact      = mesmo movimento e mesmo equipamento
+#  equivalent = mesmo movimento, variação de pegada/aparelho muito próxima
+#  fallback   = imagem do movimento mais próximo disponível (equipamento ou execução diferente)
+supino_reto_articulado | Leverage_Chest_Press | equivalent
+supino_inclinado_articulado | Leverage_Incline_Chest_Press | equivalent
+supino_declinado_articulado | Leverage_Decline_Chest_Press | equivalent
+supino_reto_smith | Smith_Machine_Bench_Press | exact
+supino_inclinado_smith | Smith_Machine_Incline_Bench_Press | exact
+supino_declinado_smith | Smith_Machine_Decline_Press | exact
+supino_reto_unilateral_articulado | Leverage_Chest_Press | fallback | imagem bilateral
+supino_inclinado_unilateral_articulado | Leverage_Incline_Chest_Press | fallback | imagem bilateral
+supino_fechado_smith | Smith_Machine_Close-Grip_Bench_Press | exact
+chest_press_sentado | Machine_Bench_Press | equivalent
+supino_convergente | Leverage_Chest_Press | equivalent
+peck_deck | Butterfly | exact
+peck_deck_unilateral | Butterfly | fallback | imagem bilateral
+crossover_polia_alta | Cable_Crossover | exact
+crossover_polia_media | Cable_Crossover | equivalent
+crossover_polia_baixa | Low_Cable_Crossover | exact
+crucifixo_reto_polia | Flat_Bench_Cable_Flyes | exact
+crucifixo_inclinado_polia | Incline_Cable_Flye | exact
+crucifixo_declinado_polia | Decline_Dumbbell_Flyes | fallback | halteres no lugar da polia
+cable_chest_press | Standing_Cable_Chest_Press | exact
+puxada_frontal_aberta | Wide-Grip_Lat_Pulldown | exact
+puxada_frontal_neutra | V-Bar_Pulldown | exact
+puxada_frontal_supinada | Underhand_Cable_Pulldowns | exact
+puxada_nuca | Wide-Grip_Pulldown_Behind_The_Neck | exact
+puxada_unilateral | One_Arm_Lat_Pulldown | exact
+puxada_articulada_convergente | Leverage_High_Row | equivalent
+puxada_articulada_unilateral | Leverage_High_Row | fallback | imagem bilateral
+pulldown_bracos_estendidos | Straight-Arm_Pulldown | exact
+pulldown_corda | Rope_Straight-Arm_Pulldown | exact
+remada_baixa_triangulo | Seated_Cable_Rows | exact
+remada_baixa_barra_pronada | Seated_Cable_Rows | equivalent
+remada_baixa_barra_supinada | Seated_Cable_Rows | equivalent
+remada_baixa_unilateral | Seated_One-arm_Cable_Pulley_Rows | exact
+remada_articulada_neutra | Leverage_Iso_Row | equivalent
+remada_articulada_pronada | Leverage_Iso_Row | equivalent
+hammer_low_row | Leverage_Iso_Row | equivalent
+remada_cavalinho_maquina | Lying_T-Bar_Row | exact
+remada_curvada_smith_pronada | Smith_Machine_Bent_Over_Row | exact
+remada_curvada_smith_supinada | Smith_Machine_Bent_Over_Row | equivalent
+remada_alta_polia | Upright_Cable_Row | exact
+remada_inclinada_banco_polia | Dumbbell_Incline_Row | fallback | halteres no lugar da polia
+pullover_nautilus | Straight-Arm_Dumbbell_Pullover | fallback | halter no lugar da máquina
+barra_assistida_pronada | Band_Assisted_Pull-Up | equivalent
+barra_assistida_neutra | V-Bar_Pullup | fallback | sem assistência
+hiperextensao_lombar_maquina | Hyperextensions_Back_Extensions | exact
+desenvolvimento_articulado_pronado | Leverage_Shoulder_Press | exact
+desenvolvimento_articulado_neutro | Machine_Shoulder_Military_Press | equivalent
+desenvolvimento_unilateral_articulado | Dumbbell_One-Arm_Shoulder_Press | fallback | halter no lugar da máquina
+desenvolvimento_militar_smith | Smith_Machine_Overhead_Shoulder_Press | exact
+desenvolvimento_nuca_smith | Smith_Machine_Overhead_Shoulder_Press | equivalent
+arnold_articulado | Arnold_Dumbbell_Press | fallback | halteres no lugar da máquina
+elevacao_lateral_maquina | Seated_Side_Lateral_Raise | fallback | halteres no lugar da máquina
+elevacao_lateral_maquina_unilateral | One-Arm_Incline_Lateral_Raise | fallback | halter no lugar da máquina
+elevacao_lateral_polia_frente | Cable_Seated_Lateral_Raise | equivalent
+elevacao_lateral_polia_tras | Cable_Seated_Lateral_Raise | equivalent
+elevacao_lateral_crossover | Cable_Seated_Lateral_Raise | equivalent
+elevacao_frontal_polia_barra | Front_Cable_Raise | exact
+elevacao_frontal_polia_corda | Front_Cable_Raise | equivalent
+elevacao_frontal_unilateral_polia | Front_Cable_Raise | equivalent
+crucifixo_inverso_maquina | Reverse_Machine_Flyes | exact
+crucifixo_inverso_unilateral | Reverse_Machine_Flyes | fallback | imagem bilateral
+crucifixo_inverso_polia | Cable_Rear_Delt_Fly | exact
+face_pull_polia | Face_Pull | exact
+remada_alta_smith | Smith_Machine_Upright_Row | exact
+encolhimento_smith | Smith_Machine_Behind_the_Back_Shrug | equivalent
+encolhimento_articulado | Leverage_Shrug | exact
+encolhimento_polia | Cable_Shrugs | exact
+agachamento_smith | Smith_Machine_Squat | exact
+agachamento_sumo_smith | Wide_Stance_Barbell_Squat | fallback | barra livre no lugar do Smith
+bulgaro_smith | Smith_Single-Leg_Split_Squat | exact
+agachamento_frontal_smith | Front_Barbell_Squat | fallback | barra livre no lugar do Smith
+hack_squat | Hack_Squat | exact
+hack_invertido | Hack_Squat | fallback | de frente para a máquina
+v_squat | Lying_Machine_Squat | fallback | máquina de agachamento similar
+pendulum_squat | Lying_Machine_Squat | fallback | máquina de agachamento similar
+sissy_squat_maquina | Weighted_Sissy_Squat | equivalent
+leg_press_45 | Leg_Press | exact
+leg_press_45_unilateral | Leg_Press | fallback | imagem bilateral
+leg_press_horizontal | Narrow_Stance_Leg_Press | fallback | leg press inclinado
+leg_press_horizontal_unilateral | Leg_Press | fallback | leg press inclinado, bilateral
+leg_press_vertical | Smith_Machine_Leg_Press | equivalent
+cadeira_extensora | Leg_Extensions | exact
+cadeira_extensora_unilateral | Single-Leg_Leg_Extension | exact
+mesa_flexora | Lying_Leg_Curls | exact
+mesa_flexora_unilateral | Lying_Leg_Curls | fallback | imagem bilateral
+cadeira_flexora | Seated_Leg_Curl | exact
+cadeira_flexora_unilateral | Seated_Leg_Curl | fallback | imagem bilateral
+flexora_em_pe | Standing_Leg_Curl | exact
+flexora_ajoelhada | Standing_Leg_Curl | fallback | em pé no lugar de ajoelhado
+cadeira_abdutora | Thigh_Abductor | exact
+cadeira_adutora | Thigh_Adductor | exact
+hip_thrust_maquina | Barbell_Hip_Thrust | fallback | barra no lugar da máquina
+hip_thrust_smith | Smith_Machine_Hip_Raise | equivalent
+gluteo_coice_maquina | Glute_Kickback | equivalent
+gluteo_coice_polia | One-Legged_Cable_Kickback | exact
+abducao_quadril_polia | Thigh_Abductor | fallback | máquina no lugar da polia
+aducao_quadril_polia | Cable_Hip_Adduction | exact
+extensao_quadril_polia | One-Legged_Cable_Kickback | equivalent
+stiff_smith | Smith_Machine_Stiff-Legged_Deadlift | exact
+terra_romeno_smith | Romanian_Deadlift | fallback | barra livre no lugar do Smith
+terra_sumo_smith | Sumo_Deadlift | fallback | barra livre no lugar do Smith
+avanco_smith | Barbell_Lunge | fallback | barra livre no lugar do Smith
+panturrilha_em_pe_maquina | Standing_Calf_Raises | exact
+panturrilha_sentado | Seated_Calf_Raise | exact
+panturrilha_leg_45 | Calf_Press_On_The_Leg_Press_Machine | exact
+panturrilha_leg_horizontal | Calf_Press | equivalent
+panturrilha_smith_step | Smith_Machine_Calf_Raise | exact
+panturrilha_unilateral_smith | Smith_Machine_Calf_Raise | fallback | imagem bilateral
+panturrilha_hack | Standing_Calf_Raises | fallback | máquina de panturrilha em pé
+panturrilha_burro | Donkey_Calf_Raises | exact
+rosca_direta_polia_barra | Standing_Biceps_Cable_Curl | exact
+rosca_direta_polia_w | Standing_Biceps_Cable_Curl | equivalent
+rosca_martelo_polia_corda | Cable_Hammer_Curls_-_Rope_Attachment | exact
+rosca_unilateral_polia | Standing_One-Arm_Cable_Curl | exact
+rosca_bayesiana | Standing_One-Arm_Cable_Curl | fallback | de frente para a polia
+rosca_concentrada_polia | Concentration_Curls | fallback | halter no lugar da polia
+rosca_scott_articulada | Machine_Preacher_Curls | exact
+rosca_scott_unilateral | One_Arm_Dumbbell_Preacher_Curl | fallback | halter no lugar da máquina
+rosca_scott_polia | Cable_Preacher_Curl | exact
+rosca_maquina_articulada | Machine_Bicep_Curl | exact
+rosca_dupla_polia_alta | High_Cable_Curls | exact
+rosca_spider_polia | Spider_Curl | fallback | barra no lugar da polia
+rosca_inversa_polia | Reverse_Cable_Curl | exact
+rosca_punho_polia | Cable_Wrist_Curl | exact
+rosca_punho_inversa_polia | Seated_Palms-Down_Barbell_Wrist_Curl | fallback | barra no lugar da polia
+rosca_zottman_polia | Zottman_Curl | fallback | halteres no lugar da polia
+triceps_pulley_barra | Triceps_Pushdown | exact
+triceps_pulley_barra_v | Triceps_Pushdown_-_V-Bar_Attachment | exact
+triceps_pulley_corda | Triceps_Pushdown_-_Rope_Attachment | exact
+triceps_pulley_inverso | Reverse_Grip_Triceps_Pushdown | exact
+triceps_pulley_unilateral | Cable_One_Arm_Tricep_Extension | equivalent
+triceps_frances_polia_baixa | Cable_Rope_Overhead_Triceps_Extension | exact
+triceps_frances_polia_alta | Triceps_Overhead_Extension_with_Rope | exact
+triceps_testa_polia | Cable_Lying_Triceps_Extension | exact
+triceps_coice_polia | Tricep_Dumbbell_Kickback | fallback | halter no lugar da polia
+triceps_maquina_articulada | Machine_Triceps_Extension | exact
+mergulho_maquina | Dip_Machine | exact
+paralelas_assistidas | Dips_-_Triceps_Version | fallback | sem assistência
+supino_fechado_smith_triceps | Smith_Machine_Close-Grip_Bench_Press | exact
+triceps_cruzado_polia | Cable_One_Arm_Tricep_Extension | equivalent
+abdominal_crunch_articulado | Ab_Crunch_Machine | exact
+abdominal_infra_maquina | Knee_Hip_Raise_On_Parallel_Bars | equivalent
+abdominal_polia_ajoelhado | Cable_Crunch | exact
+abdominal_polia_em_pe | Standing_Rope_Crunch | exact
+rotacao_tronco_maquina | Cable_Russian_Twists | fallback | polia no lugar da máquina
+woodchopper_alto_baixo | Standing_Cable_Wood_Chop | exact
+woodchopper_baixo_alto | Standing_Cable_Wood_Chop | equivalent
+pallof_press | Pallof_Press | exact
+flexao_lateral_polia | One-Arm_High-Pulley_Cable_Side_Bends | equivalent
+abdominal_declinado_polia | Decline_Crunch | equivalent
+supino_reto_barra | Barbell_Bench_Press_-_Medium_Grip | exact
+supino_inclinado_halteres | Incline_Dumbbell_Press | exact
+crucifixo_inclinado_halteres | Incline_Dumbbell_Flyes | exact
+desenvolvimento_em_pe_barra | Standing_Military_Press | exact
+desenvolvimento_sentado_halteres | Dumbbell_Shoulder_Press | exact
+elevacao_lateral_halteres | Side_Lateral_Raise | exact
+elevacao_frontal_halteres | Front_Dumbbell_Raise | exact
+crucifixo_inverso_halteres | Reverse_Flyes | exact
+remada_unilateral_halteres | One-Arm_Dumbbell_Row | exact
+rosca_direta_barra_w | EZ-Bar_Curl | exact
+rosca_alternada_inclinada | Alternate_Incline_Dumbbell_Curl | exact
+rosca_martelo_halteres | Hammer_Curls | exact
+agachamento_livre_barra | Barbell_Squat | exact
+supino_reto_halteres | Dumbbell_Bench_Press | exact
+supino_declinado_barra | Decline_Barbell_Bench_Press | exact
+crucifixo_reto_halteres | Dumbbell_Flyes | exact
+pullover_halter | Bent-Arm_Dumbbell_Pullover | exact
+remada_curvada_barra | Bent_Over_Barbell_Row | exact
+levantamento_terra_barra | Barbell_Deadlift | exact
+remada_cavalinho_barra_livre | T-Bar_Row_with_Handle | exact
+encolhimento_barra | Barbell_Shrug | exact
+encolhimento_halteres | Dumbbell_Shrug | exact
+desenvolvimento_arnold_halteres | Arnold_Dumbbell_Press | exact
+desenvolvimento_sentado_barra | Seated_Barbell_Military_Press | exact
+remada_alta_barra | Upright_Barbell_Row | exact
+rosca_direta_barra_reta | Barbell_Curl | exact
+rosca_concentrada_halter | Concentration_Curls | exact
+rosca_scott_barra_w | Preacher_Curl | exact
+rosca_inversa_barra | Reverse_Barbell_Curl | exact
+rosca_punho_barra | Palms-Up_Barbell_Wrist_Curl_Over_A_Bench | exact
+triceps_testa_barra_w | EZ-Bar_Skullcrusher | exact
+triceps_frances_halter | Standing_Dumbbell_Triceps_Extension | equivalent
+triceps_coice_halter | Tricep_Dumbbell_Kickback | exact
+supino_fechado_barra | Close-Grip_Barbell_Bench_Press | exact
+agachamento_frontal_barra | Front_Barbell_Squat | exact
+agachamento_bulgaro_halteres | Split_Squat_with_Dumbbells | exact
+afundo_halteres | Dumbbell_Lunges | exact
+terra_romeno_barra | Romanian_Deadlift | exact
+stiff_halteres | Stiff-Legged_Dumbbell_Deadlift | exact
+agachamento_sumo_halter | Plie_Dumbbell_Squat | exact
+elevacao_pelvica_barra | Barbell_Hip_Thrust | exact
+passada_barra | Barbell_Lunge | exact
+step_up_halteres | Dumbbell_Step_Ups | exact
+panturrilha_em_pe_halteres | Standing_Dumbbell_Calf_Raise | exact
+rotacao_russa_halter | Russian_Twist | equivalent
+flexao_lateral_halter | Dumbbell_Side_Bend | exact
+esteira_caminhada | Walking_Treadmill | exact
+esteira_corrida | Running_Treadmill | exact
+pular_corda_cardio | Rope_Jumping | exact
+escada_simulador | Stairmaster | exact
+bicicleta_ergometrica | Bicycling_Stationary | exact
+eliptico | Elliptical_Trainer | exact
+remo_ergometro | Rowing_Stationary | exact

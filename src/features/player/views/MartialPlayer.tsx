@@ -14,7 +14,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { STRIKES } from '../../../core/catalog/martial/strikes';
+import { STRIKES, titleOf } from '../../../core/catalog/martial/strikes';
 import { martialRounds } from '../../../core/domain/martialRx';
 import { MARTIAL_STYLE_LABEL, MartialRx } from '../../../core/domain/types';
 import { useApp } from '../../../core/store/appStore';
@@ -22,7 +22,7 @@ import { colors, radius, space, type } from '../../../core/theme/tokens';
 import { mmss, mmssCeil } from '../../../core/utils/format';
 import { ProgressRing } from '../../../shared/components/charts';
 import { Icon, IconButton, PillButton, Segmented, T, styles } from '../../../shared/components/ui';
-import { strikeHighlight } from '../../martial/callout';
+import { currentCallout, strikeHighlight } from '../../martial/callout';
 import { StrikeAnimation } from '../../martial/StrikeAnimation';
 import { StrikeVisor } from '../../martial/StrikeVisor';
 import { PhaseRef } from '../engine/timerMachine';
@@ -52,7 +52,10 @@ export function MartialPlayer({ now }: { now: number }) {
   const upcoming = timer.plan.slice(timer.index).find((p) => p.kind === 'ACTIVE_WORK');
   const lastRound = [...timer.plan].reverse().find((p) => p.kind === 'ACTIVE_WORK');
   const ref: PhaseRef | undefined = inRound ? v.phase?.ref : completed ? lastRound?.ref : upcoming?.ref;
-  const codes = ref?.codes;
+  // Round com vários combos: o visor mostra o combo da narração atual (antes da 1ª, o primeiro).
+  const callIdx = inRound ? currentCallout(ref?.callouts, v.clock.elapsedMs) : -1;
+  const codes = (callIdx >= 0 ? ref?.calloutCodes?.[callIdx] : undefined) ?? ref?.codes;
+  const comboCount = ref?.combos?.length ?? (ref?.codes ? 1 : 0);
   const totalRounds = ref?.rounds ?? (rx ? martialRounds(rx).length : 1);
   const round = ref?.round ?? 1;
   const roundsDone = v.session?.entries.filter((e) => e.blockIndex === v.block).length ?? 0;
@@ -73,7 +76,8 @@ export function MartialPlayer({ now }: { now: number }) {
   const ringColor = v.isPaused ? colors.textMuted : v.effective === 'REST' ? colors.success : v.effective === 'PREPARE' ? colors.warning : colors.primary;
   const firstWorkS = upcoming?.durationMs ?? (rx?.workS ?? 180) * 1000;
   const display = idle ? mmss(firstWorkS) : completed ? '00:00' : mmssCeil(v.clock.remainingMs ?? 0);
-  const comboTitle = ref?.comboTitle ?? 'Round livre';
+  const comboTitle = codes ? (comboCount > 1 ? titleOf(codes) : ref?.comboTitle ?? titleOf(codes)) : 'Round livre';
+  const comboPos = comboCount > 1 && callIdx >= 0 ? `Combo ${(callIdx % comboCount) + 1}/${comboCount}` : comboCount > 1 ? `${comboCount} combos` : null;
 
   const onRing = () => {
     const t = Date.now();
@@ -100,6 +104,7 @@ export function MartialPlayer({ now }: { now: number }) {
           </View>
           <T v="labelMd" color={colors.textMuted}>{inRound ? 'COMBO ATUAL' : completed ? 'ÚLTIMO COMBO' : 'PRÓXIMO COMBO'}</T>
           <T v="headlineMd" numberOfLines={2}>{comboTitle}</T>
+          {comboPos && <T v="labelMd" color={colors.primary}>{comboPos}</T>}
           <T v="bodySm" color={colors.textSubtle} numberOfLines={1}>
             {v.exercise?.name ?? 'Shadow boxing'}{v.exercise?.attributes.style ? ` • ${MARTIAL_STYLE_LABEL[v.exercise.attributes.style]}` : ''}
           </T>
@@ -108,7 +113,7 @@ export function MartialPlayer({ now }: { now: number }) {
         {/* Visor sequencial + animação do golpe */}
         <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: 12 }}>
           {codes ? <StrikeVisor codes={codes} active={hl.index} /> : <T v="bodyMd" color={colors.textMuted} style={{ textAlign: 'center' }}>Round livre: combine golpes à vontade.</T>}
-          <StrikeAnimation code={animCode} trigger={`${timer.index}:${hl.calls}:${hl.index}`} playing={inRound && !v.isPaused && hl.index >= 0} />
+          <StrikeAnimation code={animCode} stance={rx?.stance} trigger={`${timer.index}:${hl.calls}:${hl.index}`} playing={inRound && !v.isPaused && hl.index >= 0} />
         </View>
 
         {/* Anel central = zona segura de pausar/retomar */}

@@ -7,6 +7,7 @@
  * Sistema de coordenadas: viewBox 200×200, chão em y = 186.
  */
 import { STRIKES } from '../../core/catalog/martial/strikes';
+import type { Stance } from '../../core/domain/types';
 
 export type Pt = readonly [number, number];
 export interface Pose {
@@ -22,7 +23,8 @@ export interface Pose {
   rearKnee: Pt;
   rearFoot: Pt;
 }
-export type Limb = 'leadArm' | 'rearArm' | 'leadLeg' | 'rearLeg' | 'body';
+/** `legs` = movimentação de pernas (footwork): as duas pernas em destaque. */
+export type Limb = 'leadArm' | 'rearArm' | 'leadLeg' | 'rearLeg' | 'body' | 'legs';
 
 export interface StrikeMotion {
   pose: Partial<Pose>;
@@ -33,6 +35,8 @@ export interface StrikeMotion {
   durationMs: number;
   /** Ponto de impacto (padrão: mão/pé do segmento). */
   hit?: keyof Pose;
+  /** Deslocamento do corpo inteiro no auge do movimento (footwork, saltos). */
+  shift?: Pt;
 }
 
 export const GROUND_Y = 186;
@@ -50,6 +54,18 @@ export const GUARD: Pose = {
   rearKnee: [88, 151],
   rearFoot: [72, GROUND_Y],
 };
+
+/**
+ * Guardas (configuração do treino). A canhota usa a mesma pose da ortodoxa e é desenhada espelhada
+ * (`STANCE_MIRRORED`); peek-a-boo fecha as luvas nas têmporas; philly shell baixa a mão da frente.
+ */
+export const GUARDS: Record<Stance, Pose> = {
+  orthodox: GUARD,
+  southpaw: GUARD,
+  peekaboo: { ...GUARD, head: [114, 54], neck: [109, 71], leadElbow: [123, 92], leadHand: [125, 52], rearElbow: [112, 94], rearHand: [119, 56] },
+  philly: { ...GUARD, head: [109, 53], neck: [107, 70], leadElbow: [121, 98], leadHand: [130, 112], rearElbow: [106, 94], rearHand: [120, 64] },
+};
+export const STANCE_MIRRORED: Record<Stance, boolean> = { orthodox: false, southpaw: true, peekaboo: false, philly: false };
 
 /** Base agachada para golpes no corpo e defesas (troca de nível). */
 const LOW: Partial<Pose> = { head: [116, 62], neck: [111, 80], hip: [100, 128], leadKnee: [126, 158], rearKnee: [84, 158] };
@@ -144,11 +160,85 @@ export const MOTIONS: Record<string, StrikeMotion> = {
     pose: { head: [121, 53], neck: [115, 70], hip: [104, 118], rearElbow: [154, 64], rearHand: [128, 60], rearFoot: [76, GROUND_Y - 4] },
     trail: 'M112 86 C132 50, 166 52, 156 64',
   },
+  // ------------------------------------------------------ variações de golpes
+  '4B': {
+    limb: 'rearArm', durationMs: PUNCH_MS,
+    pose: { ...LOW, head: [122, 64], rearElbow: [140, 102], rearHand: [156, 94], rearFoot: [76, GROUND_Y - 4] },
+    trail: 'M110 122 C130 92, 168 88, 158 96',
+  },
+  '5B': {
+    limb: 'leadArm', durationMs: PUNCH_MS,
+    pose: { ...LOW, leadElbow: [132, 114], leadHand: [146, 96] },
+    trail: 'M126 132 Q148 120 146 98',
+  },
+  OH: {
+    limb: 'rearArm', durationMs: PUNCH_MS + 60,
+    pose: { head: [124, 58], neck: [116, 74], hip: [104, 120], rearElbow: [136, 46], rearHand: [162, 62], leadHand: [126, 76], rearFoot: [76, GROUND_Y - 4] },
+    trail: 'M104 72 C120 26, 160 30, 164 60',
+  },
+  BO: {
+    limb: 'leadArm', durationMs: PUNCH_MS + 120,
+    pose: { head: [114, 52], leadElbow: [120, 112], leadHand: [150, 58] },
+    trail: 'M98 122 C100 152, 160 124, 152 60',
+  },
+  GZ: {
+    limb: 'leadArm', durationMs: KICK_MS,
+    pose: { head: [118, 50], leadElbow: [148, 70], leadHand: [162, 56], leadFoot: [138, GROUND_Y - 8], rearFoot: [80, GROUND_Y - 10] },
+    shift: [16, -8],
+    trail: 'M70 172 Q110 138 152 168',
+  },
+  SM: {
+    limb: 'rearArm', durationMs: KICK_MS,
+    pose: { head: [128, 50], neck: [120, 68], hip: [106, 116], rearElbow: [150, 66], rearHand: [176, 62], rearKnee: [80, 140], rearFoot: [58, 160], leadKnee: [124, 148], leadFoot: [134, GROUND_Y - 10] },
+    shift: [12, -8],
+    trail: 'M60 166 Q110 120 174 62',
+  },
+  CH: {
+    limb: 'leadArm', durationMs: PUNCH_MS + 120,
+    pose: { head: [114, 52], neck: [110, 70], hip: [104, 118], leadElbow: [146, 70], leadHand: [160, 54], rearKnee: [100, 152], rearFoot: [98, GROUND_Y] },
+    trail: 'M72 192 A30 8 0 0 0 132 192',
+  },
+  // ------------------------------------------------------------- defesas
+  PR: {
+    limb: 'rearArm', durationMs: DEF_MS - 200,
+    pose: { rearElbow: [124, 88], rearHand: [144, 80] },
+    trail: 'M126 70 Q142 70 144 82',
+  },
+  DK: {
+    limb: 'body', durationMs: DEF_MS,
+    pose: { head: [112, 82], neck: [108, 98], hip: [100, 140], leadKnee: [126, 164], rearKnee: [84, 164], leadElbow: [124, 124], leadHand: [132, 98], rearElbow: [106, 126], rearHand: [118, 102] },
+    trail: 'M112 50 L112 80',
+  },
+  SR: {
+    limb: 'body', durationMs: DEF_MS,
+    pose: { head: [104, 56], neck: [104, 71], leadElbow: [116, 98], leadHand: [124, 108], rearElbow: [100, 92], rearHand: [114, 62] },
+    trail: 'M132 74 Q120 60 106 66',
+  },
+  CL: {
+    limb: 'body', durationMs: DEF_MS + 80,
+    pose: { head: [120, 54], neck: [114, 70], hip: [104, 118], leadElbow: [146, 78], leadHand: [164, 66], rearElbow: [134, 82], rearHand: [160, 72] },
+  },
+  // ------------------------------------------------- movimentação de pernas
+  STF: { limb: 'legs', durationMs: DEF_MS, pose: { leadKnee: [130, 150], leadFoot: [146, GROUND_Y - 4] }, shift: [16, 0], trail: 'M74 194 L150 194' },
+  STB: { limb: 'legs', durationMs: DEF_MS, pose: { rearKnee: [80, 150], rearFoot: [62, GROUND_Y - 4] }, shift: [-16, 0], trail: 'M140 194 L66 194' },
+  PV: {
+    limb: 'legs', durationMs: DEF_MS + 80,
+    pose: { head: [118, 50], neck: [112, 68], hip: [106, 118], rearKnee: [100, 152], rearFoot: [98, GROUND_Y] },
+    trail: 'M108 192 A24 7 0 1 1 156 192',
+  },
+  SS: { limb: 'legs', durationMs: DEF_MS, pose: { leadFoot: [132, GROUND_Y - 8], rearFoot: [72, GROUND_Y - 8] }, shift: [-10, -3], trail: 'M126 194 Q104 184 82 194' },
+  SW: {
+    limb: 'legs', durationMs: DEF_MS + 80,
+    pose: { leadKnee: [94, 150], leadFoot: [80, GROUND_Y], rearKnee: [116, 150], rearFoot: [126, GROUND_Y] },
+    trail: 'M78 192 Q102 174 128 192',
+  },
+  PD: { limb: 'legs', durationMs: DEF_MS, pose: { leadFoot: [134, GROUND_Y - 6], rearFoot: [74, GROUND_Y - 6] }, shift: [18, 0], trail: 'M76 194 L150 194' },
+  CR: { limb: 'legs', durationMs: DEF_MS, pose: { leadKnee: [128, 150], leadFoot: [142, GROUND_Y] }, shift: [12, 0], trail: 'M70 196 L150 178' },
 };
 
 /** Onde desenhar o impacto: o ponto declarado ou a extremidade do segmento que golpeia. */
 export function impactPoint(motion: StrikeMotion | undefined, pose: Pose): Pt | undefined {
-  if (!motion || motion.limb === 'body') return undefined;
+  if (!motion || motion.limb === 'body' || motion.limb === 'legs') return undefined;
   if (motion.hit) return pose[motion.hit];
   return { leadArm: pose.leadHand, rearArm: pose.rearHand, leadLeg: pose.leadFoot, rearLeg: pose.rearFoot }[motion.limb];
 }
@@ -178,10 +268,18 @@ export function motionOf(code?: string): StrikeMotion | undefined {
   return code ? MOTIONS[code] ?? (STRIKES[code] ? MOTIONS['1'] : undefined) : undefined;
 }
 
-/** Pose no instante `p` do golpe `code` (sem golpe → guarda). */
-export function poseAt(code: string | undefined, p: number): { pose: Pose; amount: number; motion?: StrikeMotion } {
+/** Pose no instante `p` do golpe `code` (sem golpe → guarda), a partir da guarda escolhida. */
+export function poseAt(code: string | undefined, p: number, stance: Stance = 'orthodox'): { pose: Pose; amount: number; motion?: StrikeMotion } {
+  const base = GUARDS[stance];
   const motion = motionOf(code);
-  if (!motion) return { pose: GUARD, amount: 0 };
+  if (!motion) return { pose: base, amount: 0 };
   const amount = strikeAmount(p);
-  return { pose: blend(GUARD, motion.pose, amount), amount, motion };
+  let pose = blend(base, motion.pose, amount);
+  if (motion.shift) {
+    const [dx, dy] = motion.shift;
+    const out = { ...pose };
+    for (const k of Object.keys(out) as (keyof Pose)[]) out[k] = [out[k][0] + dx * amount, out[k][1] + dy * amount];
+    pose = out;
+  }
+  return { pose, amount, motion };
 }

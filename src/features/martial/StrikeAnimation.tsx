@@ -17,12 +17,13 @@ import Svg, { Circle, Ellipse, G, Line, Path } from 'react-native-svg';
 import { STRIKE_CATEGORY_LABEL, STRIKES } from '../../core/catalog/martial/strikes';
 import { colors, radius } from '../../core/theme/tokens';
 import { T } from '../../shared/components/ui';
-import { GROUND_Y, impactPoint, Limb, Pose, Pt, poseAt } from './strikePoses';
+import { GROUND_Y, impactPoint, Limb, Pose, Pt, poseAt, STANCE_MIRRORED } from './strikePoses';
+import type { Stance } from '../../core/domain/types';
 
 const WHITE = '#ffffff';
 const ORANGE = colors.primary;
 
-export function StrikeAnimation({ code, trigger, playing = true, height = 170 }: { code?: string; trigger: string; playing?: boolean; height?: number }) {
+export function StrikeAnimation({ code, trigger, playing = true, height = 170, stance = 'orthodox' }: { code?: string; trigger: string; playing?: boolean; height?: number; stance?: Stance }) {
   const strike = code ? STRIKES[code] : undefined;
   const [p, setP] = useState(0);
   const active = playing && !!strike;
@@ -44,14 +45,14 @@ export function StrikeAnimation({ code, trigger, playing = true, height = 170 }:
     };
   }, [trigger, active, code]);
 
-  const { pose, amount, motion } = poseAt(active ? code : undefined, p);
+  const { pose, amount, motion } = poseAt(active ? code : undefined, p, stance);
 
   return (
     <View
       style={{ height, borderRadius: radius.lg, backgroundColor: colors.bgDeep, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 4, overflow: 'hidden' }}
       accessibilityLabel={strike ? `Animação: ${strike.name}` : 'Lutador em guarda'}
     >
-      <Fighter pose={pose} limb={motion?.limb} amount={amount} trail={motion?.trail} hit={impactPoint(motion, pose)} size={height - 34} />
+      <Fighter pose={pose} limb={motion?.limb} amount={amount} trail={motion?.trail} hit={impactPoint(motion, pose)} size={height - 34} mirrored={STANCE_MIRRORED[stance]} />
       <T v="labelMd" color={strike ? colors.textSubtle : colors.textMuted} numberOfLines={1} style={{ position: 'absolute', bottom: 8 }}>
         {strike ? `${strike.name} • ${STRIKE_CATEGORY_LABEL[strike.category]}` : 'Guarda'}
       </T>
@@ -60,8 +61,9 @@ export function StrikeAnimation({ code, trigger, playing = true, height = 170 }:
 }
 
 /** Desenho do lutador numa pose (viewBox 200×200). */
-export function Fighter({ pose, limb, amount = 0, trail, hit, size = 120 }: { pose: Pose; limb?: Limb; amount?: number; trail?: string; hit?: Pt; size?: number }) {
-  const hot = (l: Limb) => limb === l && amount > 0.08;
+export function Fighter({ pose, limb, amount = 0, trail, hit, size = 120, mirrored = false }: { pose: Pose; limb?: Limb; amount?: number; trail?: string; hit?: Pt; size?: number; mirrored?: boolean }) {
+  // Footwork (`legs`) acende as duas pernas.
+  const hot = (l: Limb) => amount > 0.08 && (limb === l || (limb === 'legs' && (l === 'leadLeg' || l === 'rearLeg')));
   const rearShoulder: Pt = [pose.neck[0] - 3, pose.neck[1] + 5];
   const leadShoulder: Pt = [pose.neck[0] + 3, pose.neck[1] + 4];
   const end = hit;
@@ -69,6 +71,8 @@ export function Fighter({ pose, limb, amount = 0, trail, hit, size = 120 }: { po
 
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200">
+      {/* Canhota: o mesmo lutador espelhado (mão/pé direitos à frente). */}
+      <G transform={mirrored ? 'translate(200,0) scale(-1,1)' : undefined}>
       {/* chão */}
       <Ellipse cx={102} cy={GROUND_Y + 3} rx={56} ry={5} fill={WHITE} opacity={0.06} />
 
@@ -106,6 +110,7 @@ export function Fighter({ pose, limb, amount = 0, trail, hit, size = 120 }: { po
           })}
         </G>
       )}
+      </G>
     </Svg>
   );
 }

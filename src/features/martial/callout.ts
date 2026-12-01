@@ -32,6 +32,13 @@ export function strikeTimeline(codes: string[], prefRate = 1): { start: number; 
   });
 }
 
+/** Índice da narração mais recente já iniciada (-1 = nenhuma ainda). */
+export function currentCallout(callouts: number[] | undefined, elapsedMs: number): number {
+  let last = -1;
+  for (let i = 0; i < (callouts?.length ?? 0) && callouts![i] <= elapsedMs; i++) last = i;
+  return last;
+}
+
 /**
  * Golpe aceso agora (-1 = nenhum) e quantas narrações já começaram neste round.
  * `callouts` são os instantes (ms desde o gongo) em que a narração começa.

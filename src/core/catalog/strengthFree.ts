@@ -7,6 +7,7 @@
  */
 import { Exercise, ExerciseMuscle, Goal, Level, StrengthGroup } from '../domain/types';
 import { p, s, st } from './helpers';
+import { STRENGTH_MEDIA } from './strengthMedia';
 
 const B: Level = 'beginner';
 const I: Level = 'intermediate';
@@ -46,7 +47,7 @@ const CARDIO_EQUIP: Record<string, string> = {
   remo_ergometro: 'Remo ergômetro',
 };
 
-export const STRENGTH_FREE: Exercise[] = [
+const STRENGTH_FREE_BASE: Exercise[] = [
   f(151, 'supino_reto_barra', 'Supino reto com barra', ['chest'], I, [BARRA, BANCO, RACK],
     [p('chest'), s('triceps', 0.6), s('front_delts', 0.6), st('forearms', 0.3)], 120,
     'Escápulas retraídas e pés firmes; a barra desce controlada até a linha dos mamilos.',
@@ -275,3 +276,6 @@ export const STRENGTH_FREE: Exercise[] = [
     'A força vem primeiro das pernas, depois do tronco e por último dos braços.',
     ['Sente com os pés presos e segure o puxador com os braços estendidos.', 'Empurre com as pernas, incline o tronco levemente para trás e puxe o puxador até o abdômen.', 'Volte na ordem inversa: braços, tronco e pernas.', 'Mantenha um ritmo de 20–26 remadas por minuto.']),
 ];
+
+/** Pesos livres e cardio com a animação de 2 quadros do free-exercise-db. */
+export const STRENGTH_FREE: Exercise[] = STRENGTH_FREE_BASE.map((e) => ({ ...e, media: STRENGTH_MEDIA[e.id] }));

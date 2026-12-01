@@ -78,7 +78,7 @@ describe('instalação nova: estado do usuário zerado', () => {
   it('conteúdo do app continua: catálogos, golpes e treinos prontos', () => {
     expect(EXERCISES.filter((e) => e.modality === 'strength')).toHaveLength(150 + STRENGTH_FREE.length);
     expect(EXERCISES.filter((e) => e.modality === 'calisthenics')).toHaveLength(150);
-    expect(Object.keys(STRIKES)).toHaveLength(19);
+    expect(Object.keys(STRIKES)).toHaveLength(37);
     expect(MARTIAL_PROGRAMS).toHaveLength(5);
     expect(TEMPLATE_ROUTINES.length).toBeGreaterThanOrEqual(3);
   });

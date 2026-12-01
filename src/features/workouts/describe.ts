@@ -1,4 +1,4 @@
-import { martialRounds } from '../../core/domain/martialRx';
+import { martialRounds, roundCombos } from '../../core/domain/martialRx';
 import { RoutineItem } from '../../core/domain/types';
 
 /** Resumo textual de uma prescrição ("4 séries • 6 reps • 60 kg"). */
@@ -17,7 +17,8 @@ export function describeRx(item: RoutineItem): string {
     const rs = martialRounds(rx);
     const works = [...new Set(rs.map((r) => r.workS))];
     const min = works.length > 1 ? `${Math.min(...works) / 60}–${Math.max(...works) / 60}` : `${works[0] / 60}`;
-    return `${rs.length} rounds • ${min} min / ${rs[0].restS}s descanso${rx.roundPlan ? ' • combos narrados' : rx.randomize ? ' • combos aleatórios' : ''}`;
+    const nCombos = rx.roundPlan?.reduce((a, r) => a + roundCombos(r).length, 0) ?? 0;
+    return `${rs.length} rounds • ${min} min / ${rs[0].restS}s descanso${rx.roundPlan ? ` • ${nCombos} combo${nCombos === 1 ? '' : 's'}` : rx.randomize ? ' • combos aleatórios' : ''}`;
   }
   if (rx.timed) return `${rx.timed.kind.toUpperCase()} ${rx.timed.minutes} min • ${rx.sets[0].reps} reps/min`;
   const s = rx.sets[0];

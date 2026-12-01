@@ -8,7 +8,8 @@ import { useApp } from '../../../core/store/appStore';
 import { Exercise, STRENGTH_GROUP_LABEL } from '../../../core/domain/types';
 import { colors, radius, space } from '../../../core/theme/tokens';
 import { mmss, mmssCeil, num } from '../../../core/utils/format';
-import { Badge, Icon, IconButton, MODALITY_ICON, PillButton, Stepper, T, Toggle, styles } from '../../../shared/components/ui';
+import { ExerciseAnimation } from '../../../shared/components/ExerciseAnimation';
+import { Badge, Icon, IconButton, PillButton, Stepper, T, Toggle, styles } from '../../../shared/components/ui';
 import { draftKey, effectiveDraft, usePlayer } from '../playerStore';
 import { BottomDock, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useExitFlow, usePlayerView } from './common';
 
@@ -66,11 +67,11 @@ export function StrengthPlayer({ now }: { now: number }) {
           )}
         </View>
 
+        {/* Demonstração animada (2 quadros): anima durante a série, congela no descanso e na pausa */}
+        <ExerciseAnimation exercise={v.exercise} height={200} playing={!resting && !paused && !completed} />
+
         {/* Exercício atual */}
         <View style={[styles.row, { gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md }]}>
-          <View style={{ width: 64, height: 64, borderRadius: radius.md, backgroundColor: colors.surfaceHighest, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={MODALITY_ICON.strength} size={30} color={colors.primary} />
-          </View>
           <View style={{ flex: 1, gap: 2 }}>
             <T v="headlineMd" numberOfLines={1}>{v.exercise?.name}</T>
             <T v="bodySm" color={colors.textSubtle} numberOfLines={1}>{muscleList(v.exercise)}</T>

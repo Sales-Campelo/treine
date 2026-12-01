@@ -42,6 +42,10 @@ export interface PhaseRef {
   comboTitle?: string;
   /** Luta: instantes (ms desde o início do round) em que a narração do combo começa. */
   callouts?: number[];
+  /** Luta: combo falado em cada narração (alinhado com `callouts`). */
+  calloutCodes?: string[][];
+  /** Luta: todos os combos do round. */
+  combos?: string[][];
   /** Circuito/ciclo: id do grupo, volta (1..n), posição no grupo (0..size-1). */
   circuitId?: string;
   circuitRound?: number;

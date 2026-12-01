@@ -412,9 +412,9 @@ Itens V2 adicionais: editor completo de rotinas (múltiplos dias, reordenar, sup
 
 | Fase | Modalidade | Conteúdo | Arquivos |
 |---|---|---|---|
-| 1 ✅ | Musculação | **150 exercícios** importados de `exercicios_musculacao_maquinas_150.json` (um cadastro por número) em máquinas articuladas, Smith e polias, organizados em 8 grupos (Peitoral 20, Costas 25, Ombros 22, Pernas 35, Panturrilhas 8, Bíceps 16, Tríceps 14, Core 10). Cada um traz músculos (primário/secundário/estabilizador com ativação), nível, equipamento, descanso padrão e uma dica de execução. | `strength.ts` + JSON |
+| 1 ✅ | Musculação | **150 exercícios** importados de `exercicios_musculacao_maquinas_150.json` (um cadastro por número) em máquinas articuladas, Smith e polias, organizados em 8 grupos (Peitoral 20, Costas 25, Ombros 22, Pernas 35, Panturrilhas 8, Bíceps 16, Tríceps 14, Core 10). Cada um traz músculos (primário/secundário/estabilizador com ativação), nível, equipamento, descanso padrão e uma dica de execução. | `strength.ts` + JSON, `strengthFree.ts` (151–203) e `strengthMedia.ts` (gerado) |
 | 2 ✅ | Calistenia | **150 exercícios de peso corporal** da [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (domínio público), cobrindo peito, costas, ombros, tríceps, core, pernas, pliometria e mobilidade. Cada um tem nome, dica e **passo a passo em português** e **animação** (as fotos da posição inicial e final se alternam com crossfade). | `calisthenics.ts` + `calisthenics/part1–4.ts` (PT), `calisthenics.generated.ts` e `calisthenicsMedia.ts` (gerados) |
-| 3 ✅ | Artes marciais | 19 golpes atômicos, 5 treinos prontos e 20 combos, do `artes_marciais_catalogo.json`, mais o gerador infinito (§5.6). | `martial.ts`, `martial/` |
+| 3 ✅ | Artes marciais | 37 movimentos atômicos (golpes, defesas e movimentação), 5 treinos prontos e 20 combos, do `artes_marciais_catalogo.json`, mais o gerador infinito (§5.6). | `martial.ts`, `martial/` |
 
 **Pipeline de mídia da calistenia:**
 - `scripts/cali/selection.json` lista os 150 IDs curados;
@@ -422,6 +422,13 @@ Itens V2 adicionais: editor completo de rotinas (múltiplos dias, reordenar, sup
 - o componente `ExerciseAnimation` faz a animação no player, no "Prepare-se" e no detalhe do exercício, e congela no descanso e na pausa;
 - o `ExerciseThumb` mostra a miniatura nas listas;
 - a licença da base fica em `assets/exercises/cali/LICENSE.txt`.
+
+**Animação da musculação (203 exercícios, mesma base e mesmo padrão):**
+- `scripts/strength/media-map.txt` é o mapeamento curado à mão: `appId | id no free-exercise-db | exact / equivalent / fallback | observação`. As equivalências usadas: articulada → Leverage/Machine, Smith → Smith Machine, polia → Cable, barra W → E-Z bar; o cardio usa as fotos de cardio da base.
+- `npm run catalog:strength-media` (`scripts/strength/build-media.mjs`) valida o mapa (id existente, par 0/1, appId único), converte **só os pares vinculados** em `assets/exercises/strength/<id>-0/-1.webp` (480 px, q72, sem duplicar fotos compartilhadas) e gera `strengthMedia.ts` (`STRENGTH_MEDIA` + `STRENGTH_MEDIA_SOURCE`).
+- Resultado: 203/203 com animação, 163 pares únicos, 326 imagens, **≈ 5,15 MB**. 126 exatos, 37 equivalentes e 40 *fallbacks* (máquina sem foto própria → mesmo movimento com halter/barra; unilateral → foto bilateral). A lista sai no console do script.
+- `strength.ts` e `strengthFree.ts` só acrescentam `media`; ids, números e metadados não mudam. O `StrengthPlayer` mostra a `ExerciseAnimation` acima do cartão do exercício (anima na série, congela no descanso e na pausa).
+- `.easignore` exclui `exerciciosGifs/`: só `assets/` entra no bundle.
 
 **IDs antigos:**
 - `LEGACY_EXERCISE_IDS` mapeia os IDs do catálogo v1 para os novos;
@@ -510,7 +517,7 @@ Um treino de luta não usa vídeo nem GIF. Ele é uma **lista de rounds**, e cad
 |---|---|---|
 | Golpe atômico (`golpes_base`) | `STRIKES` em `martial/strikes.ts`. O JSON é acrescido de `short` (rótulo do visor), `side` (base/trás) e `minLevel`, que o gerador usa. | `strikes`, com `category` enum, `styles text[]`, `tts_text`, `animation_key` (Lottie), `side` e `min_level` |
 | Treino pronto (`treinos_prontos`) | `MARTIAL_PROGRAMS` em `martial/programs.ts`. Cada treino também vira um `Exercise` cujos músculos vêm de `impacto_muscular` (Ombros → deltoides anterior e lateral, …; `PT_MUSCLE_MAP`). | `martial_workouts` (`source = 'ready'`, `owner_id null`), com `rounds jsonb`, `muscle_impact jsonb`, `exercise_id` e `total_min`, que é calculado |
-| Treino personalizado ou gerado | `MartialRx.roundPlan` (`codes`, `workS`, `restS`, `calloutEveryS`, `title`) | `martial_workouts` (`source = 'custom' \| 'generated'`, `generator_params` com a seed) |
+| Treino personalizado ou gerado | `MartialRx.roundPlan` (`codes` = 1º combo, `combos?` = todos os combos do round, `workS`, `restS`, `calloutEveryS`, `title`) e `MartialRx.stance` (guarda: ortodoxa, canhota, peek-a-boo, philly shell — só muda o desenho) | `martial_workouts` (`source = 'custom' \| 'generated'`, `generator_params` com a seed) |
 | Combo nomeado | `COMBOS` (ids antigos preservados), montado a partir de `codes` | `combos.codes text[]` e `combos.slug` |
 | Round executado | `MartialResult.codes` | `session_entries.result.codes` e `sessions.martial_workout_id` |
 
@@ -521,7 +528,7 @@ Um treino de luta não usa vídeo nem GIF. Ele é uma **lista de rounds**, e cad
 
 **Mapa de fadiga:** `martial_session_stimuli()` e `apply_martial_stimuli()` repetem no SQL a fórmula do app: E = `work_s/60 · 4 · intensidade`, distribuído por papel × ativação ÷ `size_factor`. Há um teste de paridade: 7 rounds do treino A dão o mesmo valor no Jest e no Postgres. A aplicação é idempotente e ignora sessões híbridas, nas quais o app envia a carga somada.
 
-**Seed:** `npm run catalog:sql` gera `supabase/seed/catalog.sql` e `supabase/seed/martial.sql` (19 golpes, 5 treinos, 20 combos; upsert com UUID v5). A ordem de aplicação é: migrações → `catalog.sql` → `martial.sql`.
+**Seed:** `npm run catalog:sql` gera `supabase/seed/catalog.sql` e `supabase/seed/martial.sql` (37 golpes, 5 treinos, 20 combos; upsert com UUID v5). A ordem de aplicação é: migrações → `catalog.sql` → `martial.sql`. A migração `0005_martial_footwork.sql` acrescenta `footwork` ao enum `strike_category`.
 
 #### Motor de rounds (`buildMartialPlan` em `plans.ts`)
 
@@ -540,6 +547,7 @@ DESCANSO — REST (rest_s, auto)
 … → COMPLETED (gongo final + "Treino concluído")
 ```
 
+- **Vários combos por round:** o callout k fala `combos[k % n]`; `ref.calloutCodes` guarda o combo de cada callout, e o visor mostra o combo falado ("Combo k/n"). Treinos com 1 combo funcionam como antes.
 - O TTS fala o combo inteiro numa frase, porque soa mais natural e é mais robusto que uma fala por golpe.
 - O visor estima qual golpe está sendo falado com `strikeHighlight(callouts, codes, elapsed, ttsRate)`, a partir do tamanho do texto e da velocidade da voz. Como é derivado do relógio da FSM, continua certo depois de pausar ou voltar do background.
 - Os cues atrasados (catch-up) são marcados sem tocar, então nunca há áudio fora de hora.
@@ -555,6 +563,7 @@ DESCANSO — REST (rest_s, auto)
 - **Cotovelada:** só em curta distância (depois de soco ou joelhada) e só no Muay Thai.
 - **Troca de nível:** depois de um golpe no corpo, a cabeça é favorecida.
 - **Nível:** limita os golpes (`minLevel`) e o tamanho do combo (Iniciante 2–3, Intermediário 3–4, Avançado 4–6). O tamanho cresce ao longo dos rounds, e os combos não se repetem na sessão.
+- **Movimentação (footwork):** só a partir do intermediário, no máximo 1 por combo, nunca duas seguidas; GZ e SM só no avançado.
 - **Narração:** o intervalo vai de 4 a 8 s e acompanha o tamanho do combo.
 
 O gerador é determinístico pela seed: a mesma configuração gera a mesma sessão (essa seed fica em `generator_params`). Os testes geram 306 sessões (3 estilos × 3 níveis × 34 seeds), e nenhum combo viola as regras.
@@ -564,15 +573,18 @@ O gerador é determinístico pela seed: a mesma configuração gera a mesma sess
 | Tela | Rota | Conteúdo |
 |---|---|---|
 | Modalidade Artes Marciais | `/modalidade/martial` | Suas fichas + **Treinos prontos** (estilo, nível, rounds, duração calculada e o visor do 1º combo; um toque inicia) + **Gerador infinito** + round livre |
+| Montar meu treino | `/luta/montar` | `MartialRoundsEditor`: modalidade, guarda, rounds, min/round, descanso e narração; cada round com vários combos (editar, + combo, sortear, copiar e remover round). O editor de combo tem a paleta por categoria (só golpes do estilo), a animação do golpe, **Ouvir**, Desfazer e avisos suaves de `comboViolations`. Rodapé: **Iniciar agora** ou **Salvar em uma rotina** (existente ou "Minhas lutas"). |
+| Editar luta numa rotina | `DayExerciseEditor` | O item de luta mostra "Golpes e rounds — Editar"; abre o mesmo editor em tela cheia sobre uma cópia (`toEditable`, que converte combos por id e rounds sorteados) e só grava em **Aplicar ao treino**. Funções puras em `martialEdit.ts`. |
 | Gerador | `/luta/gerador` | Modalidade (Boxe/Muay Thai/Kickboxing), nível, rounds, min/round e descanso. Prévia round a round com o visor e o intervalo de narração, **Sortear de novo** e **Iniciar • ~N min** |
 | Player | `/player/[id]` (`MartialPlayer`) | **Banner de fase** (PREPARE-SE / ROUND ATIVO / DESCANSO / PAUSADO / CONCLUÍDO, round n/N, combo atual ou próximo). **Visor sequencial** (chips 1 – 2 – S1: o aceso é laranja, os já falados ficam em brasa). **Container da animação** do golpe em destaque. **Anel central** de 250 px, a única zona de pausar e retomar, com trava de 700 ms contra toque duplo de luva. Dock com voz, round anterior, pular e encerrar, longe do anel. |
 
 **Animações (SVG vetorial em código, sem arquivos Lottie):**
 - `StrikeAnimation` desenha um lutador em vista lateral, em guarda ortodoxa, com `react-native-svg` (que já é dependência do projeto), na paleta branco + laranja `#F28522`.
-- As poses ficam em `src/features/martial/strikePoses.ts`: funções puras com uma pose-alvo por golpe para os 19 códigos.
+- As poses ficam em `src/features/martial/strikePoses.ts`: funções puras com uma pose-alvo por golpe para os 37 códigos, a partir da guarda escolhida (`GUARDS`; a canhota é o desenho espelhado).
   - socos retos (1, 2), cruzados (3, 4), uppercuts (5, 6) e golpes no corpo (1B, 2B, 3B);
   - esquiva (S1), pêndulo (D1), passo atrás (PB) e bloqueio (BLK);
-  - chutes baixo, médio e alto (K1–K3), teep (T1), joelhada (KN1) e cotovelada (EL1).
+  - chutes baixo, médio e alto (K1–K3), teep (T1), joelhada (KN1) e cotovelada (EL1);
+  - variações 4B, 5B, OH, BO, GZ, SM, CH; defesas PR, DK, SR, CL; movimentação STF, STB, PV, SS, SW, PD, CR (o corpo inteiro se desloca e as pernas acendem). As imagens enviadas pelo usuário serviram só de referência de pose; nada foi copiado.
 - A animação vai da guarda à pose-alvo e volta: ataque com *ease-out* até 35% da duração, impacto até 55% e retorno.
 - O segmento que golpeia fica laranja. Um rastro tracejado mostra a trajetória (reta, arco do cruzado, subida do upper, "U" do pêndulo), com uma marca de impacto na mão, no pé, no joelho ou no cotovelo.
 - Cada golpe aceso no visor dispara o movimento uma vez, num laço curto de `requestAnimationFrame` (~0,5–0,8 s). Fora do golpe, o lutador fica parado em guarda e não há custo de renderização.
@@ -668,7 +680,7 @@ O gerador é determinístico pela seed: a mesma configuração gera a mesma sess
 ## Verificação
 
 ```bash
-npm test           # 590 testes: mapa anatômico, cardio e frases; Treino dos Deuses e pesos livres; instalação nova (estado zerado, migração v5, clonar modelo); áudio por modalidade e escolha de voz; musculação espelhando o JSON (150); poses SVG dos golpes; motor de luta (golpes/treinos do JSON, plano de rounds, gerador coerente, sincronia do visor, paridade de fadiga com o SQL); rotinas (fila FIFO, dias fixos, agenda, próximo treino); catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
+npm test           # 811 testes: animação dos 203 de musculação; editor de luta, vários combos por round, guardas e footwork; mapa anatômico, cardio e frases; Treino dos Deuses e pesos livres; instalação nova (estado zerado, migração v5, clonar modelo); áudio por modalidade e escolha de voz; musculação espelhando o JSON (150); poses SVG dos golpes; motor de luta (golpes/treinos do JSON, plano de rounds, gerador coerente, sincronia do visor, paridade de fadiga com o SQL); rotinas (fila FIFO, dias fixos, agenda, próximo treino); catálogo (150+150, conteúdo PT, mídia, grupos, legados); FSM (3 motores, PREPARE global, ciclo, híbrido, pausa, catch-up, ajuste ±), fadiga, avisos e frase do dia
 npx tsc --noEmit   # typecheck strict
 npx expo start     # Expo Go / dev build; "w" abre no navegador
 ```
