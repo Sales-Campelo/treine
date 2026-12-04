@@ -11,13 +11,14 @@ import { mmss, mmssCeil, num } from '../../../core/utils/format';
 import { ExerciseAnimation } from '../../../shared/components/ExerciseAnimation';
 import { Badge, Icon, IconButton, PillButton, Stepper, T, Toggle, styles } from '../../../shared/components/ui';
 import { draftKey, effectiveDraft, usePlayer } from '../playerStore';
-import { BottomDock, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useExitFlow, usePlayerView } from './common';
+import { BottomDock, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useBackPress, useExitFlow, usePlayerView } from './common';
 
 export function StrengthPlayer({ now }: { now: number }) {
   const insets = useSafeAreaInsets();
   const v = usePlayerView(now);
   const { openExit, finish, sheet } = useExitFlow();
   const dispatch = usePlayer((s) => s.dispatch);
+  const onBack = useBackPress();
   const sessions = useApp((s) => s.sessions);
   const [noteOpen, setNoteOpen] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
@@ -196,7 +197,7 @@ export function StrengthPlayer({ now }: { now: number }) {
             </View>
             <ProgressBar value={v.clock.progress} />
             <View style={[styles.row, { gap: 12 }]}>
-              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.55 }} onPress={() => dispatch({ type: 'PREV' })} />
+              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.55 }} onPress={onBack} />
               {pauseBtn}
               <PillButton label="Concluir cardio" iconRight="check-circle-outline" style={{ flex: 1 }} onPress={() => dispatch({ type: 'SET_DONE' })} />
             </View>
@@ -215,7 +216,7 @@ export function StrengthPlayer({ now }: { now: number }) {
             </View>
             <ProgressBar value={Math.min(1, v.clock.elapsedMs / 60000)} />
             <View style={[styles.row, { gap: 12 }]}>
-              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.55 }} onPress={() => dispatch({ type: 'PREV' })} />
+              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.55 }} onPress={onBack} />
               {pauseBtn}
               <PillButton label="Concluir Série" iconRight="check-circle-outline" style={{ flex: 1 }} onPress={() => dispatch({ type: 'SET_DONE' })} />
             </View>

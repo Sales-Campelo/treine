@@ -10,7 +10,7 @@ import { ProgressRing } from '../../../shared/components/charts';
 import { Icon, IconButton, PillButton, Segmented, Stepper, T, styles } from '../../../shared/components/ui';
 import { draftKey, effectiveDraft, usePlayer } from '../playerStore';
 import { ExerciseAnimation, ExerciseThumb } from '../../../shared/components/ExerciseAnimation';
-import { BottomDock, HowTo, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useExitFlow, usePlayerView } from './common';
+import { BottomDock, HowTo, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useBackPress, useExitFlow, usePlayerView } from './common';
 
 const levelName = (l: number) => (l <= 2 ? LEVEL_LABEL.beginner : l <= 3 ? LEVEL_LABEL.intermediate : LEVEL_LABEL.advanced);
 
@@ -18,6 +18,7 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
   const insets = useSafeAreaInsets();
   const v = usePlayerView(now);
   const dispatch = usePlayer((s) => s.dispatch);
+  const onBack = useBackPress();
   const setDraft = usePlayer((s) => s.setDraft);
   const routineName = usePlayer((s) => s.session?.title ?? '');
   const { openExit, finish, sheet } = useExitFlow();
@@ -240,7 +241,7 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
               <T v="labelMd" color={colors.primary}>{resting ? 'Solte os ombros' : 'Trave glúteos e abdômen'}</T>
             </View>
             <View style={[styles.row, { gap: 12 }]}>
-              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.6 }} onPress={() => dispatch({ type: 'PREV' })} />
+              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.6 }} onPress={onBack} />
               {resting || preparing || timedWork ? (
                 <PillButton label={resting ? 'Pular descanso' : 'Pular'} icon="skip-next" style={{ flex: 1 }} onPress={() => dispatch({ type: 'SKIP' })} />
               ) : (

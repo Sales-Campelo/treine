@@ -310,14 +310,17 @@ export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS?: nu
 }
 
 /**
- * Contagem "Prepare-se!" antes de CADA exercício (bloco ou circuito) e gongo ao começar.
- * Luta: só antes do 1º round (os rounds já têm gongo próprio).
+ * Contagem "Prepare-se!" (5 s) antes de CADA exercício (bloco ou circuito), com gongo ao começar,
+ * e antes de cada série que vem depois de um descanso (início com sino).
+ * Luta: só antes do 1º round (os rounds já têm gongo próprio). EMOM e exercícios em sequência
+ * dentro de um circuito não ganham preparação (não há descanso entre eles).
  */
 function insertPrepares(plan: PhaseSpec[], items: RoutineItem[], prepS: number): PhaseSpec[] {
   if (prepS <= 0) return plan;
   const out: PhaseSpec[] = [];
   let lastKey: string | null = null;
   let firstDone = false;
+  let prevKind: PhaseSpec['kind'] | null = null;
   for (const p of plan) {
     if (p.kind === 'ACTIVE_WORK') {
       const key = p.ref?.circuitId ? `c:${p.ref.circuitId}` : `b:${p.ref?.blockIndex ?? 0}`;
@@ -341,10 +344,22 @@ function insertPrepares(plan: PhaseSpec[], items: RoutineItem[], prepS: number):
           const rest = (p.onEnter ?? []).filter((e) => !(e.type === 'sound') && !(e.type === 'haptic'));
           p.onEnter = [{ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'heavy' }, ...rest];
         }
+      } else if (!martial && prevKind === 'REST') {
+        // Próxima série do mesmo exercício (ou próxima volta do circuito) depois do descanso.
+        out.push({
+          kind: 'PREPARE',
+          durationMs: sec(PREPARE_S),
+          autoAdvance: true,
+          countdownBeeps: true,
+          label: `Prepare-se! ${p.label}`,
+          ref: p.ref,
+          onEnter: [],
+        });
       }
       lastKey = key;
       firstDone = true;
     }
+    prevKind = p.kind;
     out.push(p);
   }
   return out;

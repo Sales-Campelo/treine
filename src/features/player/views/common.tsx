@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useCallback, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getExercise } from '../../../core/catalog/exercises';
@@ -11,6 +11,24 @@ import { mmss } from '../../../core/utils/format';
 import { Badge, Icon, IconButton, IconName, PillButton, T, Toggle, styles } from '../../../shared/components/ui';
 import { clock, currentPhase } from '../engine/timerMachine';
 import { usePlayer } from '../playerStore';
+
+/** Janela do toque duplo no "Voltar". */
+export const DOUBLE_BACK_MS = 1000;
+
+/**
+ * Botão "Voltar" do player: 1 toque zera o cronômetro e continua na série atual (RESTART);
+ * 2 toques em menos de 1 s voltam para a série anterior (PREV).
+ */
+export function useBackPress() {
+  const dispatch = usePlayer((s) => s.dispatch);
+  const last = useRef(0);
+  return useCallback(() => {
+    const now = Date.now();
+    const double = now - last.current < DOUBLE_BACK_MS;
+    last.current = double ? 0 : now;
+    dispatch({ type: double ? 'PREV' : 'RESTART' });
+  }, [dispatch]);
+}
 
 /** Dados derivados comuns às 3 views do player. */
 export function usePlayerView(now: number) {

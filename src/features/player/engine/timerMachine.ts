@@ -105,6 +105,8 @@ export type TimerEvent =
   | { type: 'SET_DONE'; now: number }
   | { type: 'SKIP'; now: number }
   | { type: 'PREV'; now: number }
+  /** Zera o cronômetro da fase atual e continua nela (sem registrar nem avançar). */
+  | { type: 'RESTART'; now: number }
   | { type: 'ADJUST'; deltaMs: number; now: number }
   | { type: 'FINISH'; now: number }
   | { type: 'RESET' };
@@ -289,6 +291,20 @@ export function transition(prev: TimerState, ev: TimerEvent): Transition {
       const reason = ev.type === 'SET_DONE' ? 'done' : 'skip';
       if (ev.type === 'SET_DONE') effects.push({ type: 'haptic', style: 'medium' });
       s = completeAndAdvance(s, ev.now, reason, effects);
+      break;
+    }
+    case 'RESTART': {
+      if (s.status === 'PAUSED') s = transition(s, { type: 'RESUME', now: ev.now }).state;
+      if (!isRunning(s)) return { state: prev, effects };
+      const p = s.plan[s.index];
+      s = {
+        ...s,
+        phaseStartedAt: ev.now,
+        endsAt: p.durationMs != null ? ev.now + p.durationMs : null,
+        targetMs: p.targetMs ?? null,
+        firedCues: [],
+      };
+      effects.push({ type: 'haptic', style: 'light' });
       break;
     }
     case 'PREV': {

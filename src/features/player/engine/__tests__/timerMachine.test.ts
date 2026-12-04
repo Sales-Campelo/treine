@@ -185,17 +185,13 @@ describe('ajustes v1.1 — PREPARE global, circuitos, híbrido, pausa', () => {
     expect(s.endsAt).toBeNull();
   });
 
-  it('PREPARE de 5 s antes de CADA exercício e gongo no início de cada um', () => {
+  it('PREPARE de 5 s antes de cada exercício (gongo) e de cada série', () => {
     const plan = buildPlan(strengthItems, 1);
-    const blocks = new Set(plan.filter((p) => p.kind === 'ACTIVE_WORK').map((p) => p.ref?.blockIndex));
     const prepares = plan.filter((p) => p.kind === 'PREPARE');
-    expect(prepares).toHaveLength(blocks.size);
+    expect(prepares).toHaveLength(plan.filter((p) => p.kind === 'ACTIVE_WORK').length);
     expect(prepares.every((p) => p.durationMs === PREPARE_S * 1000)).toBe(true);
     plan.forEach((p, i) => {
-      if (p.kind === 'PREPARE') {
-        expect(plan[i + 1].kind).toBe('ACTIVE_WORK');
-        expect(plan[i + 1].onEnter).toContainEqual({ type: 'sound', sound: 'gong' });
-      }
+      if (p.kind === 'PREPARE') expect(plan[i + 1].kind).toBe('ACTIVE_WORK');
     });
   });
 
@@ -243,5 +239,57 @@ describe('ajustes v1.1 — PREPARE global, circuitos, híbrido, pausa', () => {
     expect(clock(s, T0 + 200_000).sessionMs).toBe(25_000);
     ({ s } = run(s, { type: 'RESUME', now: T0 + 200_000 }));
     expect(clock(s, T0 + 205_000).elapsedMs).toBe(20_000);
+  });
+});
+
+describe('ajustes v1.2 — preparação entre séries e Voltar', () => {
+  const day = (rid: string, did: string) => SEED_ROUTINES.find((r) => r.id === rid)!.days.find((d) => d.id === did)!;
+
+  it('musculação: toda série é precedida por PREPARE de 5 s (gongo no 1º set do exercício, sino nos demais)', () => {
+    const plan = buildPlan(strengthItems, 1);
+    const seenBlocks = new Set<number | undefined>();
+    plan.forEach((p, i) => {
+      if (p.kind !== 'ACTIVE_WORK') return;
+      expect(plan[i - 1]).toMatchObject({ kind: 'PREPARE' });
+      if (i > 1) expect(plan[i - 1].durationMs).toBe(PREPARE_S * 1000);
+      const sound = (p.onEnter ?? []).find((e) => e.type === 'sound');
+      const first = !seenBlocks.has(p.ref?.blockIndex);
+      seenBlocks.add(p.ref?.blockIndex);
+      expect(sound).toMatchObject({ sound: first ? 'gong' : 'bell' });
+    });
+  });
+
+  it('EMOM e exercícios em sequência no circuito não ganham PREPARE entre si', () => {
+    const emom = buildPlan(day('r_cali', 'd_cali_emom').items, 1);
+    expect(emom.filter((p) => p.kind === 'PREPARE')).toHaveLength(1);
+    const ciclo = buildPlan(day('r_cali', 'd_cali_ciclo').items, 1);
+    // 1 antes do circuito + 1 após cada descanso de ciclo
+    expect(ciclo.filter((p) => p.kind === 'PREPARE')).toHaveLength(1 + ciclo.filter((p) => p.kind === 'REST').length);
+  });
+
+  it('RESTART zera a série aberta sem registrar nem avançar (também a partir da pausa)', () => {
+    let { s } = run(createTimer(buildPlan(strengthItems, 1)), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
+    expect(s.status).toBe('ACTIVE_WORK');
+    const idx = s.index;
+    ({ s } = run(s, { type: 'TICK', now: T0 + 20_000 }, { type: 'RESTART', now: T0 + 20_000 }));
+    expect(s.index).toBe(idx);
+    expect(s.status).toBe('ACTIVE_WORK');
+    expect(clock(s, T0 + 20_000).elapsedMs).toBe(0);
+    expect(s.completed.filter((c) => c.kind === 'ACTIVE_WORK')).toHaveLength(0);
+
+    ({ s } = run(s, { type: 'PAUSE', now: T0 + 25_000 }, { type: 'RESTART', now: T0 + 40_000 }));
+    expect(s.status).toBe('ACTIVE_WORK');
+    expect(s.index).toBe(idx);
+    expect(clock(s, T0 + 43_000).elapsedMs).toBe(3_000);
+  });
+
+  it('PREV volta para a série anterior pulando a preparação', () => {
+    let { s } = run(createTimer(buildPlan(strengthItems, 1)), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
+    const first = s.index;
+    ({ s } = run(s, { type: 'SET_DONE', now: T0 + 30_000 }, { type: 'SKIP', now: T0 + 31_000 }, { type: 'SKIP', now: T0 + 32_000 }));
+    expect(s.status).toBe('ACTIVE_WORK');
+    expect(s.index).toBeGreaterThan(first);
+    ({ s } = run(s, { type: 'PREV', now: T0 + 33_000 }));
+    expect(s.index).toBe(first);
   });
 });
