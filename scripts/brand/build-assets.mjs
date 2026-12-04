@@ -1,6 +1,6 @@
 /**
  * Gera ícones e splash a partir das artes originais em assets/brand/:
- *   - icon-source.png    (1254×1254, arte do ícone com moldura laranja e cantos pretos)
+ *   - icon-source.png    (1254×1254, arte do ícone com moldura azul e cantos pretos)
  *   - splash-source.png  (941×1672, pôster de abertura com barra de progresso desenhada)
  *
  *   npm run brand:assets
@@ -18,10 +18,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const A = (p) => join(root, 'assets', p);
-const BG = '#151311';
+const BG = '#0A0A0A';
 
-/** Corta a moldura externa (laranja + aro preto) e deixa a arte ocupar o quadro. */
-const INSET = 28;
+/** Corta a moldura externa (azul, ~24 px) e deixa a arte ocupar o quadro. */
+const INSET = 26;
+/** Altura útil do pôster (acima da barra de progresso desenhada). Manter igual ao POSTER_RATIO do BrandSplash. */
+const POSTER_H = 1572;
 const roundedMask = (size, r) =>
   Buffer.from(`<svg width="${size}" height="${size}"><rect x="0" y="0" width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#fff"/></svg>`);
 
@@ -54,10 +56,10 @@ async function main() {
 
   await sharp(await art(48)).flatten({ background: BG }).png().toFile(A('favicon.png'));
 
-  // Pôster de abertura: remove a barra de progresso desenhada (linhas ~1620–1650); a real é animada no app
+  // Pôster de abertura: remove a barra desenhada e o "Carregando..." (linhas ~1576–1645); a real é animada no app
   const p = await sharp(A('brand/splash-source.png')).metadata();
   await sharp(A('brand/splash-source.png'))
-    .extract({ left: 0, top: 0, width: p.width, height: 1600 })
+    .extract({ left: 0, top: 0, width: p.width, height: POSTER_H })
     .jpeg({ quality: 84, mozjpeg: true })
     .toFile(A('brand/splash-poster.jpg'));
 

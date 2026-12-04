@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../core/theme/tokens';
 
 const POSTER = require('../../../assets/brand/splash-poster.jpg');
-const POSTER_RATIO = 1600 / 941; // altura / largura do pôster
+const POSTER_RATIO = 1572 / 941; // altura / largura do pôster
 const MIN_MS = 3000; // abertura com 3 s (a barra real completa quando o app está pronto)
 
 export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
