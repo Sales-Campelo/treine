@@ -90,16 +90,35 @@ describe('catálogo de calistenia (fase 2 — free-exercise-db)', () => {
   const db: { id: string }[] = JSON.parse(readFileSync(join(__dirname, '../../../../exerciciosGifs/calisteniaGifs/free-exercise-db/dist/exercises.json'), 'utf8'));
   const dbIds = new Set(db.map((e) => e.id));
 
-  it('tem exatamente 150 exercícios', () => {
-    expect(CALISTHENICS).toHaveLength(150);
-    expect(EXERCISES.filter((e) => e.modality === 'calisthenics')).toHaveLength(150);
+  const fromDb = CALISTHENICS.filter((e) => e.sourceId);
+  const fromCourse = CALISTHENICS.filter((e) => !e.sourceId);
+  const selection: string[] = JSON.parse(readFileSync(join(__dirname, '../../../../scripts/cali/selection.json'), 'utf8'));
+
+  it('inclui todos os exercícios selecionados da base + os do curso, sem ids repetidos', () => {
+    expect(fromDb).toHaveLength(selection.length);
+    expect(fromDb.length).toBeGreaterThan(250);
+    expect(fromCourse.length).toBeGreaterThan(50);
+    expect(new Set(CALISTHENICS.map((e) => e.id)).size).toBe(CALISTHENICS.length);
+    expect(EXERCISES.filter((e) => e.modality === 'calisthenics')).toHaveLength(CALISTHENICS.length);
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length);
+    // ids novos não podem sombrear aliases legados (rotinas salvas antigas)
+    for (const e of CALISTHENICS) expect(LEGACY_EXERCISE_IDS[e.id]).toBeUndefined();
   });
 
-  it.each(CALISTHENICS.map((e) => [e.id, e]))('%s tem animação, conteúdo PT e origem válida', (_id, e) => {
+  it.each(fromDb.map((e) => [e.id, e]))('%s tem animação, conteúdo PT e origem válida', (_id, e) => {
     expect(e.media).toHaveLength(2);
     expect(e.sourceId && dbIds.has(e.sourceId)).toBe(true);
     expect(e.name).not.toEqual(e.sourceId);
     expect(e.tip && e.tip.length).toBeGreaterThan(15);
+    expect(e.steps!.length).toBeGreaterThanOrEqual(2);
+    expect(e.groups!.length).toBeGreaterThan(0);
+    expect(e.muscles.some((m) => m.role === 'primary')).toBe(true);
+    for (const m of e.muscles) expect(MUSCLES[m.muscle]).toBeDefined();
+  });
+
+  it.each(fromCourse.map((e) => [e.id, e]))('%s (curso, sem imagem) tem nome, músculos e passos', (_id, e) => {
+    expect(e.media).toBeUndefined();
+    expect(e.name.length).toBeGreaterThan(3);
     expect(e.steps!.length).toBeGreaterThanOrEqual(2);
     expect(e.groups!.length).toBeGreaterThan(0);
     expect(e.muscles.some((m) => m.role === 'primary')).toBe(true);

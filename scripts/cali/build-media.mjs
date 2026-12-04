@@ -75,7 +75,7 @@ writeFileSync(
 );
 writeFileSync(
   join(ROOT, 'src', 'core', 'catalog', 'calisthenics.generated.ts'),
-  `${header}import { Level, MuscleId } from '../domain/types';\n\nexport interface CaliSource {\n  id: string;\n  sourceId: string;\n  level: Level;\n  category: 'strength' | 'plyometrics' | 'stretching';\n  primary: MuscleId[];\n  secondary: MuscleId[];\n}\n\n/** Dados mecânicos dos 150 exercícios (free-exercise-db, domínio público). */\nexport const CALI_SOURCE: CaliSource[] = ${JSON.stringify(generated, null, 2).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'")};\n`,
+  `${header}import { Level, MuscleId } from '../domain/types';\n\nexport interface CaliSource {\n  id: string;\n  sourceId: string;\n  level: Level;\n  category: 'strength' | 'plyometrics' | 'stretching' | 'cardio';\n  primary: MuscleId[];\n  secondary: MuscleId[];\n}\n\n/** Dados mecânicos dos exercícios (free-exercise-db, domínio público). */\nexport const CALI_SOURCE: CaliSource[] = ${JSON.stringify(generated, null, 2).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'")};\n`,
 );
 
 const dump = process.argv.indexOf('--dump');
