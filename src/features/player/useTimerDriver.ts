@@ -11,7 +11,7 @@ import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { prepareWorkoutAudio } from '../../core/audio/effects';
-import { BACKGROUND_SERVICE } from './background/workoutService';
+import { backgroundServiceActive } from './background/workoutService';
 import { isRunning } from './engine/timerMachine';
 import { usePlayer } from './playerStore';
 
@@ -25,7 +25,7 @@ if (NATIVE) {
 
 /** iOS (sem foreground service): alertas com som nas próximas transições de fase. */
 async function schedulePhaseAlerts() {
-  if (BACKGROUND_SERVICE) return; // Android: o foreground service mantém o player tocando
+  if (backgroundServiceActive()) return; // Android: o foreground service mantém o player tocando
   const { timer } = usePlayer.getState();
   if (!isRunning(timer) || timer.endsAt == null) return;
   const perm = await Notifications.getPermissionsAsync();
@@ -80,7 +80,7 @@ export function useTimerDriver() {
       if (appState.current === 'active' && next.match(/inactive|background/)) {
         schedulePhaseAlerts().catch(() => undefined);
       } else if (next === 'active') {
-        if (!BACKGROUND_SERVICE) Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
+        if (!backgroundServiceActive()) Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
         usePlayer.getState().dispatch({ type: 'TICK' });
       }
       appState.current = next;

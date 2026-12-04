@@ -16,7 +16,7 @@ npm run typecheck
 npm run lint
 ```
 
-O app usa módulos nativos que não existem no Expo Go (notificação com contador, captura de imagem, galeria). Para testar no aparelho, gere um development build:
+O app abre e funciona no **Expo Go**, mas sem a notificação com contador: nesse caso, ao sair do app durante o treino, ele só agenda alertas com som nas trocas de fase. A notificação fixa com cronômetro e os sons com a tela bloqueada (Android) exigem um development build gerado **depois** da instalação do `react-native-notify-kit`:
 
 ```bash
 npx eas-cli@latest build --profile development --platform android

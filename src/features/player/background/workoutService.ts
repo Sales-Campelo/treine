@@ -8,20 +8,33 @@
  *
  * iOS: não há foreground service; o driver agenda notificações locais com som (gongo/sino) para
  * as próximas transições (ver useTimerDriver).
+ *
+ * Sem o módulo nativo no binário (Expo Go ou dev build antigo) o serviço fica desligado e o app
+ * usa o mesmo fallback do iOS. A lib só é carregada (require) quando o módulo nativo existe.
  */
-import { AppState, Platform } from 'react-native';
-import notifee, {
-  AndroidForegroundServiceType,
-  AndroidImportance,
-  AndroidVisibility,
-  EventType,
-  type Event,
-} from 'react-native-notify-kit';
+import { AppState, NativeModules, Platform, TurboModuleRegistry } from 'react-native';
+import type { Event } from 'react-native-notify-kit';
 import { colors } from '../../../core/theme/tokens';
 import { isRunning, TimerState } from '../engine/timerMachine';
 import { usePlayer } from '../playerStore';
 
-export const BACKGROUND_SERVICE = Platform.OS === 'android';
+type NotifyKit = typeof import('react-native-notify-kit');
+
+/** O binário tem o módulo nativo do notify-kit? (não lança erro se não tiver) */
+function hasNativeModule(): boolean {
+  if (Platform.OS !== 'android') return false;
+  try {
+    return TurboModuleRegistry.get('NotifeeApiModule') != null || NativeModules.NotifeeApiModule != null;
+  } catch {
+    return false;
+  }
+}
+
+let kit: NotifyKit | null = null;
+let active = false;
+
+/** true quando a notificação com contador (foreground service) está em uso. */
+export const backgroundServiceActive = () => active;
 
 const CHANNEL = 'workout-timer';
 const NOTIF_ID = 'treine-workout';
@@ -33,12 +46,12 @@ let stopService: (() => void) | null = null;
 let lastKey = '';
 
 const ensureChannel = () =>
-  (channelReady ??= notifee.createChannel({
+  (channelReady ??= kit!.default.createChannel({
     id: CHANNEL,
     name: 'Cronômetro do treino',
     description: 'Contagem regressiva do exercício/descanso em andamento',
-    importance: AndroidImportance.LOW, // sem som/vibração da notificação: os sons vêm do player
-    visibility: AndroidVisibility.PUBLIC,
+    importance: kit!.AndroidImportance.LOW, // sem som/vibração da notificação: os sons vêm do player
+    visibility: kit!.AndroidVisibility.PUBLIC,
   }));
 
 function nextWorkLabel(t: TimerState): string | undefined {
@@ -65,14 +78,14 @@ function content(t: TimerState) {
 async function render(t: TimerState) {
   const c = content(t);
   await ensureChannel();
-  await notifee.displayNotification({
+  await kit!.default.displayNotification({
     id: NOTIF_ID,
     title: c.title,
     body: c.body,
     android: {
       channelId: CHANNEL,
       asForegroundService: true,
-      foregroundServiceTypes: [AndroidForegroundServiceType.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK],
+      foregroundServiceTypes: [kit!.AndroidForegroundServiceType.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK],
       ongoing: true,
       onlyAlertOnce: true,
       autoCancel: false,
@@ -99,7 +112,7 @@ function onAction(id?: string) {
 }
 
 const handleEvent = async ({ type, detail }: Event) => {
-  if (type === EventType.ACTION_PRESS) onAction(detail.pressAction?.id);
+  if (type === kit!.EventType.ACTION_PRESS) onAction(detail.pressAction?.id);
 };
 
 /** Mantém a notificação em sincronia com a fase atual; inicia/encerra o serviço conforme o treino. */
@@ -112,8 +125,8 @@ function sync() {
       lastKey = '';
       stopService?.();
       stopService = null;
-      notifee.stopForegroundService().catch(() => undefined);
-      notifee.cancelNotification(NOTIF_ID).catch(() => undefined);
+      kit!.default.stopForegroundService().catch(() => undefined);
+      kit!.default.cancelNotification(NOTIF_ID).catch(() => undefined);
     }
     return;
   }
@@ -125,30 +138,41 @@ function sync() {
 }
 
 let installed = false;
-/** Chamar uma vez no boot (root layout). */
+/** Chamar uma vez no boot (root layout). Nunca lança erro. */
 export function installWorkoutService() {
-  if (!BACKGROUND_SERVICE || installed) return;
+  if (installed) return;
   installed = true;
+  if (!hasNativeModule()) return; // Expo Go / build sem o módulo: fallback de alertas agendados
 
-  // Headless task do foreground service: enquanto pendente, o RN mantém os timers JS ativos.
-  // Aqui também despachamos TICK, pois o intervalo da tela pode não existir (tela desmontada).
-  notifee.registerForegroundService(
-    () =>
-      new Promise<void>((resolve) => {
-        const id = setInterval(() => {
-          if (AppState.currentState !== 'active') usePlayer.getState().dispatch({ type: 'TICK' });
-        }, TICK_MS);
-        stopService = () => {
-          clearInterval(id);
-          resolve();
-        };
-      }),
-  );
-  notifee.onBackgroundEvent(handleEvent);
-  notifee.onForegroundEvent((e) => {
-    handleEvent(e).catch(() => undefined);
-  });
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- carregado só se o módulo nativo existe
+    kit = require('react-native-notify-kit') as NotifyKit;
+    const notifee = kit.default;
+    // Headless task do foreground service: enquanto pendente, o RN mantém os timers JS ativos.
+    // Aqui também despachamos TICK, pois o intervalo da tela pode não existir (tela desmontada).
+    notifee.registerForegroundService(
+      () =>
+        new Promise<void>((resolve) => {
+          const id = setInterval(() => {
+            if (AppState.currentState !== 'active') usePlayer.getState().dispatch({ type: 'TICK' });
+          }, TICK_MS);
+          stopService = () => {
+            clearInterval(id);
+            resolve();
+          };
+        }),
+    );
+    notifee.onBackgroundEvent(handleEvent);
+    notifee.onForegroundEvent((e) => {
+      handleEvent(e).catch(() => undefined);
+    });
+  } catch (e) {
+    console.warn('[treine] notificação com contador indisponível:', e);
+    kit = null;
+    return;
+  }
 
+  active = true;
   usePlayer.subscribe(sync);
   sync();
 }

@@ -57,7 +57,7 @@ export default function ShareWorkout() {
     try {
       await fn();
     } catch {
-      Alert.alert('Ops', 'Não foi possível gerar a imagem do treino.');
+      Alert.alert('Ops', 'Não foi possível concluir. Se estiver no Expo Go, use um development build atualizado.');
     } finally {
       setBusy(false);
     }
@@ -81,14 +81,15 @@ export default function ShareWorkout() {
       Alert.alert('Imagem salva', 'O card do treino foi salvo na sua galeria.');
     });
 
-  const copyText = async () => {
-    const s = session.summary;
-    const parts = [`Duração: ${duration(session.activeSeconds)}`];
-    if ((s.tonnageKg ?? 0) > 0) parts.push(`Volume: ${kg(s.tonnageKg ?? 0)}`);
-    if ((s.calories ?? 0) > 0) parts.push(`Calorias: ${num(s.calories ?? 0)} kcal`);
-    await Clipboard.setStringAsync(`🔥 ${session.title}\n${parts.join(' • ')}\n— registrado no Treine`);
-    Alert.alert('Copiado', 'O resumo do treino foi copiado.');
-  };
+  const copyText = () =>
+    run(async () => {
+      const s = session.summary;
+      const parts = [`Duração: ${duration(session.activeSeconds)}`];
+      if ((s.tonnageKg ?? 0) > 0) parts.push(`Volume: ${kg(s.tonnageKg ?? 0)}`);
+      if ((s.calories ?? 0) > 0) parts.push(`Calorias: ${num(s.calories ?? 0)} kcal`);
+      await Clipboard.setStringAsync(`🔥 ${session.title}\n${parts.join(' • ')}\n— registrado no Treine`);
+      Alert.alert('Copiado', 'O resumo do treino foi copiado.');
+    });
 
   const changePhoto = async () => {
     const uri = await choosePhoto(session.id);
