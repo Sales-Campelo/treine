@@ -103,7 +103,7 @@ export default function Corpo() {
               <Stepper value={draft.bodyFatPct} step={0.1} min={3} max={70} editable={false} format={() => '0,1'} onChange={(v) => setDraft({ ...draft, bodyFatPct: v })} />
             </View>
             <View style={{ flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden' }}>
-              {['#3b82c4', colors.primary, colors.success, '#8a5a2b'].map((c) => <View key={c} style={{ flex: 1, backgroundColor: c }} />)}
+              {[colors.primarySoft, colors.primary, colors.success, colors.warning].map((c) => <View key={c} style={{ flex: 1, backgroundColor: c }} />)}
             </View>
             <View style={styles.rowBetween}>
               <T v="bodySm" color={colors.textMuted}>Essencial</T>

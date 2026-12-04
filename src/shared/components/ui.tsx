@@ -108,8 +108,8 @@ export function Badge({ label, tone = 'primary', dot, style }: { label: string; 
   const map = {
     primary: [colors.primaryTint, colors.primary],
     muted: [colors.surfaceHigh, colors.textSubtle],
-    success: [colors.successSoft, '#7fd06b'],
-    danger: [colors.dangerSoft, '#ff8a7e'],
+    success: [colors.successSoft, '#5EEAD4'],
+    danger: [colors.dangerSoft, '#FDA4AF'],
     solid: [colors.primary, colors.bg],
   } as const;
   const [bg, fg] = map[tone];
@@ -282,7 +282,7 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 export function HeroGradient({ children, style, height }: { children?: ReactNode; style?: StyleProp<ViewStyle>; height?: number }) {
   return (
     <LinearGradient
-      colors={['#3a2414', '#221a14', '#151311']}
+      colors={['#0B2433', '#101418', '#0A0A0A']}
       start={{ x: 1, y: 0 }}
       end={{ x: 0, y: 1 }}
       style={[{ borderRadius: radius.lg, overflow: 'hidden', height }, style]}

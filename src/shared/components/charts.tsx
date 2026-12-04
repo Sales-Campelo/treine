@@ -16,8 +16,8 @@ export function ProgressRing({ size, stroke = 12, progress, color = colors.prima
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Defs>
           <LinearGradient id="ringGlow" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#3a2414" stopOpacity="1" />
-            <Stop offset="1" stopColor="#151311" stopOpacity="1" />
+            <Stop offset="0" stopColor="#0B2433" stopOpacity="1" />
+            <Stop offset="1" stopColor="#0A0A0A" stopOpacity="1" />
           </LinearGradient>
         </Defs>
         <Circle cx={size / 2} cy={size / 2} r={r - stroke / 2} fill="url(#ringGlow)" />

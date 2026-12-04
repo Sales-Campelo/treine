@@ -31,7 +31,7 @@ export function StrikeVisor({ codes, active = -1, size = 'lg' }: { codes: string
                 alignItems: 'center',
                 backgroundColor: on ? colors.primary : done ? colors.primaryTint : colors.surfaceHigh,
                 borderWidth: 1.5,
-                borderColor: on ? colors.primarySoft : done ? 'rgba(242,133,34,0.35)' : colors.borderStrong,
+                borderColor: on ? colors.primarySoft : done ? 'rgba(56,189,248,0.35)' : colors.borderStrong,
                 transform: [{ scale: on ? 1.08 : 1 }],
               }}
             >

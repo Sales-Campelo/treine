@@ -7,7 +7,7 @@ import React, { ReactNode, useEffect, useState } from 'react';
 import { Animated, Image, StyleProp, View, ViewStyle } from 'react-native';
 import { Exercise } from '../../core/domain/types';
 import { colors, radius } from '../../core/theme/tokens';
-import { HeroGradient, Icon, MODALITY_ICON } from './ui';
+import { HeroGradient, Icon, MODALITY_ICON, T } from './ui';
 
 export function ExerciseAnimation({
   exercise, height = 200, playing = true, intervalMs = 900, style, children, rounded = true,
@@ -47,7 +47,10 @@ export function ExerciseAnimation({
   if (!frames || frames.length === 0) {
     return (
       <HeroGradient style={[{ height, borderRadius: r, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }, style]}>
-        <Icon name={MODALITY_ICON[exercise?.modality ?? 'calisthenics']} size={Math.min(64, height / 3)} color="rgba(242,133,34,0.35)" />
+        <Icon name={MODALITY_ICON[exercise?.modality ?? 'calisthenics']} size={Math.min(64, height / 3)} color={colors.primaryGlow} />
+        {exercise?.name && height >= 120 && (
+          <T v="labelLg" color={colors.textSubtle} numberOfLines={2} style={{ marginTop: 10, paddingHorizontal: 16, textAlign: 'center' }}>{exercise.name}</T>
+        )}
         {children && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 0 }}>{children}</View>}
       </HeroGradient>
     );
@@ -77,5 +80,5 @@ export function ExerciseThumb({ exercise, size = 52 }: { exercise?: Exercise; si
       </View>
     );
   }
-  return <Image source={frame} style={{ width: size, height: size, borderRadius: radius.md, backgroundColor: '#fff' }} resizeMode="cover" />;
+  return <Image source={frame} style={{ width: size, height: size, borderRadius: radius.md, backgroundColor: colors.white }} resizeMode="cover" />;
 }

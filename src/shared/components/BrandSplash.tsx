@@ -1,7 +1,7 @@
 /**
  * Abertura do app (depois da splash nativa).
  *
- * A splash nativa (expo-splash-screen) só mostra o ícone centralizado em #151311 — no Android 12+
+ * A splash nativa (expo-splash-screen) só mostra o ícone centralizado em #0A0A0A — no Android 12+
  * é o limite da API do sistema. Assim que o JS sobe, este componente cobre a tela com o pôster
  * completo e uma barra de progresso REAL (fontes + dados locais carregando), e some com fade.
  *  - fica 3 s (tempo da marca na tela);
@@ -70,7 +70,7 @@ export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => v
           style={fits ? { width, height: posterH } : { width, height }}
         />
         <LinearGradient
-          colors={['rgba(21,19,17,0)', colors.bg]}
+          colors={['rgba(10,10,10,0)', colors.bg]}
           style={{ position: 'absolute', left: 0, right: 0, top: (fits ? posterH : height) - 140, height: 140 }}
           pointerEvents="none"
         />

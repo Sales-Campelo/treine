@@ -1,5 +1,5 @@
 /**
- * Player de Artes Marciais (Kinetic Amber dark: canvas #151311/#12100E · cards #221F1D/#1E1A17 · ação #F28522).
+ * Player de Artes Marciais (Apex Stealth: canvas #0A0A0A · cards #121316/#1A1C20 · ação Ice Blue #38BDF8).
  *
  *  ┌ Banner de fase ─ PREPARE-SE / ROUND ATIVO / DESCANSO / PAUSADO + "Round 3/7" + combo atual/próximo
  *  ├ Visor do combo ─ 1 – 2 – S1, cada golpe acende sincronizado com a narração (TTS)

@@ -5,7 +5,7 @@ import { colors, radius } from '../../core/theme/tokens';
 import { MONTHS, sameDay } from '../../core/utils/format';
 import { Card, IconButton, T, styles } from './ui';
 
-export const MOD_COLOR: Record<Modality, string> = { strength: colors.primary, martial: '#e5484d', calisthenics: '#2bb673' };
+export const MOD_COLOR: Record<Modality, string> = { strength: colors.primary, martial: colors.danger, calisthenics: colors.success };
 
 /** Dias (epoch, 00:00) do mês `year/month` com preenchimento para começar na segunda-feira. */
 export function monthCells(year: number, month: number): (number | null)[] {

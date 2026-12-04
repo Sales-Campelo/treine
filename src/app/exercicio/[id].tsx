@@ -39,7 +39,7 @@ export default function ExerciseDetail() {
   const colorFor = (m: MuscleId) => {
     const w = weight(m);
     if (!w) return fatigueColors.idle;
-    return w.role === 'primary' ? colors.primary : w.role === 'secondary' ? '#a8612a' : '#5a4d44';
+    return w.role === 'primary' ? colors.primary : w.role === 'secondary' ? colors.primaryDeep : colors.surfaceHighest;
   };
 
   return (

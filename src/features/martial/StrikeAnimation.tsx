@@ -1,6 +1,6 @@
 /**
  * Animação do golpe em SVG vetorial desenhado em código (sem arquivos Lottie, sem dependências novas):
- * um lutador em vista lateral, guarda ortodoxa, paleta do app (branco + laranja #F28522).
+ * um lutador em vista lateral, guarda ortodoxa, paleta do app (branco + Ice Blue).
  *
  *  - guarda base parada quando não há golpe sendo narrado (descanso, pausa, entre narrações);
  *  - a cada golpe aceso no visor, o lutador executa o movimento uma vez: socos retos (jab/direto),

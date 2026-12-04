@@ -1,42 +1,45 @@
-// Kinetic Amber — tokens extraídos de desing/kinetic_amber/DESIGN.md e dos code.html.
+// Apex Stealth — "Monochrome Stealth & Ice Blue" (DESIGN.md).
 import { TextStyle } from 'react-native';
 
 export const colors = {
-  bg: '#151311',
-  bgDeep: '#100e0c',
-  surfaceLow: '#1d1b19',
-  surface: '#221f1d',
-  surfaceHigh: '#2c2927',
-  surfaceHighest: '#373432',
-  surfaceBright: '#3c3936',
-  onSurface: '#e8e1dd',
-  onSurfaceVariant: '#dcc1b0',
-  textMuted: '#9e958e',
-  textSubtle: '#c0b7af',
+  bg: '#0A0A0A', // Surface 0 — void
+  bgDeep: '#050506',
+  surfaceLow: '#121316', // Surface 1 — card
+  surface: '#1A1C20', // Surface 2 — elevado
+  surfaceHigh: '#292a2d',
+  surfaceHighest: '#343538',
+  surfaceBright: '#38393c',
+  onSurface: '#e3e2e6',
+  onSurfaceVariant: '#bdc8d1',
+  textMuted: '#94A3B8', // slate frio — unidades/secundário
+  textSubtle: '#bdc8d1',
   white: '#ffffff',
-  outline: '#a48c7c',
-  outlineVariant: '#564336',
-  primary: '#f28522', // laranja queimado — ação/timer/progresso
-  primarySoft: '#ffb783',
-  onPrimary: '#4f2500',
-  primaryTint: 'rgba(242,133,34,0.15)',
-  primaryGlow: 'rgba(242,133,34,0.25)',
-  success: '#4e9f3d',
-  successSoft: 'rgba(78,159,61,0.18)',
-  danger: '#d34537',
-  dangerSoft: 'rgba(211,69,55,0.18)',
-  warning: '#f2b822',
-  border: 'rgba(255,255,255,0.05)',
-  borderStrong: 'rgba(255,255,255,0.08)',
-  navBg: 'rgba(18,16,14,0.92)',
+  outline: '#87929a',
+  outlineVariant: '#2A2E35',
+  primary: '#38BDF8', // Ice Blue — ação/timer/progresso
+  primaryDeep: '#0EA5E9',
+  primarySoft: '#7DD3FC',
+  onPrimary: '#0A0A0A',
+  primaryTint: 'rgba(56,189,248,0.12)',
+  primaryGlow: 'rgba(56,189,248,0.25)',
+  primaryBorder: 'rgba(56,189,248,0.2)',
+  success: '#2DD4BF',
+  successSoft: 'rgba(45,212,191,0.14)',
+  danger: '#F43F5E',
+  dangerSoft: 'rgba(244,63,94,0.16)',
+  warning: '#FBBF24',
+  border: 'rgba(42,46,53,0.75)',
+  borderStrong: '#2A2E35',
+  navBg: 'rgba(10,10,10,0.92)',
+  scrim: 'rgba(0,0,0,0.6)',
 } as const;
 
 export const fatigueColors = {
-  recovered: '#2bb673',
-  recovering: '#f2b822',
-  weakened: '#f28522',
-  fatigued: '#e5484d',
-  idle: '#3a3633',
+  recovered: '#2DD4BF',
+  recovering: '#7DD3FC',
+  weakened: '#FBBF24',
+  fatigued: '#F43F5E',
+  idle: '#1A1C20',
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, margin: 20, gutter: 16 } as const;
@@ -48,6 +51,9 @@ export const font = {
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
   extrabold: 'PlusJakartaSans_800ExtraBold',
+  /** Telemetria: labels, métricas, timers (Space Grotesk). */
+  labelSemibold: 'SpaceGrotesk_600SemiBold',
+  labelBold: 'SpaceGrotesk_700Bold',
 } as const;
 
 const t = (fontFamily: string, fontSize: number, lineHeight: number, letterSpacing = 0): TextStyle => ({
@@ -65,17 +71,18 @@ export const type = {
   bodyLg: t(font.regular, 16, 24),
   bodyMd: t(font.regular, 14, 20),
   bodySm: t(font.regular, 12, 16),
-  labelLg: t(font.semibold, 14, 18, 0.14),
-  labelMd: t(font.semibold, 12, 16, 0.24),
+  labelLg: { ...t(font.labelSemibold, 14, 18, 0.6), fontVariant: ['tabular-nums'] } as TextStyle,
+  labelMd: { ...t(font.labelSemibold, 12, 16, 0.6), fontVariant: ['tabular-nums'] } as TextStyle,
+  labelSm: { ...t(font.labelBold, 10, 14, 0.8), fontVariant: ['tabular-nums'] } as TextStyle,
   metric: { ...t(font.extrabold, 44, 48, -1.7), fontVariant: ['tabular-nums'] } as TextStyle,
   metricSm: { ...t(font.extrabold, 28, 32, -0.8), fontVariant: ['tabular-nums'] } as TextStyle,
 } as const;
 
 export const glow = {
   shadowColor: colors.primary,
-  shadowOffset: { width: 0, height: 8 },
-  shadowOpacity: 0.3,
-  shadowRadius: 24,
+  shadowOffset: { width: 0, height: 0 },
+  shadowOpacity: 0.35,
+  shadowRadius: 16,
   elevation: 10,
 } as const;
 
