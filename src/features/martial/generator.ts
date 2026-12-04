@@ -16,7 +16,7 @@
  */
 import { MARTIAL_STYLE_LABEL, LEVEL_LABEL, Level, MartialRound, MartialRx, MartialStyle, RoutineItem } from '../../core/domain/types';
 import { COMBOS, STYLE_EXERCISE } from '../../core/catalog/martial';
-import { STRIKES, titleOf } from '../../core/catalog/martial/strikes';
+import { LEGACY_STRIKES, STRIKES, titleOf } from '../../core/catalog/martial/strikes';
 import { rng } from '../player/engine/plans';
 
 export interface GeneratorParams {
@@ -46,7 +46,7 @@ export const LEVEL_RULES: Record<Level, { len: [number, number]; maxDefense: num
 /** Peso-base de cada golpe (frequência relativa no repertório). */
 const BASE_WEIGHT: Record<string, number> = {
   '1': 3, '2': 3, '3': 2.2, '4': 0.8, '5': 1.2, '6': 1.2, '1B': 1, '2B': 1, '3B': 1.1,
-  S1: 1, D1: 0.9, PB: 0.6, BLK: 0.7, K1: 1.3, K2: 1.2, K3: 0.8, T1: 0.9, KN1: 1, EL1: 0.7,
+  S1D: 0.5, S1E: 0.5, D1: 0.9, PB: 0.6, BLK: 0.7, K1: 1.3, K2: 1.2, K3: 0.8, T1: 0.9, KN1: 1, EL1: 0.7,
   // Variações, defesas e footwork (mais raras: temperam o combo, não dominam)
   '4B': 0.6, '5B': 0.6, OH: 0.6, BO: 0.3, GZ: 0.25, SM: 0.25, CH: 0.35,
   PR: 0.5, DK: 0.5, SR: 0.35, CL: 0.25,
@@ -66,7 +66,7 @@ const rearPunch = (c: string) => isPunch(c) && STRIKES[c].side === 'rear';
 /** Golpes disponíveis para o estilo e nível. */
 export function strikePool(style: MartialStyle, level: Level): string[] {
   return Object.values(STRIKES)
-    .filter((s) => s.styles.includes(style) && RANK[s.minLevel] <= RANK[level])
+    .filter((s) => !LEGACY_STRIKES.has(s.code) && s.styles.includes(style) && RANK[s.minLevel] <= RANK[level])
     .map((s) => s.code);
 }
 

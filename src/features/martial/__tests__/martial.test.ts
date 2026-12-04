@@ -1,7 +1,8 @@
 import catalog from '../../../core/catalog/martial/artes_marciais_catalogo.json';
 import { COMBOS, MARTIAL } from '../../../core/catalog/martial';
 import { MARTIAL_PROGRAMS, PROGRAM_BY_ID, programMinutes, programRx } from '../../../core/catalog/martial/programs';
-import { STRIKES, calloutOf } from '../../../core/catalog/martial/strikes';
+import { directSlips, LEGACY_STRIKES, STRIKES, calloutOf } from '../../../core/catalog/martial/strikes';
+import { GODS_ROUTINE } from '../../../core/catalog/godsRoutine';
 import { getExercise } from '../../../core/catalog/exercises';
 import { editMartialRx, martialMinutes, martialRounds } from '../../../core/domain/martialRx';
 import { Level, MartialRx, MartialStyle, Prescription } from '../../../core/domain/types';
@@ -29,6 +30,7 @@ describe('dicionário de golpes (golpes_base do JSON)', () => {
 
   it('lê a sequência por voz', () => {
     expect(calloutOf(['1', '2', 'S1'])).toBe('Jab, Direto, Esquiva');
+    expect(calloutOf(['1', 'S1E', '2', 'S1D'])).toBe('Jab, Esquiva para a esquerda, Direto, Esquiva para a direita');
   });
 
   it('combos nomeados usam só códigos existentes e do próprio estilo', () => {
@@ -53,7 +55,7 @@ describe('treinos prontos (treinos_prontos do JSON)', () => {
     }
     const a = PROGRAM_BY_ID.am_boxe_01;
     expect(a.rounds).toHaveLength(7);
-    expect(a.rounds[0]).toEqual({ codes: ['1', '2', 'S1'], title: 'Jab, Direto, Esquiva', workS: 180, restS: 60, calloutEveryS: 6 });
+    expect(a.rounds[0]).toEqual({ codes: ['1', '2', 'S1D'], title: 'Jab, Direto, Esquiva para a direita', workS: 180, restS: 60, calloutEveryS: 6 });
   });
 
   it('a duração calculada dos rounds fica perto da declarada no JSON (o JSON arredonda para cima, até 3 min)', () => {
@@ -110,10 +112,10 @@ describe('motor de rounds com treino pronto', () => {
 
   it('PREPARE (10 s do JSON) → 7 rounds com tempos e intervalos de narração por round', () => {
     expect(plan[0]).toMatchObject({ kind: 'PREPARE', durationMs: 10_000 });
-    expect(plan[0].onEnter).toContainEqual({ type: 'speak', text: 'Prepare-se! Round 1:', combo: ['1', '2', 'S1'] });
+    expect(plan[0].onEnter).toContainEqual({ type: 'speak', text: 'Prepare-se! Round 1:', combo: ['1', '2', 'S1D'] });
     const rounds = plan.filter((p) => p.kind === 'ACTIVE_WORK');
     expect(rounds).toHaveLength(7);
-    expect(rounds[0].ref).toMatchObject({ round: 1, rounds: 7, codes: ['1', '2', 'S1'], comboTitle: 'Jab, Direto, Esquiva' });
+    expect(rounds[0].ref).toMatchObject({ round: 1, rounds: 7, codes: ['1', '2', 'S1D'], comboTitle: 'Jab, Direto, Esquiva para a direita' });
     expect(rounds[0].ref?.callouts?.slice(0, 3)).toEqual([2_000, 8_000, 14_000]); // intervalo_tts_seg = 6
     expect(rounds[6].ref?.callouts?.slice(0, 2)).toEqual([2_000, 10_000]); // round 7: 8 s
     expect(rounds[6].onEnter).toContainEqual({ type: 'speak', text: 'Último round!' });
@@ -266,5 +268,33 @@ describe('animação vetorial dos golpes (poses SVG)', () => {
     expect(impactPoint(MOTIONS.KN1, peak('KN1'))).toEqual(peak('KN1').rearKnee);
     expect(impactPoint(MOTIONS.EL1, peak('EL1'))).toEqual(peak('EL1').rearElbow);
     expect(impactPoint(MOTIONS.S1, peak('S1'))).toBeUndefined();
+  });
+});
+
+describe('esquiva com direção', () => {
+  it('directSlips: direita antes de golpe de trás, esquerda antes da frente, alterna em sequência', () => {
+    expect(directSlips(['1', 'S1', '2'])).toEqual(['1', 'S1D', '2']);
+    expect(directSlips(['1', 'S1', '5'])).toEqual(['1', 'S1E', '5']);
+    expect(directSlips(['1', 'S1', 'S1', '2'])).toEqual(['1', 'S1E', 'S1D', '2']);
+    expect(directSlips(['1', '2', 'S1'])).toEqual(['1', '2', 'S1D']);
+  });
+
+  it('nenhum combo pronto usa a esquiva sem direção; S1 fica fora do editor e do gerador', () => {
+    const all = [
+      ...MARTIAL_PROGRAMS.flatMap((p) => p.rounds.map((r) => r.codes)),
+      ...COMBOS.map((c) => c.codes),
+      ...GODS_ROUTINE.days.flatMap((d) => d.items.flatMap((i) => (i.prescription.kind === 'martial' ? i.prescription.roundPlan!.map((r) => r.codes) : []))),
+    ];
+    expect(all.some((codes) => codes.includes('S1'))).toBe(false);
+    expect(all.some((codes) => codes.includes('S1D'))).toBe(true);
+    expect(all.some((codes) => codes.includes('S1E'))).toBe(true);
+    expect(LEGACY_STRIKES.has('S1')).toBe(true);
+    for (const style of ['boxing', 'muay_thai', 'kickboxing'] as const) {
+      const pool = strikePool(style, 'advanced');
+      expect(pool).not.toContain('S1');
+      expect(pool).toEqual(expect.arrayContaining(['S1D', 'S1E']));
+    }
+    expect(STRIKES.S1D.tts).toBe('Esquiva para a direita');
+    expect(STRIKES.S1E.tts).toBe('Esquiva para a esquerda');
   });
 });

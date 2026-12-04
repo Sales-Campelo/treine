@@ -106,7 +106,7 @@ export interface Exercise {
 export type MartialStyle = 'boxing' | 'muay_thai' | 'kickboxing';
 export const MARTIAL_STYLE_LABEL: Record<MartialStyle, string> = { boxing: 'Boxe', muay_thai: 'Muay Thai', kickboxing: 'Kickboxing' };
 
-/** Golpe atômico do dicionário (`golpes_base`): 1 = Jab, 2 = Direto, S1 = Esquiva… */
+/** Golpe atômico do dicionário (`golpes_base`): 1 = Jab, 2 = Direto, S1D/S1E = Esquiva para a direita/esquerda… */
 export type StrikeCategory = 'punch' | 'kick' | 'knee' | 'elbow' | 'defense' | 'footwork';
 export interface Strike {
   code: string;
@@ -129,7 +129,7 @@ export interface Combo {
   id: string;
   style: MartialStyle;
   name: string;
-  /** Códigos dos golpes (["1","2","S1"]). */
+  /** Códigos dos golpes (["1","2","S1D"]). */
   codes: string[];
   strikes: string[];
   callout: string; // texto lido pelo TTS

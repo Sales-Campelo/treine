@@ -4591,13 +4591,13 @@ insert into exercise_muscles (exercise_id, muscle_id, role, activation) values (
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('04a4724f-0e9a-5d06-8410-8ff82a6b7f39', 'forearms', 'secondary', 0.4);
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('04a4724f-0e9a-5d06-8410-8ff82a6b7f39', 'front_delts', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
-values ('7d01d27c-ac2b-5534-affb-5f042c9b97f4', null, 'am_boxe_01', 'A. Slips & Esquivas', 'martial', 'round', 'intermediate', array['conditioning','skill']::goal_kind[], array['Saco de pancada ou sombra','Luvas']::text[], null, 'Round 1 (3:00 / 60s descanso): Jab, Direto, Esquiva
-Round 2 (3:00 / 60s descanso): Esquiva, Direto, Cruzado
-Round 3 (3:00 / 60s descanso): Jab, Esquiva, Jab, Direto
+values ('7d01d27c-ac2b-5534-affb-5f042c9b97f4', null, 'am_boxe_01', 'A. Slips & Esquivas', 'martial', 'round', 'intermediate', array['conditioning','skill']::goal_kind[], array['Saco de pancada ou sombra','Luvas']::text[], null, 'Round 1 (3:00 / 60s descanso): Jab, Direto, Esquiva para a direita
+Round 2 (3:00 / 60s descanso): Esquiva para a direita, Direto, Cruzado
+Round 3 (3:00 / 60s descanso): Jab, Esquiva para a esquerda, Jab, Direto
 Round 4 (3:00 / 60s descanso): Jab, Direto, Pêndulo, Cruzado
-Round 5 (3:00 / 60s descanso): Duplo Jab, Esquiva, Upper, Direto
+Round 5 (3:00 / 60s descanso): Duplo Jab, Esquiva para a esquerda, Upper, Direto
 Round 6 (3:00 / 60s descanso): Jab, Direto, Cruzado, Pêndulo, Direto
-Round 7 (3:00 / 60s descanso): Esquiva, Gancho no Corpo, Cruzado, Direto', '{"style":"boxing","groups":[],"catalog_no":null,"source_id":null,"steps":["Round 1 (3:00 / 60s descanso): Jab, Direto, Esquiva","Round 2 (3:00 / 60s descanso): Esquiva, Direto, Cruzado","Round 3 (3:00 / 60s descanso): Jab, Esquiva, Jab, Direto","Round 4 (3:00 / 60s descanso): Jab, Direto, Pêndulo, Cruzado","Round 5 (3:00 / 60s descanso): Duplo Jab, Esquiva, Upper, Direto","Round 6 (3:00 / 60s descanso): Jab, Direto, Cruzado, Pêndulo, Direto","Round 7 (3:00 / 60s descanso): Esquiva, Gancho no Corpo, Cruzado, Direto"],"tip":"7 rounds narrados por voz • ~29 min","media_keys":[]}'::jsonb)
+Round 7 (3:00 / 60s descanso): Esquiva para a esquerda, Gancho no Corpo, Cruzado, Direto', '{"style":"boxing","groups":[],"catalog_no":null,"source_id":null,"steps":["Round 1 (3:00 / 60s descanso): Jab, Direto, Esquiva para a direita","Round 2 (3:00 / 60s descanso): Esquiva para a direita, Direto, Cruzado","Round 3 (3:00 / 60s descanso): Jab, Esquiva para a esquerda, Jab, Direto","Round 4 (3:00 / 60s descanso): Jab, Direto, Pêndulo, Cruzado","Round 5 (3:00 / 60s descanso): Duplo Jab, Esquiva para a esquerda, Upper, Direto","Round 6 (3:00 / 60s descanso): Jab, Direto, Cruzado, Pêndulo, Direto","Round 7 (3:00 / 60s descanso): Esquiva para a esquerda, Gancho no Corpo, Cruzado, Direto"],"tip":"7 rounds narrados por voz • ~29 min","media_keys":[]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '7d01d27c-ac2b-5534-affb-5f042c9b97f4';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7d01d27c-ac2b-5534-affb-5f042c9b97f4', 'front_delts', 'primary', 0.85);
@@ -4629,10 +4629,10 @@ insert into exercise_muscles (exercise_id, muscle_id, role, activation) values (
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('38af5af1-0d0c-55ab-b651-8831e828a0f4', null, 'am_boxe_03', 'C. CounterAttacks (Contra-Ataques)', 'martial', 'round', 'advanced', array['conditioning','skill']::goal_kind[], array['Saco de pancada ou sombra','Luvas']::text[], null, 'Round 1 (3:00 / 60s descanso): Bloqueio, Direto, Cruzado
 Round 2 (3:00 / 60s descanso): Recuo, Direto, Cruzado, Direto
-Round 3 (3:00 / 60s descanso): Esquiva, Upper Direito, Cruzado
+Round 3 (3:00 / 60s descanso): Esquiva para a direita, Upper Direito, Cruzado
 Round 4 (3:00 / 60s descanso): Pêndulo, Cruzado, Direto, Gancho no Corpo
 Round 5 (3:00 / 60s descanso): Bloqueio, Gancho no Corpo, Upper, Direto
-Round 6 (3:00 / 60s descanso): Esquiva, Direto no Corpo, Cruzado na Cabeça', '{"style":"boxing","groups":[],"catalog_no":null,"source_id":null,"steps":["Round 1 (3:00 / 60s descanso): Bloqueio, Direto, Cruzado","Round 2 (3:00 / 60s descanso): Recuo, Direto, Cruzado, Direto","Round 3 (3:00 / 60s descanso): Esquiva, Upper Direito, Cruzado","Round 4 (3:00 / 60s descanso): Pêndulo, Cruzado, Direto, Gancho no Corpo","Round 5 (3:00 / 60s descanso): Bloqueio, Gancho no Corpo, Upper, Direto","Round 6 (3:00 / 60s descanso): Esquiva, Direto no Corpo, Cruzado na Cabeça"],"tip":"6 rounds narrados por voz • ~26 min","media_keys":[]}'::jsonb)
+Round 6 (3:00 / 60s descanso): Esquiva para a direita, Direto no Corpo, Cruzado na Cabeça', '{"style":"boxing","groups":[],"catalog_no":null,"source_id":null,"steps":["Round 1 (3:00 / 60s descanso): Bloqueio, Direto, Cruzado","Round 2 (3:00 / 60s descanso): Recuo, Direto, Cruzado, Direto","Round 3 (3:00 / 60s descanso): Esquiva para a direita, Upper Direito, Cruzado","Round 4 (3:00 / 60s descanso): Pêndulo, Cruzado, Direto, Gancho no Corpo","Round 5 (3:00 / 60s descanso): Bloqueio, Gancho no Corpo, Upper, Direto","Round 6 (3:00 / 60s descanso): Esquiva para a direita, Direto no Corpo, Cruzado na Cabeça"],"tip":"6 rounds narrados por voz • ~26 min","media_keys":[]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '38af5af1-0d0c-55ab-b651-8831e828a0f4';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('38af5af1-0d0c-55ab-b651-8831e828a0f4', 'front_delts', 'primary', 0.85);

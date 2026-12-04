@@ -114,6 +114,18 @@ export const MOTIONS: Record<string, StrikeMotion> = {
     pose: { head: [128, 64], neck: [117, 80], hip: [101, 124], leadKnee: [126, 156], rearKnee: [86, 156], leadElbow: [128, 100], leadHand: [140, 76], rearElbow: [110, 104], rearHand: [126, 80] },
     trail: 'M112 50 Q124 54 128 64',
   },
+  // Esquiva com direção: de perfil, a esquerda leva a cabeça à frente (como o S1) e a direita
+  // afunda e recua um pouco a cabeça para o lado de trás.
+  S1E: {
+    limb: 'body', durationMs: DEF_MS,
+    pose: { head: [128, 64], neck: [117, 80], hip: [101, 124], leadKnee: [126, 156], rearKnee: [86, 156], leadElbow: [128, 100], leadHand: [140, 76], rearElbow: [110, 104], rearHand: [126, 80] },
+    trail: 'M112 50 Q124 54 128 64',
+  },
+  S1D: {
+    limb: 'body', durationMs: DEF_MS,
+    pose: { head: [104, 66], neck: [106, 82], hip: [98, 126], leadKnee: [124, 158], rearKnee: [84, 158], leadElbow: [124, 100], leadHand: [134, 74], rearElbow: [106, 104], rearHand: [120, 78] },
+    trail: 'M112 50 Q104 56 104 66',
+  },
   D1: {
     limb: 'body', durationMs: DEF_MS + 140,
     pose: { head: [124, 86], neck: [114, 98], hip: [98, 134], leadKnee: [124, 162], rearKnee: [82, 160], leadElbow: [130, 116], leadHand: [140, 90], rearElbow: [112, 118], rearHand: [128, 94] },

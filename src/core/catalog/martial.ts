@@ -1,6 +1,6 @@
 /**
  * Catálogo de artes marciais (fase 3) — arquitetura modular por golpes atômicos:
- *  - `martial/strikes.ts`  dicionário de golpes (1 = Jab, 2 = Direto, S1 = Esquiva…) do JSON;
+ *  - `martial/strikes.ts`  dicionário de golpes (1 = Jab, 2 = Direto, S1D/S1E = Esquiva para a direita/esquerda…) do JSON;
  *  - `martial/programs.ts` treinos prontos (rounds + sequências) do JSON;
  *  - aqui: exercícios-base de luta, os treinos prontos como exercícios e os combos nomeados.
  * Nada de vídeo/GIF: o combo é texto (códigos) narrado por TTS + animação Lottie leve por golpe.
@@ -44,7 +44,7 @@ export const COMBOS: Combo[] = [
   combo('c_1b_2', 'boxing', ['1B', '2'], 2),
   combo('c_1_2_3b', 'boxing', ['1', '2', '3B'], 3),
   combo('c_1_2_3_2', 'boxing', ['1', '2', '3', '2'], 3),
-  combo('c_slip_2_3', 'boxing', ['S1', '2', '3'], 3),
+  combo('c_slip_2_3', 'boxing', ['S1D', '2', '3'], 3),
   combo('c_1_2_d1_3', 'boxing', ['1', '2', 'D1', '3'], 4),
   combo('c_1_6_3_2', 'boxing', ['1', '6', '3', '2'], 4),
   combo('c_blk_3b_5_2', 'boxing', ['BLK', '3B', '5', '2'], 5),

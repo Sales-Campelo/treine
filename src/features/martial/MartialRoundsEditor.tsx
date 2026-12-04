@@ -9,7 +9,7 @@
  */
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { STRIKES } from '../../core/catalog/martial/strikes';
+import { LEGACY_STRIKES, STRIKES } from '../../core/catalog/martial/strikes';
 import { sayHybrid } from '../../core/audio/voice';
 import { roundCombos } from '../../core/domain/martialRx';
 import { MARTIAL_STYLE_LABEL, MartialRx, MartialStyle, RoutineItem, STANCE_LABEL, Stance, StrikeCategory } from '../../core/domain/types';
@@ -181,7 +181,7 @@ function ComboPanel({ codes, style, stance, allowed, onChange, onListen, onDone 
       <StrikeAnimation code={last?.code ?? draft.at(-1)} stance={stance} trigger={`${last?.code}:${last?.n ?? 0}`} playing={!!last} height={150} />
 
       {GROUPS.map((g) => {
-        const list = Object.values(STRIKES).filter((s) => s.category === g.cat && allowed(s.code));
+        const list = Object.values(STRIKES).filter((s) => s.category === g.cat && !LEGACY_STRIKES.has(s.code) && allowed(s.code));
         if (!list.length) return null;
         return (
           <View key={g.cat} style={{ gap: 6 }}>

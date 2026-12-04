@@ -78,7 +78,7 @@ describe('instalação nova: estado do usuário zerado', () => {
   it('conteúdo do app continua: catálogos, golpes e treinos prontos', () => {
     expect(EXERCISES.filter((e) => e.modality === 'strength')).toHaveLength(150 + STRENGTH_FREE.length);
     expect(EXERCISES.filter((e) => e.modality === 'calisthenics').length).toBeGreaterThanOrEqual(150);
-    expect(Object.keys(STRIKES)).toHaveLength(37);
+    expect(Object.keys(STRIKES)).toHaveLength(39);
     expect(MARTIAL_PROGRAMS).toHaveLength(5);
     expect(TEMPLATE_ROUTINES.length).toBeGreaterThanOrEqual(3);
   });
@@ -116,6 +116,21 @@ describe('migração v7: Treino dos Deuses segue a nova divisão', () => {
     expect(gods.days.every((d) => d.items.length > 0)).toBe(true);
     expect(m.routines[1]).toBe(other);
     expect(m.activeRoutineId).toBe('deuses_meu');
+  });
+});
+
+describe('migração v8: esquiva com direção', () => {
+  it('troca o S1 dos rounds de luta salvos pela esquiva com direção (título gerado acompanha)', () => {
+    const luta = {
+      id: 'luta', name: 'Minha luta', modality: 'martial', goal: 'conditioning', tag: 'Personalizado', description: '',
+      days: [{ id: 'd', name: 'Boxe', items: [{ id: 'i', exerciseId: 'boxing_rounds', prescription: { kind: 'martial', rounds: 1, workS: 120, restS: 60, comboIds: [], calloutEveryS: 6, randomize: false,
+        roundPlan: [{ codes: ['1', 'S1', '2'], title: 'Jab, Esquiva, Direto', workS: 120, restS: 60, calloutEveryS: 6 }, { codes: ['S1', '3'], title: 'Meu nome', workS: 120, restS: 60, calloutEveryS: 6 }] } }] }],
+    } as unknown as Routine;
+    const m = migrateAppState({ ...freshUserData(), routines: [luta] }, 7);
+    const rx = m.routines[0].days[0].items[0].prescription;
+    if (rx.kind !== 'martial') throw new Error('kind');
+    expect(rx.roundPlan!.map((r) => r.codes)).toEqual([['1', 'S1D', '2'], ['S1E', '3']]);
+    expect(rx.roundPlan!.map((r) => r.title)).toEqual(['Jab, Esquiva dir., Direto', 'Meu nome']);
   });
 });
 

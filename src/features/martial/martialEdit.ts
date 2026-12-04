@@ -57,7 +57,7 @@ export function toEditable(item: RoutineItem): RoutineItem {
 /** Treino novo montado pelo usuário: 3 rounds × 3 min / 60 s, 2 combos por round. */
 export function newCustomItem(style: MartialStyle = 'boxing', id = 'custom_martial'): RoutineItem {
   const starters: Record<MartialStyle, string[][]> = {
-    boxing: [['1', '2'], ['1', '2', '3'], ['1', '1', '2'], ['1', '2', '3', '2'], ['1', 'S1', '2'], ['1B', '2', '3']],
+    boxing: [['1', '2'], ['1', '2', '3'], ['1', '1', '2'], ['1', '2', '3', '2'], ['1', 'S1D', '2'], ['1B', '2', '3']],
     muay_thai: [['1', '2', 'K1'], ['T1', '2'], ['1', '2', 'KN1'], ['1', '3', 'K2'], ['K1', '2', '3'], ['1', '2', 'EL1']],
     kickboxing: [['1', '2', 'K1'], ['1', '2', '3'], ['T1', '1', '2'], ['1', '2B', '3'], ['1', '2', 'K2'], ['3', '2', 'K1']],
   };

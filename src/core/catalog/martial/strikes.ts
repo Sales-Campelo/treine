@@ -30,7 +30,9 @@ const EXTRA: Record<string, { short: string; side: Strike['side']; minLevel: Lev
   '1B': { short: 'Jab corpo', side: 'lead', minLevel: 'beginner' },
   '2B': { short: 'Direto corpo', side: 'rear', minLevel: 'beginner' },
   '3B': { short: 'Gancho fígado', side: 'lead', minLevel: 'intermediate' },
-  S1: { short: 'Esquiva', side: 'none', minLevel: 'intermediate' },
+  S1: { short: 'Esquiva', side: 'none', minLevel: 'intermediate' }, // legado: sem direção
+  S1D: { short: 'Esquiva dir.', side: 'none', minLevel: 'intermediate' },
+  S1E: { short: 'Esquiva esq.', side: 'none', minLevel: 'intermediate' },
   D1: { short: 'Pêndulo', side: 'none', minLevel: 'intermediate' },
   PB: { short: 'Recua', side: 'none', minLevel: 'beginner' },
   BLK: { short: 'Bloqueio', side: 'none', minLevel: 'beginner' },
@@ -85,7 +87,31 @@ export const STRIKE_CODES = Object.keys(STRIKES);
 
 export const STRIKE_CATEGORY_LABEL: Record<StrikeCategory, string> = { punch: 'Soco', kick: 'Chute', knee: 'Joelhada', elbow: 'Cotovelada', defense: 'Defesa', footwork: 'Movimentação' };
 
-/** Texto falado para uma sequência: ["1","2","S1"] → "Jab, Direto, Esquiva". */
+/** Texto falado para uma sequência: ["1","2","S1D"] → "Jab, Direto, Esquiva para a direita". */
 export const calloutOf = (codes: string[]) => codes.map((c) => STRIKES[c]?.tts ?? c).join(', ');
-/** Título curto: ["1","2","S1"] → "Jab, Direto, Esquiva" (rótulos do visor). */
+/** Título curto: ["1","2","S1D"] → "Jab, Direto, Esquiva dir." (rótulos do visor). */
 export const titleOf = (codes: string[]) => codes.map((c) => STRIKES[c]?.short ?? c).join(', ');
+
+/** Golpes antigos que só existem para ler o histórico: não aparecem no editor nem no gerador. */
+export const LEGACY_STRIKES = new Set(['S1']);
+
+/**
+ * Dá direção às esquivas sem lado (`S1`), em guarda ortodoxa: antes de um golpe de trás esquiva
+ * para a direita (carrega a mão de trás); antes de um golpe da frente, para a esquerda; no fim do
+ * combo, para a direita. Esquivas seguidas alternam, terminando no lado certo para o golpe seguinte.
+ */
+export function directSlips(codes: string[]): string[] {
+  const out = [...codes];
+  let next: 'S1D' | 'S1E' = 'S1D';
+  for (let i = out.length - 1; i >= 0; i--) {
+    const c = out[i];
+    if (c === 'S1') {
+      out[i] = next;
+      next = next === 'S1D' ? 'S1E' : 'S1D';
+    } else {
+      const side = STRIKES[c]?.side;
+      next = side === 'lead' ? 'S1E' : 'S1D';
+    }
+  }
+  return out;
+}

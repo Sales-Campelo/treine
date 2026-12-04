@@ -10,6 +10,7 @@
  * Funções puras (sem AsyncStorage) — testáveis.
  */
 import { GODS_ROUTINE } from '../catalog/godsRoutine';
+import { directSlips, titleOf } from '../catalog/martial/strikes';
 import { cloneTemplate } from '../domain/templates';
 import { BodyMeasurement, Profile, Routine, ScheduledWorkout, Session } from '../domain/types';
 
@@ -61,7 +62,7 @@ export const freshUserData = (): UserData => {
  * rotinas fictícias (inclusive rotinas de teste criadas sobre a demo) → voltam ao estado de
  * instalação nova uma única vez. Daqui em diante, dados reais do usuário são preservados.
  */
-export const APP_STATE_VERSION = 7;
+export const APP_STATE_VERSION = 8;
 
 export function migrateAppState<T extends object>(persisted: T, version: number): T & UserData {
   if (version < 5) {
@@ -70,17 +71,16 @@ export function migrateAppState<T extends object>(persisted: T, version: number)
     void _drop;
     return { ...(rest as T), ...freshUserData() };
   }
-  const st = persisted as T & UserData;
+  let st = persisted as T & UserData;
   // v6: rotina padrão "Treino dos Deuses" — adicionada (e ativada se não houver ativa) sem tocar nos dados do usuário.
   if (version < 6 && !(st.routines ?? []).some((r) => r.templateId === GODS_ROUTINE.id)) {
     const gods = defaultRoutine();
-    return { ...st, routines: [gods, ...(st.routines ?? [])], activeRoutineId: st.activeRoutineId ?? gods.id };
-  }
-  // v7: "Treino dos Deuses" segue a nova divisão do PDF → a cópia do usuário recebe os dias novos
-  // (mantém o id da rotina e, dia a dia, o id do dia, para o histórico continuar ligado).
-  if (version < 7) {
+    st = { ...st, routines: [gods, ...(st.routines ?? [])], activeRoutineId: st.activeRoutineId ?? gods.id };
+  } else if (version < 7) {
+    // v7: "Treino dos Deuses" segue a nova divisão do PDF → a cópia do usuário recebe os dias novos
+    // (mantém o id da rotina e, dia a dia, o id do dia, para o histórico continuar ligado).
     const fresh = defaultRoutine();
-    return {
+    st = {
       ...st,
       routines: (st.routines ?? []).map((r) =>
         r.templateId !== GODS_ROUTINE.id
@@ -89,7 +89,29 @@ export function migrateAppState<T extends object>(persisted: T, version: number)
       ),
     };
   }
+  // v8: esquiva com direção — o `S1` (sem lado) dos combos salvos vira S1D/S1E.
+  if (version < 8) st = { ...st, routines: (st.routines ?? []).map(directRoutineSlips) };
   return st;
+}
+
+/** Troca o `S1` legado dos rounds de luta de uma rotina pela esquiva com direção. */
+export function directRoutineSlips(r: Routine): Routine {
+  let changed = false;
+  const days = r.days.map((d) => ({
+    ...d,
+    items: d.items.map((it) => {
+      const rx = it.prescription;
+      if (rx.kind !== 'martial' || !rx.roundPlan?.some((p) => p.codes.includes('S1') || p.combos?.some((c) => c.includes('S1')))) return it;
+      changed = true;
+      const roundPlan = rx.roundPlan.map((p) => {
+        const codes = directSlips(p.codes);
+        const title = p.title && p.title === titleOf(p.codes) ? titleOf(codes) : p.title;
+        return { ...p, codes, title, ...(p.combos ? { combos: p.combos.map(directSlips) } : {}) };
+      });
+      return { ...it, prescription: { ...rx, roundPlan } };
+    }),
+  }));
+  return changed ? { ...r, days } : r;
 }
 
 /** O perfil já passou pelo onboarding (ou o usuário pulou)? */

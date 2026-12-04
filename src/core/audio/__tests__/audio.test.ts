@@ -51,7 +51,7 @@ describe('áudio por modalidade', () => {
     const plan = buildPlan(quickItemsFor('am_boxe_01'), 1);
     const fx = allEffects(plan);
     expect(planHasVoice(plan)).toBe(true);
-    expect(fx).toContainEqual({ type: 'speak', text: '', combo: ['1', '2', 'S1'] });
+    expect(fx).toContainEqual({ type: 'speak', text: '', combo: ['1', '2', 'S1D'] });
     expect(fx).toContainEqual({ type: 'sound', sound: 'gong' });
     expect(fx).toContainEqual({ type: 'sound', sound: 'beep' });
     const total = plan.reduce((a, p) => a + (p.durationMs ?? 0), 0);

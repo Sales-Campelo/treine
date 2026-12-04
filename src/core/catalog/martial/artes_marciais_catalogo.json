@@ -122,6 +122,30 @@
       "tts": "Esquiva",
       "animacao": "slip.json"
     },
+    "S1D": {
+      "codigo": "S1D",
+      "nome": "Esquiva para a Direita (Slip)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Esquiva para a direita",
+      "animacao": "slip.json"
+    },
+    "S1E": {
+      "codigo": "S1E",
+      "nome": "Esquiva para a Esquerda (Slip)",
+      "categoria": "defesa",
+      "modalidades": [
+        "boxe",
+        "muay_thai",
+        "kickboxing"
+      ],
+      "tts": "Esquiva para a esquerda",
+      "animacao": "slip.json"
+    },
     "D1": {
       "codigo": "D1",
       "nome": "Pêndulo (Roll / Duck)",
@@ -459,11 +483,11 @@
           "duracao_seg": 180,
           "descanso_seg": 60,
           "intervalo_tts_seg": 6,
-          "combo_titulo": "Jab, Direto, Esquiva",
+          "combo_titulo": "Jab, Direto, Esquiva para a direita",
           "sequencia": [
             "1",
             "2",
-            "S1"
+            "S1D"
           ]
         },
         {
@@ -471,9 +495,9 @@
           "duracao_seg": 180,
           "descanso_seg": 60,
           "intervalo_tts_seg": 6,
-          "combo_titulo": "Esquiva, Direto, Cruzado",
+          "combo_titulo": "Esquiva para a direita, Direto, Cruzado",
           "sequencia": [
-            "S1",
+            "S1D",
             "2",
             "3"
           ]
@@ -483,10 +507,10 @@
           "duracao_seg": 180,
           "descanso_seg": 60,
           "intervalo_tts_seg": 6,
-          "combo_titulo": "Jab, Esquiva, Jab, Direto",
+          "combo_titulo": "Jab, Esquiva para a esquerda, Jab, Direto",
           "sequencia": [
             "1",
-            "S1",
+            "S1E",
             "1",
             "2"
           ]
@@ -509,11 +533,11 @@
           "duracao_seg": 180,
           "descanso_seg": 60,
           "intervalo_tts_seg": 7,
-          "combo_titulo": "Duplo Jab, Esquiva, Upper, Direto",
+          "combo_titulo": "Duplo Jab, Esquiva para a esquerda, Upper, Direto",
           "sequencia": [
             "1",
             "1",
-            "S1",
+            "S1E",
             "5",
             "2"
           ]
@@ -537,9 +561,9 @@
           "duracao_seg": 180,
           "descanso_seg": 60,
           "intervalo_tts_seg": 8,
-          "combo_titulo": "Esquiva, Gancho no Corpo, Cruzado, Direto",
+          "combo_titulo": "Esquiva para a esquerda, Gancho no Corpo, Cruzado, Direto",
           "sequencia": [
-            "S1",
+            "S1E",
             "3B",
             "3",
             "2"
@@ -732,9 +756,9 @@
           "duracao_seg": 180,
           "descanso_seg": 60,
           "intervalo_tts_seg": 7,
-          "combo_titulo": "Esquiva, Upper Direito, Cruzado",
+          "combo_titulo": "Esquiva para a direita, Upper Direito, Cruzado",
           "sequencia": [
-            "S1",
+            "S1D",
             "6",
             "3"
           ]
@@ -770,9 +794,9 @@
           "duracao_seg": 180,
           "descanso_seg": 60,
           "intervalo_tts_seg": 7,
-          "combo_titulo": "Esquiva, Direto no Corpo, Cruzado na Cabeça",
+          "combo_titulo": "Esquiva para a direita, Direto no Corpo, Cruzado na Cabeça",
           "sequencia": [
-            "S1",
+            "S1D",
             "2B",
             "3"
           ]

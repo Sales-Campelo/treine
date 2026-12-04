@@ -14,7 +14,7 @@ const rxOf = (it: { prescription: unknown }) => it.prescription as MartialRx;
 describe('dicionário completo do boxe', () => {
   it('37 movimentos: golpes 1–6, variações, defesas e movimentação de pernas', () => {
     expect(Object.keys(STRIKES)).toHaveLength(Object.keys(catalog.golpes_base).length);
-    expect(Object.keys(STRIKES)).toHaveLength(37);
+    expect(Object.keys(STRIKES)).toHaveLength(39);
     for (const c of ['4B', '5B', 'OH', 'BO', 'GZ', 'SM', 'CH']) expect(STRIKES[c].category).toBe('punch');
     for (const c of ['PR', 'DK', 'SR', 'CL']) expect(STRIKES[c].category).toBe('defense');
     for (const c of ['STF', 'STB', 'PV', 'SS', 'SW', 'PD', 'CR']) expect(STRIKES[c].category).toBe('footwork');
@@ -92,9 +92,11 @@ describe('vários combos por round', () => {
 
   it('treinos prontos e Treino dos Deuses continuam com 1 combo por round', () => {
     const plan = buildPlan(quickItemsFor('am_boxe_01'), 1).find((p) => p.kind === 'ACTIVE_WORK')!;
-    expect(plan.ref?.calloutCodes?.every((c) => c.join() === '1,2,S1')).toBe(true);
-    const boxe = GODS_ROUTINE.days[0].items.at(-1)!;
-    expect(buildPlan([boxe], 1).filter((p) => p.kind === 'ACTIVE_WORK')).toHaveLength(3);
+    expect(plan.ref?.calloutCodes?.every((c) => c.join() === '1,2,S1D')).toBe(true);
+    const boxe = GODS_ROUTINE.days[1].items.find((i) => i.prescription.kind === 'martial')!;
+    const work = buildPlan([boxe], 1).filter((p) => p.kind === 'ACTIVE_WORK');
+    expect(work).toHaveLength(8);
+    expect(work.every((p) => p.ref?.calloutCodes?.every((c) => c.join() === p.ref?.codes?.join()))).toBe(true);
   });
 });
 
