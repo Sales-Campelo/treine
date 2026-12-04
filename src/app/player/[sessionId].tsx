@@ -37,8 +37,8 @@ export default function PlayerRoute() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View_ now={now} />
-      {/* Luta mostra o PREPARE-SE no próprio banner (com o visor do 1º combo); as outras usam o overlay. */}
-      {v.effective === 'PREPARE' && kind !== 'martial' && <PrepareOverlay now={now} onClose={exit.openExit} />}
+      {/* Luta mostra o PREPARE-SE no próprio banner (com o visor do 1º combo); as outras usam o overlay só no início do treino; entre séries a contagem fica no rodapé. */}
+      {v.effective === 'PREPARE' && v.timer.index === 0 && kind !== 'martial' && <PrepareOverlay now={now} onClose={exit.openExit} />}
       {exit.sheet}
     </View>
   );

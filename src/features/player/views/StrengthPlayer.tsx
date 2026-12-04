@@ -25,7 +25,7 @@ export function StrengthPlayer({ now }: { now: number }) {
 
   const rx = v.item?.prescription.kind === 'strength' ? v.item.prescription : null;
   const sets = rx?.sets ?? [];
-  const activeEntry = v.phase?.kind === 'ACTIVE_WORK' && v.phase.ref?.blockIndex === v.block ? v.phase.ref.entryIndex : -1;
+  const activeEntry = (v.phase?.kind === 'ACTIVE_WORK' || v.phase?.kind === 'PREPARE') && v.phase.ref?.blockIndex === v.block ? v.phase.ref.entryIndex : -1;
   const doneEntries = new Set(v.session?.entries.filter((e) => e.blockIndex === v.block).map((e) => e.entryIndex));
 
   const pr = useMemo(() => {
@@ -40,6 +40,7 @@ export function StrengthPlayer({ now }: { now: number }) {
     setEditing(j);
   };
   const resting = v.effective === 'REST';
+  const preparing = v.effective === 'PREPARE';
   const paused = v.isPaused;
   const pauseBtn = (
     <IconButton
@@ -181,6 +182,27 @@ export function StrengthPlayer({ now }: { now: number }) {
               <IconButton icon="plus" size={56} bg={colors.surfaceHigh} label="Mais 15 segundos" onPress={() => dispatch({ type: 'ADJUST', deltaMs: 15000 })} />
               {pauseBtn}
               <PillButton label="Pular descanso" icon="skip-next" style={{ flex: 1 }} onPress={() => dispatch({ type: 'SKIP' })} />
+            </View>
+          </>
+        ) : preparing ? (
+          <>
+            <View style={styles.rowBetween}>
+              <View style={{ flex: 1 }}>
+                <T v="headlineLg">Prepare-se! <T v="headlineLg" color={colors.primary}>●</T></T>
+                <T v="bodyMd" color={colors.textSubtle}>
+                  Série {(v.phase?.ref?.entryIndex ?? 0) + 1} de {v.exercise?.name ?? 'exercício'} começa em instantes
+                </T>
+              </View>
+              <View style={[styles.row, { gap: 6, backgroundColor: colors.surfaceHigh, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.full }]}>
+                <Icon name="timer-sand" size={22} color={colors.primary} />
+                <T v="metricSm" color={colors.primary}>{mmssCeil(v.clock.remainingMs ?? 0)}</T>
+              </View>
+            </View>
+            <ProgressBar value={v.clock.progress} />
+            <View style={[styles.row, { gap: 12 }]}>
+              <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.55 }} onPress={onBack} />
+              {pauseBtn}
+              <PillButton label="Começar agora" icon="play" style={{ flex: 1 }} onPress={() => dispatch({ type: 'SKIP' })} />
             </View>
           </>
         ) : v.phase?.durationMs != null && v.effective === 'ACTIVE_WORK' ? (

@@ -237,8 +237,8 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
         ) : (
           <>
             <View style={styles.rowBetween}>
-              <T v="labelLg">{resting ? 'Recupere o fôlego 💨' : cref && !lastOfRound ? 'Sem descanso: emende o próximo! ⚡' : holdMode ? 'Mantenha a posição! 🔥' : 'Execução controlada 💪'}</T>
-              <T v="labelMd" color={colors.primary}>{resting ? 'Solte os ombros' : 'Trave glúteos e abdômen'}</T>
+              <T v="labelLg">{preparing ? 'Prepare-se! ⏱' : resting ? 'Recupere o fôlego 💨' : cref && !lastOfRound ? 'Sem descanso: emende o próximo! ⚡' : holdMode ? 'Mantenha a posição! 🔥' : 'Execução controlada 💪'}</T>
+              <T v="labelMd" color={colors.primary}>{preparing ? 'Próxima série em instantes' : resting ? 'Solte os ombros' : 'Trave glúteos e abdômen'}</T>
             </View>
             <View style={[styles.row, { gap: 12 }]}>
               <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.6 }} onPress={onBack} />
