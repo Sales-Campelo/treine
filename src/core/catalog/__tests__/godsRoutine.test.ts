@@ -43,21 +43,30 @@ describe('Treino dos Deuses (rotina padrão do app)', () => {
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
   });
 
-  it('mescla as 3 modalidades: musculação + boxe (A/B/C) + calistenia (PULL/PUSH/LEG)', () => {
+  it('mescla as 3 modalidades: musculação A/B/C (Seg/Qua/Sex) + calistenia e boxe (Ter/Qui/Sáb)', () => {
     const kinds = new Set(items.map((i) => i.prescription.kind));
     expect([...kinds].sort()).toEqual(['calisthenics', 'martial', 'strength']);
-    for (const name of ['A —', 'B —', 'C —']) {
-      const day = r.days.find((d) => d.name.startsWith(name))!;
-      expect(day.items.at(-1)!.prescription.kind).toBe('martial'); // boxe no lugar da esteira
+    const byDay = (w: number) => r.days.find((d) => d.weekdays?.[0] === w)!;
+    for (const w of [1, 3, 5]) expect(byDay(w).items.every((i) => i.prescription.kind === 'strength')).toBe(true);
+    for (const w of [2, 4, 6]) {
+      const ks = byDay(w).items.map((i) => i.prescription.kind);
+      expect(ks.filter((k) => k === 'martial')).toHaveLength(1);
+      expect(ks).toContain('calisthenics');
     }
-    expect(r.days.filter((d) => d.items.every((i) => i.prescription.kind === 'calisthenics'))).toHaveLength(2);
+    expect(byDay(2).items[0].prescription.kind).toBe('martial'); // Ter: boxe primeiro
+    expect(byDay(4).items.at(-1)!.prescription.kind).toBe('martial');
+    expect(byDay(6).items.at(-1)!.prescription.kind).toBe('martial');
+    expect(r.days.map((d) => d.name.slice(0, 3)).filter((n) => /^[ABC] —/.test(n))).toEqual(['A —', 'C —', 'B —']);
   });
 
-  it('combos de boxe usam golpes válidos do boxe', () => {
-    for (const it of items) {
-      if (it.prescription.kind !== 'martial') continue;
-      expect(it.prescription.roundPlan).toHaveLength(3);
-      for (const round of it.prescription.roundPlan!) {
+  it('boxe: 8R / 9R / 7R de 2 min com 60 s de descanso e golpes válidos do boxe', () => {
+    const martial = items.flatMap((it) => (it.prescription.kind === 'martial' ? [it.prescription] : []));
+    expect(martial.map((p) => p.roundPlan!.length)).toEqual([8, 9, 7]);
+    for (const p of martial) {
+      expect(p.rounds).toBe(p.roundPlan!.length);
+      for (const round of p.roundPlan!) {
+        expect(round.workS).toBe(120);
+        expect(round.restS).toBe(60);
         for (const c of round.codes) expect(STRIKES[c]?.styles).toContain('boxing');
       }
     }
@@ -70,7 +79,7 @@ describe('Treino dos Deuses (rotina padrão do app)', () => {
     }
   });
 
-  it('cada dia vira um plano executável (boxe narrado ao fim de A/B/C; ciclo LEG no sábado)', () => {
+  it('cada dia vira um plano executável (ciclo LEG no sábado)', () => {
     for (const d of r.days) {
       const plan = buildPlan(d.items, 1);
       expect(plan[0].kind).toBe('PREPARE');

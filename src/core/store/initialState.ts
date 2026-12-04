@@ -61,7 +61,7 @@ export const freshUserData = (): UserData => {
  * rotinas fictícias (inclusive rotinas de teste criadas sobre a demo) → voltam ao estado de
  * instalação nova uma única vez. Daqui em diante, dados reais do usuário são preservados.
  */
-export const APP_STATE_VERSION = 6;
+export const APP_STATE_VERSION = 7;
 
 export function migrateAppState<T extends object>(persisted: T, version: number): T & UserData {
   if (version < 5) {
@@ -70,14 +70,26 @@ export function migrateAppState<T extends object>(persisted: T, version: number)
     void _drop;
     return { ...(rest as T), ...freshUserData() };
   }
+  const st = persisted as T & UserData;
   // v6: rotina padrão "Treino dos Deuses" — adicionada (e ativada se não houver ativa) sem tocar nos dados do usuário.
-  if (version < 6) {
-    const st = persisted as T & UserData;
-    if ((st.routines ?? []).some((r) => r.templateId === GODS_ROUTINE.id)) return st;
+  if (version < 6 && !(st.routines ?? []).some((r) => r.templateId === GODS_ROUTINE.id)) {
     const gods = defaultRoutine();
     return { ...st, routines: [gods, ...(st.routines ?? [])], activeRoutineId: st.activeRoutineId ?? gods.id };
   }
-  return persisted as T & UserData;
+  // v7: "Treino dos Deuses" segue a nova divisão do PDF → a cópia do usuário recebe os dias novos
+  // (mantém o id da rotina e, dia a dia, o id do dia, para o histórico continuar ligado).
+  if (version < 7) {
+    const fresh = defaultRoutine();
+    return {
+      ...st,
+      routines: (st.routines ?? []).map((r) =>
+        r.templateId !== GODS_ROUTINE.id
+          ? r
+          : { ...r, name: fresh.name, description: fresh.description, days: fresh.days.map((d, i) => ({ ...d, id: r.days[i]?.id ?? d.id })) },
+      ),
+    };
+  }
+  return st;
 }
 
 /** O perfil já passou pelo onboarding (ou o usuário pulou)? */

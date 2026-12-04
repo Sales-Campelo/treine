@@ -9,7 +9,7 @@ import { computeFatigue } from '../../../features/fatigue/fatigue';
 import { buildNotices, hasUnread } from '../../../features/notices/notices';
 import { summarize } from '../../../features/report/summary';
 import { deltas, streakDays } from '../../../features/body/metrics';
-import { APP_STATE_VERSION, firstName, freshUserData, isOnboarded, migrateAppState, NEW_USER_PROFILE } from '../initialState';
+import { APP_STATE_VERSION, defaultRoutine, firstName, freshUserData, isOnboarded, migrateAppState, NEW_USER_PROFILE } from '../initialState';
 import { GODS_ROUTINE_ID } from '../../catalog/godsRoutine';
 import { STRENGTH_FREE } from '../../catalog/strengthFree';
 
@@ -102,6 +102,20 @@ describe('migração v6: rotina padrão "Treino dos Deuses"', () => {
   it('não duplica se o usuário já tem o Treino dos Deuses', () => {
     const once = migrateAppState(user, 5);
     expect(migrateAppState(once, 5).routines).toHaveLength(2);
+  });
+});
+
+describe('migração v7: Treino dos Deuses segue a nova divisão', () => {
+  it('a cópia do usuário recebe os dias novos, mantendo ids da rotina e dos dias', () => {
+    const old = { ...defaultRoutine(), id: 'deuses_meu', days: defaultRoutine().days.map((d, i) => ({ ...d, id: `dia_${i}`, name: `Velho ${i}`, items: [] })) };
+    const other = { id: 'minha', name: 'Minha rotina', modality: 'strength', goal: 'hypertrophy', tag: 'Personalizado', description: '', days: [] } as Routine;
+    const m = migrateAppState({ ...freshUserData(), routines: [old, other], activeRoutineId: 'deuses_meu' }, 6);
+    const gods = m.routines.find((r) => r.id === 'deuses_meu')!;
+    expect(gods.days.map((d) => d.id)).toEqual(old.days.map((d) => d.id));
+    expect(gods.days.map((d) => d.name)).toEqual(defaultRoutine().days.map((d) => d.name));
+    expect(gods.days.every((d) => d.items.length > 0)).toBe(true);
+    expect(m.routines[1]).toBe(other);
+    expect(m.activeRoutineId).toBe('deuses_meu');
   });
 });
 
