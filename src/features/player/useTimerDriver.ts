@@ -11,6 +11,7 @@ import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { prepareWorkoutAudio } from '../../core/audio/effects';
+import { BACKGROUND_SERVICE } from './background/workoutService';
 import { isRunning } from './engine/timerMachine';
 import { usePlayer } from './playerStore';
 
@@ -22,14 +23,16 @@ if (NATIVE) {
   });
 }
 
+/** iOS (sem foreground service): alertas com som nas próximas transições de fase. */
 async function schedulePhaseAlerts() {
+  if (BACKGROUND_SERVICE) return; // Android: o foreground service mantém o player tocando
   const { timer } = usePlayer.getState();
   if (!isRunning(timer) || timer.endsAt == null) return;
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) return;
   // Agenda até 6 transições futuras de fases com duração fixa.
   let at = timer.endsAt;
-  for (let i = timer.index; i < timer.plan.length && i < timer.index + 6; i++) {
+  for (let i = timer.index; i < timer.plan.length && i < timer.index + 20; i++) {
     const cur = timer.plan[i];
     const next = timer.plan[i + 1];
     const seconds = Math.round((at - Date.now()) / 1000);
@@ -38,7 +41,8 @@ async function schedulePhaseAlerts() {
         content: {
           title: next ? (next.kind === 'REST' ? 'Descanso ⏱️' : next.label) : 'Treino concluído 🔥',
           body: next ? (next.kind === 'REST' ? 'Respire. Próximo round em breve.' : 'Hora de trabalhar!') : 'Abra o Treine para salvar a sessão.',
-          sound: true,
+          // Sons empacotados via plugin expo-notifications (app.json → sounds).
+          sound: !next ? 'gong.wav' : next.kind === 'ACTIVE_WORK' ? 'gong.wav' : next.kind === 'REST' ? 'bell.wav' : 'beep.wav',
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds },
       });
@@ -76,7 +80,7 @@ export function useTimerDriver() {
       if (appState.current === 'active' && next.match(/inactive|background/)) {
         schedulePhaseAlerts().catch(() => undefined);
       } else if (next === 'active') {
-        Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
+        if (!BACKGROUND_SERVICE) Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
         usePlayer.getState().dispatch({ type: 'TICK' });
       }
       appState.current = next;

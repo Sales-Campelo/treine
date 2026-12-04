@@ -10,7 +10,6 @@
       "supportsTablet": true,
       "infoPlist": {
         "UIBackgroundModes": [
-          "audio",
           "audio"
         ]
       },
@@ -19,7 +18,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundColor": "#151311"
+        "backgroundColor": "#0A0A0A"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -27,10 +26,9 @@
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.CAMERA"
       ],
       "package": "com.salescampelo.treine"
     },
@@ -49,26 +47,61 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#151311",
+          "backgroundColor": "#0A0A0A",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#151311",
+            "backgroundColor": "#0A0A0A",
             "image": "./assets/splash-icon.png"
           }
         }
       ],
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "color": "#38BDF8",
+          "sounds": [
+            "./assets/sounds/gong.wav",
+            "./assets/sounds/beep.wav",
+            "./assets/sounds/bell.wav"
+          ]
+        }
+      ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Treine usa suas fotos para o check-in do treino."
+          "photosPermission": "O Treine usa suas fotos para o check-in do treino.",
+          "cameraPermission": "O Treine usa a câmera para tirar a foto do treino."
         }
-      ]
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "O Treine salva a imagem do treino na sua galeria.",
+          "savePhotosPermission": "O Treine salva a imagem do treino na sua galeria.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ],
+      "expo-sharing",
+      [
+        "react-native-notify-kit",
+        {
+          "android": {
+            "foregroundService": {
+              "types": [
+                "mediaPlayback"
+              ]
+            }
+          }
+        }
+      ],
+      "expo-asset"
     ],
     "scheme": "treine",
-    "backgroundColor": "#151311",
+    "backgroundColor": "#0A0A0A",
     "experiments": {
       "typedRoutes": false
     },

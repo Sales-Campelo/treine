@@ -6,6 +6,7 @@ import {
   PlusJakartaSans_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
+import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -15,8 +16,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useApp } from '../core/store/appStore';
 import { colors } from '../core/theme/tokens';
 import { BrandSplash } from '../shared/components/BrandSplash';
+import { installWorkoutService } from '../features/player/background/workoutService';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+// Contador na barra de notificação + sons com a tela bloqueada (Android: foreground service).
+installWorkoutService();
 
 const theme = {
   ...DarkTheme,
@@ -30,6 +34,8 @@ export default function RootLayout() {
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
     PlusJakartaSans_800ExtraBold,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
   });
   const hydrated = useApp((s) => s.hydrated);
   const ready = (fontsLoaded || !!fontError) && hydrated;
@@ -49,7 +55,8 @@ export default function RootLayout() {
           <Stack.Screen name="boas-vindas" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="player/[sessionId]" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
           <Stack.Screen name="relatorio/[sessionId]" options={{ gestureEnabled: false, animation: 'fade' }} />
-          <Stack.Screen name="calendario" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="compartilhar/[sessionId]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="calendario"options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="avisos" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="rotina/nova" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="rotina/[routineId]/divisao" options={{ animation: 'slide_from_bottom' }} />
