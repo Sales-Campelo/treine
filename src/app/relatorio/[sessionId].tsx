@@ -1,13 +1,13 @@
-import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Image, Pressable, Share, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { MUSCLES } from '../../core/catalog/muscles';
 import { MuscleId } from '../../core/domain/types';
 import { latestWeight, useApp } from '../../core/store/appStore';
 import { colors, radius, space } from '../../core/theme/tokens';
 import { dateLong, duration, hhmm, kg, num } from '../../core/utils/format';
 import { sessionMuscleLoad } from '../../features/fatigue/fatigue';
+import { choosePhoto } from '../../features/report/pickPhoto';
 import { describeEntries, entriesByBlock } from '../../features/report/summary';
 import { EmptyState, Screen, StackHeader } from '../../shared/components/Screen';
 import { Badge, Card, HeroGradient, Icon, IconButton, MODALITY_ICON, PillButton, StatTile, T, styles } from '../../shared/components/ui';
@@ -62,8 +62,10 @@ export default function Report() {
         : [{ icon: 'timer-outline', label: 'Duração', value: duration(session.activeSeconds) }, { icon: 'timer-sand', label: 'Isometria', value: `${s.holdS ?? 0}s` }, { icon: 'repeat', label: 'Repetições', value: String(s.reps ?? 0) }];
 
   const pickPhoto = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: [3, 4] });
-    if (!res.canceled) setPhoto(res.assets[0].uri);
+    const uri = await choosePhoto(session.id);
+    if (!uri) return;
+    setPhoto(uri);
+    updateSession(session.id, { photoUri: uri });
   };
   const save = () => {
     updateSession(session.id, { rpe, photoUri: photo });
@@ -73,8 +75,10 @@ export default function Report() {
     deleteSession(session.id);
     router.replace('/');
   };
-  const share = () =>
-    Share.share({ message: `🔥 ${session.title}\n${tiles.map((t) => `${t.label}: ${t.value}`).join(' • ')}\n— registrado no Treine` }).catch(() => undefined);
+  const share = () => {
+    updateSession(session.id, { rpe, photoUri: photo });
+    router.push({ pathname: '/compartilhar/[sessionId]', params: { sessionId: session.id } });
+  };
 
   return (
     <Screen
@@ -120,7 +124,7 @@ export default function Report() {
       </View>
 
       {volumeGain > 0 && (
-        <View style={[styles.rowBetween, { backgroundColor: 'rgba(242,133,34,0.12)', borderRadius: radius.md, padding: 14, marginBottom: 12 }]}>
+        <View style={[styles.rowBetween, { backgroundColor: colors.primaryTint, borderRadius: radius.md, padding: 14, marginBottom: 12 }]}>
           <View style={[styles.row, { gap: 8 }]}>
             <Icon name="trophy-outline" size={20} color={colors.primary} />
             <T v="labelLg">Novo Recorde Pessoal</T>
