@@ -635,22 +635,23 @@ O gerador é determinístico pela seed: a mesma configuração gera a mesma sess
 - Complementam o catálogo de máquinas, que continua fiel ao JSON de 150.
 - `catalog.sql` passa a ter 163 exercícios de musculação.
 
-**Treino dos Deuses:** `src/core/catalog/godsRoutine.ts`, 6 dias fixos para hipertrofia distribuída. Fontes: os prints de musculação, os rounds do HeavyBag e a etapa 06 de calistenia em `exerciciosGifs/`.
+**Treino dos Deuses:** `src/core/catalog/godsRoutine.ts`, 6 dias fixos seguindo o PDF da rotina: musculação A/B/C intercalada com calistenia + boxe.
 
 | Dia | Treino |
 |---|---|
-| Seg | A — Peito, Ombro e Tríceps + **Boxe Slips** (3 rounds) |
-| Ter | Calistenia PULL |
-| Qua | B — Costas e Bíceps + **Boxe Body hooks** (3 rounds) |
-| Qui | Calistenia PUSH |
-| Sex | C — Peito, Costas e Ombro + **Boxe Counterattacks** (3 rounds) |
-| Sáb | D — Pernas e Abdômen + ciclo LEG |
+| Seg | A — Peito, Ombro e Tríceps |
+| Ter | **Boxe Slips** (8 rounds) + Calistenia PULL |
+| Qua | C — Pernas |
+| Qui | Calistenia PUSH + **Boxe Contra-ataque** (9 rounds, os 2 últimos de cardio) |
+| Sex | B — Costas, Bíceps e Posterior de Ombro |
+| Sáb | Calistenia LEG (com ciclo) + **Boxe Potência** (7 rounds, com pêndulo) |
 | Dom | descanso |
 
-- O boxe (3 × 3 min / 60 s, narrado) substitui os 30 min de esteira dos prints.
+- O boxe (rounds de 2 min / 60 s, narrado) substitui os 30 min de esteira. Nas opções "[ou]" do PDF fica a 1ª.
 - A rotina vem pronta e ativa em **Meus treinos**: `freshUserData()` faz um clone com ids determinísticos, então o "Resetar dados" recria a mesma rotina.
 - Também está em **Explorar**.
 - A migração **v6** adiciona a rotina a quem já usava o app, sem apagar dados nem trocar a rotina ativa.
+- A migração **v7** troca os dias da cópia do usuário pela divisão nova, mantendo os ids da rotina e dos dias (o histórico continua ligado).
 
 **Abertura:** o `BrandSplash` fica 3 s na tela.
 
