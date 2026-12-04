@@ -18,11 +18,12 @@ const NOW = new Date(2026, 10, 29, 10).getTime();
 describe('instalação nova: estado do usuário zerado', () => {
   const st = freshUserData();
 
-  it('sem perfil, histórico, medidas, agenda nem avisos lidos — só a rotina padrão "Treino dos Deuses", ativa', () => {
+  it('sem perfil, histórico, medidas, agenda nem avisos lidos — rotinas padrão com o "Treino dos Deuses" ativo', () => {
     expect(st.profile.name).toBe('');
     expect(isOnboarded(st.profile)).toBe(false);
     expect(st.profile.targetWeightKg).toBe(0);
-    expect(st.routines).toHaveLength(1);
+    expect(st.routines.map((r) => r.name)).toEqual(['Treino dos Deuses', 'Boxe — 10 Protocolos de Elite', 'Calistenia Progressiva (Etapas 01–06)']);
+    expect(st.routines.slice(1).every((r) => r.days.every((d) => !d.weekdays?.length))).toBe(true); // opções em fila
     expect(st.routines[0]).toMatchObject({ name: 'Treino dos Deuses', templateId: GODS_ROUTINE_ID, isHybrid: true });
     expect(st.activeRoutineId).toBe(st.routines[0].id);
     expect(st.sessions).toEqual([]);
@@ -89,7 +90,7 @@ describe('migração v6: rotina padrão "Treino dos Deuses"', () => {
 
   it('adiciona a rotina padrão sem apagar nada e sem trocar a rotina ativa', () => {
     const m = migrateAppState(user, 5);
-    expect(m.routines.map((r) => r.name)).toEqual(['Treino dos Deuses', 'Minha rotina']);
+    expect(m.routines.map((r) => r.name)).toEqual(['Treino dos Deuses', 'Minha rotina', 'Boxe — 10 Protocolos de Elite', 'Calistenia Progressiva (Etapas 01–06)']);
     expect(m.activeRoutineId).toBe('minha');
     expect(m.sessions).toHaveLength(1);
   });
@@ -101,7 +102,8 @@ describe('migração v6: rotina padrão "Treino dos Deuses"', () => {
 
   it('não duplica se o usuário já tem o Treino dos Deuses', () => {
     const once = migrateAppState(user, 5);
-    expect(migrateAppState(once, 5).routines).toHaveLength(2);
+    expect(migrateAppState(once, 5).routines).toHaveLength(4);
+    expect(migrateAppState(once, 8).routines).toHaveLength(4);
   });
 });
 
@@ -134,6 +136,16 @@ describe('migração v8: esquiva com direção', () => {
   });
 });
 
+describe('migração v9: rotinas padrão opcionais', () => {
+  it('acrescenta Boxe e Calistenia Progressiva no fim, sem duplicar e sem trocar a rotina ativa', () => {
+    const gods = freshUserData().routines[0];
+    const m = migrateAppState({ ...freshUserData(), routines: [gods], activeRoutineId: gods.id }, 8);
+    expect(m.routines.map((r) => r.templateId)).toEqual(['r_deuses', 'r_boxe_elite', 'r_cali_progressiva']);
+    expect(m.activeRoutineId).toBe(gods.id);
+    expect(migrateAppState(m, 8).routines).toHaveLength(3);
+  });
+});
+
 describe('migração do armazenamento local (v5: fim da demo)', () => {
   const oldDemo = {
     profile: { ...NEW_USER_PROFILE, name: 'Sales', heightCm: 181, targetWeightKg: 84 },
@@ -149,7 +161,7 @@ describe('migração do armazenamento local (v5: fim da demo)', () => {
   it('instalação anterior (v4) volta ao estado de usuário novo', () => {
     const m = migrateAppState(oldDemo, 4) as ReturnType<typeof freshUserData> & { seededAt?: number };
     expect(m).toMatchObject(freshUserData());
-    expect(m.routines.map((r) => r.name)).toEqual(['Treino dos Deuses']); // a "Treino dos deuses" fictícia some
+    expect(m.routines.map((r) => r.name)).toEqual(['Treino dos Deuses', 'Boxe — 10 Protocolos de Elite', 'Calistenia Progressiva (Etapas 01–06)']); // a "Treino dos deuses" fictícia some
     expect(m.seededAt).toBeUndefined();
     expect(isOnboarded(m.profile)).toBe(false);
   });

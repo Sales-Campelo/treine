@@ -45,6 +45,16 @@ Para regenerar os sons do timer: `node scripts/gen-sounds.js`.
   - **Salvar Imagem:** grava o card na galeria.
   - **Copiar Texto:** copia um resumo do treino.
 
+## Rotinas padrão
+
+Uma instalação nova já vem com três rotinas em **Meus treinos** (também ficam em **Explorar**):
+
+- **Treino dos Deuses** (ativa): musculação A/B/C + calistenia e boxe, em dias fixos de segunda a sábado.
+- **Boxe — 10 Protocolos de Elite**: um dia por protocolo (The Matrix, Peek-a-Boo, Philly Shell, Pirâmide, 300 Golpes, 20/10, Rounds de Campeonato…). Cada bloco de rounds mostra a instrução e narra os combos.
+- **Calistenia Progressiva (Etapas 01–06)**: 4 fases × 4 treinos (A Fullbody, B Pull, C Push, D Leg). A ideia é repetir cada fase por 2 semanas.
+
+As duas últimas não têm dias fixos: seguem em fila e passam a valer quando você as ativa. Código: [godsRoutine.ts](src/core/catalog/godsRoutine.ts) e [defaultRoutines.ts](src/core/catalog/defaultRoutines.ts).
+
 ## Catálogo de exercícios
 
 - **Musculação:** 203 exercícios com imagens de execução. São 150 em máquinas, Smith e polias ([strength.ts](src/core/catalog/strength.ts)) e 53 com pesos livres e cardio ([strengthFree.ts](src/core/catalog/strengthFree.ts)). Para regerar as imagens: `npm run catalog:strength-media`.

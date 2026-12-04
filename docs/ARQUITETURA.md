@@ -652,6 +652,12 @@ O gerador é determinístico pela seed: a mesma configuração gera a mesma sess
 - Também está em **Explorar**.
 - A migração **v6** adiciona a rotina a quem já usava o app, sem apagar dados nem trocar a rotina ativa.
 - A migração **v7** troca os dias da cópia do usuário pela divisão nova, mantendo os ids da rotina e dos dias (o histórico continua ligado).
+- A migração **v8** dá direção às esquivas (`S1` → `S1D`/`S1E`) nos rounds de luta salvos.
+
+**Rotinas padrão opcionais:** `src/core/catalog/defaultRoutines.ts`, sem dias fixos (fila), para não disputar a semana com o Treino dos Deuses.
+- **Boxe — 10 Protocolos de Elite** (`r_boxe_elite`): 10 dias, um por protocolo, com `roundPlan` de 3 min. Os descansos seguem o PDF (30–60 s). Cada bloco leva a instrução no título e vários combos em `combos`.
+- **Calistenia Progressiva** (`r_cali_progressiva`): 16 dias (F1–F4 × A–D). Em cada dia vem primeiro a skill, depois o circuito de 3 voltas com 90 s entre elas, e por fim o core.
+- Vêm em `freshUserData()` depois do Deuses (que segue ativo) e em Explorar. A migração **v9** acrescenta as duas a quem já usava o app.
 
 **Abertura:** o `BrandSplash` fica 3 s na tela.
 

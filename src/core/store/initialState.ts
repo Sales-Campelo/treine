@@ -9,6 +9,7 @@
  *
  * Funções puras (sem AsyncStorage) — testáveis.
  */
+import { BOXING_ELITE_ROUTINE, CALI_PROGRESSIVE_ROUTINE } from '../catalog/defaultRoutines';
 import { GODS_ROUTINE } from '../catalog/godsRoutine';
 import { directSlips, titleOf } from '../catalog/martial/strikes';
 import { cloneTemplate } from '../domain/templates';
@@ -44,11 +45,22 @@ export function defaultRoutine(): Routine {
   return cloneTemplate(GODS_ROUTINE, () => `deuses_${++k}`);
 }
 
+/** Rotinas padrão opcionais (Boxe 10 Protocolos e Calistenia Progressiva), em fila, ao lado do Deuses. */
+export function optionalDefaultRoutines(): Routine[] {
+  return [
+    [BOXING_ELITE_ROUTINE, 'boxe'],
+    [CALI_PROGRESSIVE_ROUTINE, 'cali'],
+  ].map(([t, prefix]) => {
+    let k = 0;
+    return cloneTemplate(t as Routine, () => `${prefix}_${++k}`);
+  });
+}
+
 export const freshUserData = (): UserData => {
   const gods = defaultRoutine();
   return {
     profile: { ...NEW_USER_PROFILE, modalities: [...NEW_USER_PROFILE.modalities], prefs: { ...NEW_USER_PROFILE.prefs } },
-    routines: [gods],
+    routines: [gods, ...optionalDefaultRoutines()],
     sessions: [],
     measurements: [],
     schedule: [],
@@ -62,7 +74,7 @@ export const freshUserData = (): UserData => {
  * rotinas fictícias (inclusive rotinas de teste criadas sobre a demo) → voltam ao estado de
  * instalação nova uma única vez. Daqui em diante, dados reais do usuário são preservados.
  */
-export const APP_STATE_VERSION = 8;
+export const APP_STATE_VERSION = 9;
 
 export function migrateAppState<T extends object>(persisted: T, version: number): T & UserData {
   if (version < 5) {
@@ -91,6 +103,12 @@ export function migrateAppState<T extends object>(persisted: T, version: number)
   }
   // v8: esquiva com direção — o `S1` (sem lado) dos combos salvos vira S1D/S1E.
   if (version < 8) st = { ...st, routines: (st.routines ?? []).map(directRoutineSlips) };
+  // v9: rotinas padrão opcionais (Boxe 10 Protocolos, Calistenia Progressiva) entram no fim, sem trocar a ativa.
+  if (version < 9) {
+    const have = new Set((st.routines ?? []).map((r) => r.templateId));
+    const add = optionalDefaultRoutines().filter((r) => !have.has(r.templateId));
+    if (add.length) st = { ...st, routines: [...(st.routines ?? []), ...add] };
+  }
   return st;
 }
 

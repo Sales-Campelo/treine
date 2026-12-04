@@ -1,4 +1,5 @@
 import { CaliSetRx, Routine, RoutineItem, StrengthSetRx } from '../domain/types';
+import { OPTIONAL_DEFAULT_ROUTINES } from './defaultRoutines';
 import { GODS_ROUTINE } from './godsRoutine';
 
 const sets = (n: number, reps: number, kg: number, restS: number, extra: Partial<StrengthSetRx> = {}): StrengthSetRx[] =>
@@ -180,6 +181,6 @@ export const SEED_ROUTINES: Routine[] = [
   },
 ];
 
-/** Modelos da aba Explorar: o "Treino dos Deuses" (padrão do app) primeiro, depois os demais. */
-export const TEMPLATE_ROUTINES: Routine[] = [GODS_ROUTINE, ...SEED_ROUTINES];
+/** Modelos da aba Explorar: o "Treino dos Deuses" (padrão do app) primeiro, as rotinas padrão opcionais e depois os demais. */
+export const TEMPLATE_ROUTINES: Routine[] = [GODS_ROUTINE, ...OPTIONAL_DEFAULT_ROUTINES, ...SEED_ROUTINES];
 export const TEMPLATE_BY_ID: Record<string, Routine> = Object.fromEntries(TEMPLATE_ROUTINES.map((r) => [r.id, r]));
