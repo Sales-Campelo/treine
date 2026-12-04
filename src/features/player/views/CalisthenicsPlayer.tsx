@@ -104,14 +104,14 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
         </View>
 
         {/* Demonstração animada do exercício atual (congela no descanso e na pausa) */}
-        <ExerciseAnimation exercise={v.exercise} height={210} playing={!resting && !v.isPaused && !completed}>
+        <ExerciseAnimation exercise={v.exercise} height={210} playing={!completed}>
           <View style={{ flex: 1, justifyContent: 'flex-end', padding: 10 }}>
             <View style={styles.rowBetween}>
-              <View style={[styles.row, { gap: 6, flex: 1, backgroundColor: 'rgba(21,19,17,0.82)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full, marginRight: 8 }]}>
+              <View style={[styles.row, { gap: 6, flex: 1, backgroundColor: 'rgba(10,10,10,0.82)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full, marginRight: 8 }]}>
                 <Icon name="target" size={16} color={colors.primary} />
                 <T v="labelMd" numberOfLines={1} style={{ flex: 1 }}>Alvo: {muscleList(v.exercise)}</T>
               </View>
-              <View style={{ backgroundColor: 'rgba(21,19,17,0.82)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full }}>
+              <View style={{ backgroundColor: 'rgba(10,10,10,0.82)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full }}>
                 <T v="labelMd" color={colors.textSubtle}>{v.exercise?.equipment[0]}</T>
               </View>
             </View>

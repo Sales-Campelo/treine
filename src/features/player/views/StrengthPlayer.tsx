@@ -68,7 +68,7 @@ export function StrengthPlayer({ now }: { now: number }) {
         </View>
 
         {/* Demonstração animada (2 quadros): anima durante a série, congela no descanso e na pausa */}
-        <ExerciseAnimation exercise={v.exercise} height={200} playing={!resting && !paused && !completed} />
+        <ExerciseAnimation exercise={v.exercise} height={200} playing={!completed} />
 
         {/* Exercício atual */}
         <View style={[styles.row, { gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md }]}>

@@ -227,8 +227,8 @@ export function buildCalisthenicsPlan(items: RoutineItem[], blockOffset = 0): Ph
   return plan.filter((p) => !(p.kind === 'REST' && p.durationMs === 0));
 }
 
-/** Duração da contagem "Prepare-se!" antes do 1º exercício/round. */
-export const PREPARE_S = 10;
+/** Duração da contagem "Prepare-se!" antes de cada exercício. */
+export const PREPARE_S = 5;
 
 /**
  * Ciclo (circuito): todos os exercícios do grupo em sequência, SEM descanso entre eles;
@@ -306,24 +306,48 @@ export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS?: nu
     pendingRestS = restAfter;
     b = next;
   }
-  // Contagem "Prepare-se!" única antes do primeiro exercício/round, em qualquer modalidade.
-  const first = plan.find((p) => p.kind === 'ACTIVE_WORK');
-  if (first && prepS > 0) {
-    const martialFirst = items[first.ref?.blockIndex ?? 0]?.prescription.kind === 'martial';
-    const voice: Effect[] = !martialFirst ? [] // musculação/calistenia: só os bipes da contagem
-      : first.ref?.codes ? [{ type: 'speak', text: 'Prepare-se! Round 1:', combo: first.ref.codes }]
-      : [{ type: 'speak', text: 'Prepare-se!' }];
-    plan.unshift({
-      kind: 'PREPARE',
-      durationMs: sec(prepS),
-      autoAdvance: true,
-      countdownBeeps: true,
-      label: 'Prepare-se!',
-      ref: first.ref,
-      onEnter: voice,
-    });
+  return insertPrepares(plan, items, prepS);
+}
+
+/**
+ * Contagem "Prepare-se!" antes de CADA exercício (bloco ou circuito) e gongo ao começar.
+ * Luta: só antes do 1º round (os rounds já têm gongo próprio).
+ */
+function insertPrepares(plan: PhaseSpec[], items: RoutineItem[], prepS: number): PhaseSpec[] {
+  if (prepS <= 0) return plan;
+  const out: PhaseSpec[] = [];
+  let lastKey: string | null = null;
+  let firstDone = false;
+  for (const p of plan) {
+    if (p.kind === 'ACTIVE_WORK') {
+      const key = p.ref?.circuitId ? `c:${p.ref.circuitId}` : `b:${p.ref?.blockIndex ?? 0}`;
+      const martial = items[p.ref?.blockIndex ?? 0]?.prescription.kind === 'martial';
+      if (key !== lastKey && (!martial || !firstDone)) {
+        const name = p.ref?.exerciseId ? getExercise(p.ref.exerciseId)?.name : undefined;
+        const voice: Effect[] = martial
+          ? p.ref?.codes ? [{ type: 'speak', text: 'Prepare-se! Round 1:', combo: p.ref.codes }] : [{ type: 'speak', text: 'Prepare-se!' }]
+          : []; // musculação/calistenia: só os bipes da contagem
+        out.push({
+          kind: 'PREPARE',
+          durationMs: sec(firstDone ? PREPARE_S : prepS),
+          autoAdvance: true,
+          countdownBeeps: true,
+          label: name ? `Prepare-se! ${name}` : 'Prepare-se!',
+          ref: p.ref,
+          onEnter: voice,
+        });
+        if (!martial) {
+          // Início do exercício = gongo (substitui o sino da série).
+          const rest = (p.onEnter ?? []).filter((e) => !(e.type === 'sound') && !(e.type === 'haptic'));
+          p.onEnter = [{ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'heavy' }, ...rest];
+        }
+      }
+      lastKey = key;
+      firstDone = true;
+    }
+    out.push(p);
   }
-  return plan;
+  return out;
 }
 
 /** Treino imediato (sem rotina) por modalidade. */

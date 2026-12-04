@@ -170,20 +170,33 @@ describe('ajustes v1.1 — PREPARE global, circuitos, híbrido, pausa', () => {
   const routines = SEED_ROUTINES;
   const day = (rid: string, did: string) => routines.find((r) => r.id === rid)!.days.find((d) => d.id === did)!;
 
-  it('todo plano começa com UM PREPARE de 10 s, em qualquer modalidade', () => {
+  it('todo plano começa com PREPARE, em qualquer modalidade', () => {
     for (const items of [strengthItems, [martialItem], caliItems, day('r_cali', 'd_cali_emom').items]) {
       const plan = buildPlan(items, 1);
-      expect(plan[0]).toMatchObject({ kind: 'PREPARE', durationMs: PREPARE_S * 1000, autoAdvance: true });
-      expect(plan.filter((p) => p.kind === 'PREPARE')).toHaveLength(1);
+      expect(plan[0]).toMatchObject({ kind: 'PREPARE', autoAdvance: true });
       expect(plan[1].kind).toBe('ACTIVE_WORK');
     }
     expect(buildMartialPlan(martialItem, 1)[0].kind).toBe('ACTIVE_WORK');
   });
 
   it('musculação: após 10 s de preparação entra na 1ª série (aberta)', () => {
-    const { s } = run(createTimer(buildPlan(strengthItems, 1)), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
+    const { s } = run(createTimer(buildPlan(strengthItems, 1)), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + PREPARE_S * 1000 });
     expect(s.status).toBe('ACTIVE_WORK');
     expect(s.endsAt).toBeNull();
+  });
+
+  it('PREPARE de 5 s antes de CADA exercício e gongo no início de cada um', () => {
+    const plan = buildPlan(strengthItems, 1);
+    const blocks = new Set(plan.filter((p) => p.kind === 'ACTIVE_WORK').map((p) => p.ref?.blockIndex));
+    const prepares = plan.filter((p) => p.kind === 'PREPARE');
+    expect(prepares).toHaveLength(blocks.size);
+    expect(prepares.every((p) => p.durationMs === PREPARE_S * 1000)).toBe(true);
+    plan.forEach((p, i) => {
+      if (p.kind === 'PREPARE') {
+        expect(plan[i + 1].kind).toBe('ACTIVE_WORK');
+        expect(plan[i + 1].onEnter).toContainEqual({ type: 'sound', sound: 'gong' });
+      }
+    });
   });
 
   it('ciclo: 3 voltas × 4 exercícios = 12 trabalhos, sem descanso entre exercícios e 2 descansos de ciclo', () => {
@@ -224,7 +237,7 @@ describe('ajustes v1.1 — PREPARE global, circuitos, híbrido, pausa', () => {
   });
 
   it('PAUSE numa série aberta congela o cronômetro da série e o relógio total', () => {
-    let { s } = run(createTimer(buildPlan(strengthItems, 1)), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
+    let { s } = run(createTimer(buildPlan(strengthItems, 1, 10)), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
     ({ s } = run(s, { type: 'PAUSE', now: T0 + 25_000 }));
     expect(clock(s, T0 + 200_000).elapsedMs).toBe(15_000);
     expect(clock(s, T0 + 200_000).sessionMs).toBe(25_000);
