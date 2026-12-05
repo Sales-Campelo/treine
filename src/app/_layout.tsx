@@ -6,7 +6,6 @@ import {
   PlusJakartaSans_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
-import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -17,6 +16,7 @@ import { useApp } from '../core/store/appStore';
 import { colors } from '../core/theme/tokens';
 import { BrandSplash } from '../shared/components/BrandSplash';
 import { installWorkoutService } from '../features/player/background/workoutService';
+import { MiniPlayer } from '../features/player/views/MiniPlayer';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // Contador na barra de notificação + sons com a tela bloqueada (Android: foreground service).
@@ -34,8 +34,6 @@ export default function RootLayout() {
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
     PlusJakartaSans_800ExtraBold,
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
   });
   const hydrated = useApp((s) => s.hydrated);
   const ready = (fontsLoaded || !!fontError) && hydrated;
@@ -61,6 +59,8 @@ export default function RootLayout() {
           <Stack.Screen name="rotina/nova" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="rotina/[routineId]/divisao" options={{ animation: 'slide_from_bottom' }} />
         </Stack>
+        {/* Treino minimizado: card flutuante (PiP) acima da tab bar. */}
+        <MiniPlayer />
       </ThemeProvider>
       )}
       {!introDone && <BrandSplash ready={ready} onDone={() => setIntroDone(true)} />}

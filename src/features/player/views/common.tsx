@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
 import React, { ReactNode, useCallback, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getExercise } from '../../../core/catalog/exercises';
 import { MUSCLES } from '../../../core/catalog/muscles';
@@ -55,14 +55,25 @@ export function usePlayerView(now: number) {
 export const muscleList = (ex: ReturnType<typeof getExercise>) =>
   ex?.muscles.filter((m) => m.role !== 'stabilizer').map((m) => MUSCLES[m.muscle].name).join(', ') ?? '';
 
+/** Sai do player sem encerrar: o treino segue no card flutuante (MiniPlayer) e na notificação. */
+export function minimizePlayer(router: ReturnType<typeof useRouter>) {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+}
+
 export function PlayerTopBar({ sessionMs, right, onClose }: { sessionMs: number; right?: ReactNode; onClose: () => void }) {
+  const router = useRouter();
+  const wide = useWindowDimensions().width >= 400;
   return (
-    <View style={[styles.rowBetween, { paddingHorizontal: space.margin, paddingVertical: 8 }]}>
-      <IconButton icon="close" size={44} onPress={onClose} label="Fechar treino" />
-      <View style={[styles.row, { gap: 6, backgroundColor: colors.surfaceHigh, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.full }]}>
+    <View style={[styles.rowBetween, { paddingHorizontal: space.margin, paddingVertical: 8, gap: 6 }]}>
+      <View style={[styles.row, { gap: 6 }]}>
+        <IconButton icon="close" size={42} onPress={onClose} label="Fechar treino" />
+        <IconButton icon="picture-in-picture-bottom-right" size={42} iconSize={20} color={colors.primary} onPress={() => minimizePlayer(router)} label="Minimizar treino em card flutuante" />
+      </View>
+      <View style={[styles.row, { gap: 6, backgroundColor: colors.surfaceHigh, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.full }]}>
         <Icon name="timer-outline" size={18} color={colors.primary} />
         <T v="labelLg" style={{ fontVariant: ['tabular-nums'] }}>{mmss(sessionMs)}</T>
-        <T v="bodySm" color={colors.textMuted}>total</T>
+        {wide && <T v="bodySm" color={colors.textMuted}>total</T>}
       </View>
       <View style={{ minWidth: 44, alignItems: 'flex-end' }}>{right}</View>
     </View>
@@ -147,8 +158,7 @@ export function useExitFlow() {
   };
   const minimize = () => {
     setOpen(false);
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
+    minimizePlayer(router);
   };
   const sheetPad = useSheetBottomPadding();
   const sheet = (

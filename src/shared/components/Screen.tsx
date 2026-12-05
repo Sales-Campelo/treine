@@ -6,6 +6,8 @@ import { useRouter } from 'expo-router';
 import { colors, space } from '../../core/theme/tokens';
 import { useApp } from '../../core/store/appStore';
 import { useNotices } from '../../features/notices/useNotices';
+import { useHasLiveWorkout } from '../../features/player/playerStore';
+import { MINI_PLAYER_SPACE } from '../../features/player/views/MiniPlayer';
 import { Icon, IconButton, T, styles } from './ui';
 
 /**
@@ -16,7 +18,9 @@ export function Screen({ children, header, footer, contentStyle, scroll = true, 
   children: ReactNode; header?: ReactNode; footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; scroll?: boolean; tabBar?: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const pad = { paddingHorizontal: space.margin, paddingBottom: (tabBar ? 110 : 40) + (footer ? 120 : 0) + insets.bottom };
+  // Nas abas, o card flutuante do treino (MiniPlayer) fica acima da tab bar: reserva o espaço dele.
+  const mini = useHasLiveWorkout() && tabBar ? MINI_PLAYER_SPACE : 0;
+  const pad = { paddingHorizontal: space.margin, paddingBottom: (tabBar ? 110 : 40) + mini + (footer ? 120 : 0) + insets.bottom };
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
       {header}

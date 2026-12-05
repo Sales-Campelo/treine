@@ -51,9 +51,9 @@ export const font = {
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
   extrabold: 'PlusJakartaSans_800ExtraBold',
-  /** Telemetria: labels, métricas, timers (Space Grotesk). */
-  labelSemibold: 'SpaceGrotesk_600SemiBold',
-  labelBold: 'SpaceGrotesk_700Bold',
+  /** Labels/telemetria (mesma família do app: Plus Jakarta Sans). */
+  labelSemibold: 'PlusJakartaSans_600SemiBold',
+  labelBold: 'PlusJakartaSans_700Bold',
 } as const;
 
 const t = (fontFamily: string, fontSize: number, lineHeight: number, letterSpacing = 0): TextStyle => ({
@@ -71,9 +71,9 @@ export const type = {
   bodyLg: t(font.regular, 16, 24),
   bodyMd: t(font.regular, 14, 20),
   bodySm: t(font.regular, 12, 16),
-  labelLg: { ...t(font.labelSemibold, 14, 18, 0.6), fontVariant: ['tabular-nums'] } as TextStyle,
-  labelMd: { ...t(font.labelSemibold, 12, 16, 0.6), fontVariant: ['tabular-nums'] } as TextStyle,
-  labelSm: { ...t(font.labelBold, 10, 14, 0.8), fontVariant: ['tabular-nums'] } as TextStyle,
+  labelLg: { ...t(font.semibold, 14, 18, 0.14), fontVariant: ['tabular-nums'] } as TextStyle,
+  labelMd: { ...t(font.semibold, 12, 16, 0.24), fontVariant: ['tabular-nums'] } as TextStyle,
+  labelSm: { ...t(font.bold, 10, 14, 0.8), fontVariant: ['tabular-nums'] } as TextStyle,
   metric: { ...t(font.extrabold, 44, 48, -1.7), fontVariant: ['tabular-nums'] } as TextStyle,
   metricSm: { ...t(font.extrabold, 28, 32, -0.8), fontVariant: ['tabular-nums'] } as TextStyle,
 } as const;

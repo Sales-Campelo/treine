@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Animated, PanResponder, useWindowDimensions, View } from 'react-native';
 import { getExercise } from '../../core/catalog/exercises';
 import { MUSCLE_FAMILIES, MUSCLES } from '../../core/catalog/muscles';
 import { MuscleId, Session } from '../../core/domain/types';
@@ -135,9 +136,49 @@ function FatigueRow({ f, sessions }: { f: MuscleFatigue; sessions: Session[] }) 
   );
 }
 
+const SWIPE_MIN = 60;
+
 function MonthlySummary({ sessions }: { sessions: Session[] }) {
   const [offset, setOffset] = useState(0);
   const [base] = useState(() => Date.now());
+  const width = useWindowDimensions().width;
+  const [tx] = useState(() => new Animated.Value(0));
+
+  // Troca de mês com o conteúdo saindo por um lado e entrando pelo outro.
+  const go = useCallback((dir: -1 | 1) => {
+    if (dir === 1 && offset >= 0) {
+      Animated.spring(tx, { toValue: 0, useNativeDriver: true, bounciness: 8 }).start();
+      return;
+    }
+    Haptics.selectionAsync().catch(() => undefined);
+    Animated.timing(tx, { toValue: -dir * width, duration: 160, useNativeDriver: true }).start(() => {
+      setOffset((o) => Math.min(0, o + dir));
+      tx.setValue(dir * width * 0.6);
+      Animated.timing(tx, { toValue: 0, duration: 180, useNativeDriver: true }).start();
+    });
+  }, [offset, tx, width]);
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        // Só gestos claramente horizontais: a rolagem vertical da tela continua livre.
+        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderMove: (_, g) => {
+          // Sem próximo mês (mês atual): arrasto para a esquerda com resistência.
+          const resist = g.dx < 0 && offset >= 0 ? 0.25 : 1;
+          tx.setValue(g.dx * resist);
+        },
+        onPanResponderRelease: (_, g) => {
+          if (g.dx <= -SWIPE_MIN || g.vx < -0.6) go(1);
+          else if (g.dx >= SWIPE_MIN || g.vx > 0.6) go(-1);
+          else Animated.spring(tx, { toValue: 0, useNativeDriver: true }).start();
+        },
+        onPanResponderTerminate: () => Animated.spring(tx, { toValue: 0, useNativeDriver: true }).start(),
+      }),
+    [go, offset, tx],
+  );
+  const canNext = offset < 0;
   const ref = new Date(base);
   ref.setDate(1);
   ref.setMonth(ref.getMonth() + offset);
@@ -159,18 +200,17 @@ function MonthlySummary({ sessions }: { sessions: Session[] }) {
   data.forEach((d) => (d.highlight = d === top));
 
   return (
-    <Card style={{ gap: space.md }}>
-      <View style={styles.rowBetween}>
-        <View>
-          <T v="headlineMd">Resumo Mensal</T>
-          <T v="bodySm" color={colors.textSubtle}>Volume de tonelagem e frequência</T>
-        </View>
-        <View style={[styles.row, { gap: 4 }]}>
-          <IconButton icon="chevron-left" size={32} bg={colors.surfaceHigh} onPress={() => setOffset(offset - 1)} label="Mês anterior" />
-          <T v="labelMd" style={{ width: 92, textAlign: 'center' }}>{MONTHS[ref.getMonth()]} {ref.getFullYear()}</T>
-          <IconButton icon="chevron-right" size={32} bg={colors.surfaceHigh} onPress={() => setOffset(Math.min(0, offset + 1))} label="Próximo mês" />
-        </View>
+    <Card style={{ gap: space.md, overflow: 'hidden' }}>
+      <View>
+        <T v="headlineMd">Resumo Mensal</T>
+        <T v="bodySm" color={colors.textSubtle}>Volume de tonelagem e frequência · arraste para trocar o mês</T>
       </View>
+      <View style={[styles.rowBetween, { gap: 8 }]}>
+        <IconButton icon="chevron-left" size={36} bg={colors.surfaceHigh} onPress={() => go(-1)} label="Mês anterior" />
+        <T v="labelLg" numberOfLines={1} style={{ flex: 1, textAlign: 'center' }}>{MONTHS[ref.getMonth()]} {ref.getFullYear()}</T>
+        <IconButton icon="chevron-right" size={36} bg={colors.surfaceHigh} onPress={() => go(1)} disabled={!canNext} style={{ opacity: canNext ? 1 : 0.35 }} label="Próximo mês" />
+      </View>
+      <Animated.View {...pan.panHandlers} style={{ gap: space.md, transform: [{ translateX: tx }] }}>
       <View style={[styles.row, { gap: 8 }]}>
         <MiniBox label="Volume total" value={kg(volume)} />
         <MiniBox label="Treinos" value={String(month.length)} sub={`${(month.length / weeks).toFixed(1)} sessões/sem`} />
@@ -178,6 +218,7 @@ function MonthlySummary({ sessions }: { sessions: Session[] }) {
       </View>
       <T v="bodySm" color={colors.textSubtle}>Distribuição de esforço por grupo (séries efetivas)</T>
       <BarChart data={data} height={120} />
+      </Animated.View>
     </Card>
   );
 }

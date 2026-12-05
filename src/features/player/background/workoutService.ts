@@ -15,8 +15,10 @@
 import { AppState, NativeModules, Platform, TurboModuleRegistry } from 'react-native';
 import type { Event } from 'react-native-notify-kit';
 import { colors } from '../../../core/theme/tokens';
+import { RoutineItem } from '../../../core/domain/types';
 import { isRunning, TimerState } from '../engine/timerMachine';
-import { usePlayer } from '../playerStore';
+import { LIVE_STATUS_LABEL, liveSummary } from '../liveSummary';
+import { Draft, usePlayer } from '../playerStore';
 
 type NotifyKit = typeof import('react-native-notify-kit');
 
@@ -54,33 +56,41 @@ const ensureChannel = () =>
     visibility: kit!.AndroidVisibility.PUBLIC,
   }));
 
-function nextWorkLabel(t: TimerState): string | undefined {
-  for (let i = t.index + 1; i < t.plan.length; i++) if (t.plan[i].kind === 'ACTIVE_WORK') return t.plan[i].label;
-  return undefined;
-}
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const accent = (v: string) => `<font color="${colors.primary}">${v}</font>`;
 
-function content(t: TimerState) {
-  const paused = t.status === 'PAUSED';
-  const kind = paused ? t.pausedFrom : t.status;
-  const phase = t.plan[t.index];
-  const next = nextWorkLabel(t);
-  const title =
-    paused ? '⏸ Treino pausado'
-    : kind === 'REST' ? '⏱ Descanso'
-    : kind === 'PREPARE' ? '🔔 Prepare-se'
-    : `🔥 ${phase?.label ?? 'Treino em andamento'}`;
-  const body = kind === 'ACTIVE_WORK' ? (phase?.durationMs == null ? 'Série em andamento' : 'Trabalho') : next ? `Próximo: ${next}` : 'Última fase';
+/** Mesmo conteúdo do card flutuante (liveSummary), em HTML simples (o notify-kit usa Html.fromHtml). */
+export function content(t: TimerState, items: RoutineItem[], drafts: Record<string, Draft>) {
+  const sum = liveSummary(t, items, drafts);
+  const paused = sum.status === 'PAUSED';
   const countdown = !paused && t.endsAt != null;
   const countUp = !paused && t.endsAt == null;
-  return { title, body, paused, countdown, countUp };
+  const statusColor = paused ? colors.warning : sum.status === 'REST' ? colors.success : colors.primary;
+  const title = `<b>${esc(sum.title)}</b>`;
+  const subtitle = `<font color="${statusColor}"><b>${LIVE_STATUS_LABEL[sum.status]}</b></font>`;
+  const body = esc(sum.detail) + (sum.next ? ` · ${accent('<b>Próximo:</b>')} ${esc(sum.next)}` : '');
+  const working = sum.phaseKind === 'ACTIVE_WORK';
+  // Até 3 ações (limite do Android), como os botões do card: no descanso, +15s no lugar de "Próximo".
+  const actions = working
+    ? [
+        { title: 'Concluir série', id: 'done' },
+        { title: paused ? 'Retomar' : 'Pausar', id: paused ? 'resume' : 'pause' },
+        { title: 'Próximo', id: 'skip' },
+      ]
+    : [
+        { title: '+15s', id: 'add15' },
+        { title: paused ? 'Retomar' : 'Pausar', id: paused ? 'resume' : 'pause' },
+        { title: sum.phaseKind === 'PREPARE' ? 'Começar já' : 'Pular descanso', id: 'skip' },
+      ];
+  return { title, subtitle, body, paused, countdown, countUp, actions, key: `${sum.title}|${sum.detail}|${sum.next}` };
 }
 
-async function render(t: TimerState) {
-  const c = content(t);
+async function render(t: TimerState, c: ReturnType<typeof content>) {
   await ensureChannel();
   await kit!.default.displayNotification({
     id: NOTIF_ID,
     title: c.title,
+    subtitle: c.subtitle,
     body: c.body,
     android: {
       channelId: CHANNEL,
@@ -89,17 +99,17 @@ async function render(t: TimerState) {
       ongoing: true,
       onlyAlertOnce: true,
       autoCancel: false,
-      color: colors.primary,
-      colorized: false,
+      // Fundo escuro do card (só notificações colorizadas mantêm as cores do texto em Ice Blue).
+      color: colors.surfaceLow,
+      colorized: true,
       showTimestamp: c.countdown || c.countUp,
       showChronometer: c.countdown || c.countUp,
       chronometerDirection: c.countdown ? 'down' : 'up',
       timestamp: c.countdown ? t.endsAt! : t.phaseStartedAt,
+      // Mesma barra de progresso do treino que aparece no topo do card.
+      progress: { max: Math.max(1, t.plan.length), current: Math.min(t.index, t.plan.length) },
       pressAction: { id: 'default', launchActivity: 'default' },
-      actions: [
-        { title: c.paused ? '▶ Retomar' : '⏸ Pausar', pressAction: { id: c.paused ? 'resume' : 'pause' } },
-        { title: '⏭ Pular', pressAction: { id: 'skip' } },
-      ],
+      actions: c.actions.map((a) => ({ title: a.title, pressAction: { id: a.id } })),
     },
   });
 }
@@ -109,6 +119,8 @@ function onAction(id?: string) {
   if (id === 'pause') dispatch({ type: 'PAUSE' });
   else if (id === 'resume') dispatch({ type: 'RESUME' });
   else if (id === 'skip') dispatch({ type: 'SKIP' });
+  else if (id === 'done') dispatch({ type: 'SET_DONE' });
+  else if (id === 'add15') dispatch({ type: 'ADJUST', deltaMs: 15000 });
 }
 
 const handleEvent = async ({ type, detail }: Event) => {
@@ -117,7 +129,7 @@ const handleEvent = async ({ type, detail }: Event) => {
 
 /** Mantém a notificação em sincronia com a fase atual; inicia/encerra o serviço conforme o treino. */
 function sync() {
-  const { session, timer } = usePlayer.getState();
+  const { session, timer, items, drafts } = usePlayer.getState();
   const active = !!session && (isRunning(timer) || timer.status === 'PAUSED');
   if (!active) {
     if (serviceOn) {
@@ -130,11 +142,13 @@ function sync() {
     }
     return;
   }
-  const key = `${timer.index}|${timer.status}|${timer.endsAt}|${timer.phaseStartedAt}`;
+  const c = content(timer, items, drafts);
+  // Inclui o texto (peso/reps editados mudam a notificação) além da fase.
+  const key = `${timer.index}|${timer.status}|${timer.endsAt}|${timer.phaseStartedAt}|${c.key}`;
   if (key === lastKey) return;
   lastKey = key;
   serviceOn = true;
-  render(timer).catch(() => undefined);
+  render(timer, c).catch(() => undefined);
 }
 
 let installed = false;

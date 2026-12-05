@@ -13,16 +13,11 @@ import { runEffects } from '../../core/audio/effects';
 import { summarize } from '../report/summary';
 import { buildPlan, quickItems } from './engine/plans';
 import { clock, CompletedPhase, createTimer, TimerEvent, TimerState, transition } from './engine/timerMachine';
+import { Draft, effectiveDraft } from './drafts';
 
-export interface Draft {
-  kg?: number;
-  reps?: number;
-  mode?: 'reps' | 'hold';
-  level?: number;
-  loadKg?: number;
-  intensity?: number;
-}
-export const draftKey = (block: number, entry: number) => `${block}:${entry}`;
+export { draftKey, effectiveDraft } from './drafts';
+export type { Draft } from './drafts';
+
 
 export type StartOptions =
   | { routineId: string; dayId: string }
@@ -45,21 +40,6 @@ interface PlayerState {
   discard: () => void;
 }
 
-/** Resolve os valores efetivos de uma série a partir do rascunho + prescrição. */
-export function effectiveDraft(items: RoutineItem[], drafts: Record<string, Draft>, block: number, entry: number): Required<Draft> {
-  const rx = items[block]?.prescription;
-  const d = drafts[draftKey(block, entry)] ?? {};
-  const base: Required<Draft> = { kg: 0, reps: 0, mode: 'reps', level: 1, loadKg: 0, intensity: 0.8 };
-  if (rx?.kind === 'strength') {
-    const s = rx.sets[Math.min(entry, rx.sets.length - 1)];
-    return { ...base, kg: s.kg, reps: s.reps, ...d } as Required<Draft>;
-  }
-  if (rx?.kind === 'calisthenics') {
-    const s = rx.sets[Math.min(entry, rx.sets.length - 1)];
-    return { ...base, mode: s.mode, reps: s.reps ?? 0, level: s.level, loadKg: s.loadKg, ...d } as Required<Draft>;
-  }
-  return { ...base, ...d } as Required<Draft>;
-}
 
 function toEntry(state: PlayerState, c: CompletedPhase, liveTargetMs: number | null): SessionEntry | null {
   const phase = state.timer.plan[c.index];
@@ -225,3 +205,6 @@ export const usePlayer = create<PlayerState>()(
     },
   ),
 );
+
+/** Há um treino em andamento (rodando, pausado ou concluído e ainda não salvo)? Usado pelo card flutuante. */
+export const useHasLiveWorkout = () => usePlayer((s) => !!s.session && s.timer.status !== 'IDLE');
