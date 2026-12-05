@@ -16,11 +16,14 @@ import { useApp } from '../core/store/appStore';
 import { colors } from '../core/theme/tokens';
 import { BrandSplash } from '../shared/components/BrandSplash';
 import { installWorkoutService } from '../features/player/background/workoutService';
+import { installOverlayBridge } from '../features/player/background/overlayBridge';
 import { MiniPlayer } from '../features/player/views/MiniPlayer';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // Contador na barra de notificação + sons com a tela bloqueada (Android: foreground service).
 installWorkoutService();
+// Bolha do treino sobre outros apps (Android, com a permissão "Exibir sobre outros apps").
+installOverlayBridge();
 
 const theme = {
   ...DarkTheme,

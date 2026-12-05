@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
-import React, { ReactNode, useCallback, useRef, useState } from 'react';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import React, { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Pressable, useWindowDimensions, View } from 'react-native';
+import { canDrawOverlay, openOverlaySettings, overlaySupported } from '../../../../modules/treine-overlay/src';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getExercise } from '../../../core/catalog/exercises';
 import { MUSCLES } from '../../../core/catalog/muscles';
@@ -64,11 +65,31 @@ export function minimizePlayer(router: ReturnType<typeof useRouter>) {
 export function PlayerTopBar({ sessionMs, right, onClose }: { sessionMs: number; right?: ReactNode; onClose: () => void }) {
   const router = useRouter();
   const wide = useWindowDimensions().width >= 400;
+  const sessionId = usePlayer((s) => s.session?.id);
+  const floating = useApp((s) => s.profile.prefs.floatingWindow !== false);
+  const [askOverlay, setAskOverlay] = useState(false);
+  const sheetPad = useSheetBottomPadding();
+
+  // 1ª minimização do treino sem a permissão: explica a bolha sobre outros apps antes de sair.
+  const minimize = () => {
+    if (floating && sessionId && overlayAskedFor !== sessionId && overlaySupported() && !canDrawOverlay()) {
+      overlayAskedFor = sessionId;
+      setAskOverlay(true);
+      return;
+    }
+    minimizePlayer(router);
+  };
+  const closeAsk = (allow: boolean) => {
+    setAskOverlay(false);
+    if (allow) openOverlaySettings();
+    minimizePlayer(router);
+  };
+
   return (
     <View style={[styles.rowBetween, { paddingHorizontal: space.margin, paddingVertical: 8, gap: 6 }]}>
       <View style={[styles.row, { gap: 6 }]}>
         <IconButton icon="close" size={42} onPress={onClose} label="Fechar treino" />
-        <IconButton icon="picture-in-picture-bottom-right" size={42} iconSize={20} color={colors.primary} onPress={() => minimizePlayer(router)} label="Minimizar treino em card flutuante" />
+        <IconButton icon="picture-in-picture-bottom-right" size={42} iconSize={20} color={colors.primary} onPress={minimize} label="Minimizar treino em card flutuante" />
       </View>
       <View style={[styles.row, { gap: 6, backgroundColor: colors.surfaceHigh, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.full }]}>
         <Icon name="timer-outline" size={18} color={colors.primary} />
@@ -76,8 +97,38 @@ export function PlayerTopBar({ sessionMs, right, onClose }: { sessionMs: number;
         {wide && <T v="bodySm" color={colors.textMuted}>total</T>}
       </View>
       <View style={{ minWidth: 44, alignItems: 'flex-end' }}>{right}</View>
+      <SheetModal visible={askOverlay} onRequestClose={() => closeAsk(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }} onPress={() => closeAsk(false)}>
+          <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: sheetPad, gap: 12 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="picture-in-picture-bottom-right" size={26} color={colors.primary} />
+            </View>
+            <T v="headlineMd">Treino sobre outros apps</T>
+            <T v="bodyMd" color={colors.textMuted}>
+              Para acompanhar o timer e concluir séries enquanto usa outros apps, ative “Exibir sobre outros apps” para o Treine na tela que vai abrir. Depois é só voltar.
+            </T>
+            <PillButton label="Permitir" icon="check" onPress={() => closeAsk(true)} />
+            <PillButton label="Agora não" variant="ghost" onPress={() => closeAsk(false)} />
+          </Pressable>
+        </Pressable>
+      </SheetModal>
     </View>
   );
+}
+
+/** Treino em que já pedimos a permissão da bolha (uma vez por treino). */
+let overlayAskedFor: string | null = null;
+
+/** Permissão "Exibir sobre outros apps", reconferida quando o app volta (o usuário pode ter mudado). */
+function useOverlayPermission() {
+  const [granted, setGranted] = useState(canDrawOverlay);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') setGranted(canDrawOverlay());
+    });
+    return () => sub.remove();
+  }, []);
+  return granted;
 }
 
 export function TopAction({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
@@ -181,6 +232,7 @@ export function useExitFlow() {
 export function AudioPrefs() {
   const prefs = useApp((s) => s.profile.prefs);
   const setPrefs = useApp((s) => s.setPrefs);
+  const overlayGranted = useOverlayPermission();
   // Voz só existe em treinos com Artes Marciais; musculação e calistenia usam apenas sons.
   const hasVoice = usePlayer((s) => s.items.some((i) => i.prescription.kind === 'martial'));
   const rows: { label: string; k: 'tts' | 'sounds' | 'haptics' }[] = [
@@ -188,6 +240,7 @@ export function AudioPrefs() {
     { label: 'Sons (gongo / bipes)', k: 'sounds' },
     { label: 'Vibração', k: 'haptics' },
   ];
+  const floating = prefs.floatingWindow !== false;
   return (
     <View style={{ gap: 8, backgroundColor: colors.surfaceHigh, borderRadius: radius.lg, padding: space.md }}>
       {rows.map(({ label, k }) => (
@@ -196,6 +249,19 @@ export function AudioPrefs() {
           <Toggle value={prefs[k]} onChange={(v) => setPrefs({ [k]: v })} />
         </View>
       ))}
+      {overlaySupported() && (
+        <View style={[styles.rowBetween, { gap: 8 }]}>
+          <View style={{ flex: 1 }}>
+            <T v="labelLg">Janela flutuante fora do app</T>
+            {floating && !overlayGranted && (
+              <Pressable onPress={() => openOverlaySettings()} hitSlop={6}>
+                <T v="bodySm" color={colors.primary}>Permitir “Exibir sobre outros apps” ›</T>
+              </Pressable>
+            )}
+          </View>
+          <Toggle value={floating} onChange={(v) => setPrefs({ floatingWindow: v })} />
+        </View>
+      )}
     </View>
   );
 }

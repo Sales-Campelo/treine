@@ -42,7 +42,7 @@ describe('liveSummary (texto do card flutuante e da notificação)', () => {
   it('a notificação escapa HTML e troca as ações conforme a fase', () => {
     let s = run(createTimer(plan), { type: 'START', now: T0 });
     const prep = content(s, items, {});
-    expect(prep.actions.map((a) => a.id)).toEqual(['add15', 'pause', 'skip']);
+    expect(prep.actions.map((a) => a.id)).toEqual(['plus15', 'pause', 'skip']);
     expect(prep.title.startsWith('<b>')).toBe(true);
     s = run(s, { type: 'SKIP', now: T0 + 1000 });
     expect(content(s, items, {}).actions.map((a) => a.id)).toEqual(['done', 'pause', 'skip']);

@@ -361,5 +361,5 @@ export interface Profile {
   modalities: Modality[];
   /** Quando o onboarding foi concluído (ou pulado). Ausente = primeira abertura. */
   onboardedAt?: number;
-  prefs: { tts: boolean; ttsRate: number; haptics: boolean; sounds: boolean; defaultRestS: number; reminders: boolean };
+  prefs: { tts: boolean; ttsRate: number; haptics: boolean; sounds: boolean; defaultRestS: number; reminders: boolean; /** Bolha do treino sobre outros apps (Android). Ausente = ligada. */ floatingWindow?: boolean };
 }

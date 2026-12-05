@@ -19,6 +19,7 @@ import { RoutineItem } from '../../../core/domain/types';
 import { isRunning, TimerState } from '../engine/timerMachine';
 import { LIVE_STATUS_LABEL, liveSummary } from '../liveSummary';
 import { Draft, usePlayer } from '../playerStore';
+import { dispatchLiveAction } from './liveActions';
 
 type NotifyKit = typeof import('react-native-notify-kit');
 
@@ -78,7 +79,7 @@ export function content(t: TimerState, items: RoutineItem[], drafts: Record<stri
         { title: 'Próximo', id: 'skip' },
       ]
     : [
-        { title: '+15s', id: 'add15' },
+        { title: '+15s', id: 'plus15' },
         { title: paused ? 'Retomar' : 'Pausar', id: paused ? 'resume' : 'pause' },
         { title: sum.phaseKind === 'PREPARE' ? 'Começar já' : 'Pular descanso', id: 'skip' },
       ];
@@ -114,17 +115,8 @@ async function render(t: TimerState, c: ReturnType<typeof content>) {
   });
 }
 
-function onAction(id?: string) {
-  const { dispatch } = usePlayer.getState();
-  if (id === 'pause') dispatch({ type: 'PAUSE' });
-  else if (id === 'resume') dispatch({ type: 'RESUME' });
-  else if (id === 'skip') dispatch({ type: 'SKIP' });
-  else if (id === 'done') dispatch({ type: 'SET_DONE' });
-  else if (id === 'add15') dispatch({ type: 'ADJUST', deltaMs: 15000 });
-}
-
 const handleEvent = async ({ type, detail }: Event) => {
-  if (type === kit!.EventType.ACTION_PRESS) onAction(detail.pressAction?.id);
+  if (type === kit!.EventType.ACTION_PRESS) dispatchLiveAction(detail.pressAction?.id);
 };
 
 /** Mantém a notificação em sincronia com a fase atual; inicia/encerra o serviço conforme o treino. */
