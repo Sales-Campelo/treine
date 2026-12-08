@@ -10,7 +10,7 @@
  */
 import { AudioPlayer, createAudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
-import { STRIKES } from '../catalog/martial/strikes';
+import { spokenShort, STRIKES } from '../catalog/martial/strikes';
 import { STRIKE_CLIPS } from './strikeClips.generated';
 import { COACH_PITCH, effectiveRate, pickVoice, speechSegments, VoiceInfo } from './voiceSelect';
 
@@ -106,11 +106,11 @@ export function stopVoice() {
  * Fala `text` e depois o combo (golpes). Golpes com MP3 tocam a gravação; os demais vão para a voz neural.
  * Chamadas novas cancelam a anterior.
  */
-export async function sayHybrid(text: string, combo: string[] | undefined, prefRate = 1) {
+export async function sayHybrid(text: string, combo: string[] | undefined, prefRate = 1, short = false) {
   stopVoice();
   const my = token;
   if (!selected) await Promise.race([loadVoice(), wait(600)]);
-  const segs = speechSegments(text, combo, (c) => STRIKES[c]?.tts ?? c, (c) => !!STRIKE_CLIPS[c]);
+  const segs = speechSegments(text, combo, (c) => (short ? spokenShort(c) : STRIKES[c]?.tts ?? c), (c) => !!STRIKE_CLIPS[c], short);
   for (const s of segs) {
     if (my !== token) return;
     if (s.kind === 'tts') await speakAsync(s.text, prefRate);

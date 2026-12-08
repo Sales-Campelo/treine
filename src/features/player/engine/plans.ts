@@ -4,10 +4,11 @@
  */
 import { COMBO_BY_ID, COMBOS, getExercise } from '../../../core/catalog/exercises';
 import { titleOf } from '../../../core/catalog/martial/strikes';
-import { roundCombos } from '../../../core/domain/martialRx';
+import { COMBO_INSTRUCTION_S, roundCombos } from '../../../core/domain/martialRx';
 import { PROGRAM_BY_ID, programRx } from '../../../core/catalog/martial/programs';
 import { CircuitGroup, Combo, MartialRx, MartialStyle, Modality, RoutineItem } from '../../../core/domain/types';
-import { Cue, Effect, PhaseSpec } from './timerMachine';
+import { comboSpeechMs } from '../../martial/callout';
+import { Cue, Effect, PhaseSpec, RoundSegment } from './timerMachine';
 
 const sec = (s: number) => s * 1000;
 
@@ -117,35 +118,65 @@ export function calloutTimes(workS: number, everyS: number): number[] {
   return out.length ? out : [Math.min(ROUND_INTRO_MS, Math.max(0, workS * 1000 - 3000))];
 }
 
+/** Instrução antes de cada combo: o combo é falado por inteiro e o relógio do round fica congelado. */
+export const INSTRUCTION_MS = COMBO_INSTRUCTION_S * 1000;
+/** Folga mínima entre o fim de uma repetição abreviada e o início da próxima (nunca corta a fala). */
+const REPEAT_GAP_MS = 1200;
+
+export interface RoundTimeline {
+  /** Duração total da fase do round: trabalho + 8 s × combos. */
+  phaseMs: number;
+  segments: RoundSegment[];
+  callouts: number[];
+  comboIdx: number[];
+  calloutShort: boolean[];
+  calloutText: string[];
+}
+
 /**
- * Round com vários combos: o tempo do round é dividido igualmente entre eles (ex.: 2 min / 4 combos
- * = 30 s cada). Cada combo é narrado no início da sua janela e repetido a cada `everyS` dentro dela,
- * sem invadir a contagem final. `windows[k]` = início (ms desde o gongo) da janela do combo k.
+ * Linha do tempo de um round com combos: `[instrução 8 s][combo 1][instrução 8 s][combo 2]…`.
+ * O tempo de trabalho é dividido igualmente entre os combos (ex.: 2 min / 4 combos = 30 s cada);
+ * as instruções ficam fora dele. A instrução fala o combo completo; na fatia de trabalho o combo é
+ * repetido de forma abreviada, a cada `everyS` ou mais (o suficiente para a fala caber inteira),
+ * sem invadir a contagem final.
  */
-export function comboSchedule(workS: number, everyS: number, nCombos: number): { callouts: number[]; comboIdx: number[]; windows: number[] } {
-  if (nCombos <= 1) {
-    const callouts = calloutTimes(workS, everyS);
-    return { callouts, comboIdx: callouts.map(() => 0), windows: [0] };
+export function roundTimeline(workS: number, everyS: number, combos: string[][], opts: { ttsRate?: number; intro?: string } = {}): RoundTimeline {
+  const rate = opts.ttsRate ?? 1;
+  const n = combos.length;
+  const work = workS * 1000;
+  const phaseMs = work + n * INSTRUCTION_MS;
+  const slice = work / n;
+  const segments: RoundSegment[] = [];
+  for (let k = 0; k < n; k++) {
+    const instrStart = Math.round(k * (slice + INSTRUCTION_MS));
+    const workStart = instrStart + INSTRUCTION_MS;
+    const workEnd = k + 1 < n ? Math.round((k + 1) * (slice + INSTRUCTION_MS)) : phaseMs;
+    segments.push({ instrStart, workStart, workEnd });
   }
-  const total = workS * 1000;
-  const slice = total / nCombos;
-  const lastAt = total - (ROUND_COUNTDOWN_S * 1000 + 1500);
-  const windows = Array.from({ length: nCombos }, (_, k) => Math.round(k * slice));
-  const callouts: number[] = [];
-  const comboIdx: number[] = [];
-  for (let k = 0; k < nCombos; k++) {
-    const start = Math.max(windows[k], ROUND_INTRO_MS);
-    const end = k + 1 < nCombos ? windows[k + 1] : total;
+  const lastAt = phaseMs - (ROUND_COUNTDOWN_S * 1000 + 1500);
+  const out: RoundTimeline = { phaseMs, segments, callouts: [], comboIdx: [], calloutShort: [], calloutText: [] };
+  const push = (t: number, k: number, short: boolean, text: string) => {
+    out.callouts.push(t);
+    out.comboIdx.push(k);
+    out.calloutShort.push(short);
+    out.calloutText.push(text);
+  };
+  segments.forEach((s, k) => {
+    const label = n > 1 ? `Combo ${k + 1}:` : 'Combo:';
+    const text = k === 0 && opts.intro ? `${opts.intro} ${label}` : label;
+    push(s.instrStart, k, false, text);
+    // A 1ª repetição só começa depois que a instrução terminou de ser falada.
+    const instrEnd = s.instrStart + comboSpeechMs(combos[k], rate, false, text) + REPEAT_GAP_MS;
+    const step = Math.max(everyS * 1000, comboSpeechMs(combos[k], rate, true) + REPEAT_GAP_MS);
     let first = true;
-    for (let t = start; t < end && (t <= lastAt || first); t += everyS * 1000) {
-      // Garante ao menos uma narração por combo, mesmo numa janela curta perto do fim.
-      if (t > total - 2000) break;
-      callouts.push(t);
-      comboIdx.push(k);
+    for (let t = Math.max(s.workStart, instrEnd); t < s.workEnd && (t <= lastAt || first); t += step) {
+      // Garante ao menos uma repetição por combo, mesmo numa fatia curta perto do fim.
+      if (t > phaseMs - 2000) break;
+      push(Math.round(t), k, true, '');
       first = false;
     }
-  }
-  return { callouts, comboIdx, windows };
+  });
+  return out;
 }
 
 /**
@@ -154,37 +185,57 @@ export function comboSchedule(workS: number, everyS: number, nCombos: number): {
  *  → DESCANSO (gongo de fim de round + "Próximo: …"; lembrete do combo aos 15 s; bipes nos 3 s finais) → …
  * O gongo final e "Treino concluído" vêm da FSM ao terminar o plano.
  */
-export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffset = 0): PhaseSpec[] {
+export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffset = 0, ttsRate = 1): PhaseSpec[] {
   const rounds = resolveMartialRounds(item, seed);
   const total = rounds.length;
   const plan: PhaseSpec[] = [];
   rounds.forEach((rd, i) => {
     const n = i + 1;
-    // Vários combos no round: cada um ocupa uma fatia igual do tempo do round.
-    const combos = rd.combos ?? (rd.codes ? [rd.codes] : []);
-    const sched = rd.codes ? comboSchedule(rd.workS, rd.calloutEveryS, combos.length) : { callouts: [], comboIdx: [], windows: [0] };
-    const callouts = sched.callouts;
-    const comboWindows = combos.length > 1 ? sched.windows : undefined;
-    const calloutCodes = sched.comboIdx.map((k) => combos[k]);
-    const cues: Cue[] = callouts.map((t, k) => ({ id: `call${t}`, ref: 'elapsed', at: t, effects: [{ type: 'speak', text: '', combo: calloutCodes[k] }] }));
-    // Vibração leve na troca de combo (a narração do novo combo vem logo em seguida).
-    comboWindows?.slice(1).forEach((w, k) => cues.push({ id: `combo${k + 1}`, ref: 'elapsed', at: w, effects: [{ type: 'haptic', style: 'light' }] }));
     const ref = { blockIndex: blockOffset, entryIndex: i, itemId: item.id, exerciseId: item.exerciseId, round: n, rounds: total };
-    plan.push({
-      kind: 'ACTIVE_WORK',
-      durationMs: sec(rd.workS),
-      autoAdvance: true,
-      countdownBeeps: true,
-      countdownFromS: ROUND_COUNTDOWN_S,
-      label: rd.title ? `R${n} — ${rd.title}` : `R${n} — Round livre`,
-      ref: { ...ref, comboId: rd.comboId, codes: rd.codes, combos: rd.combos, comboTitle: rd.title, callouts, calloutCodes, comboWindows },
-      onEnter: [
-        { type: 'sound', sound: 'gong' },
-        { type: 'haptic', style: 'heavy' },
-        { type: 'speak', text: rd.codes ? (n === total && total > 1 ? 'Último round!' : `Round ${n}!`) : `Round ${n}. Livre!` },
-      ],
-      cues,
-    });
+    const label = rd.title ? `R${n} — ${rd.title}` : `R${n} — Round livre`;
+    const onEnter: Effect[] = [{ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'heavy' }];
+    if (rd.codes) {
+      // Cada combo: 8 s de instrução (fala completa, fora do tempo do round) + fatia igual de trabalho.
+      const combos = rd.combos ?? [rd.codes];
+      const intro = n === total && total > 1 ? 'Último round!' : `Round ${n}!`;
+      const tl = roundTimeline(rd.workS, rd.calloutEveryS, combos, { ttsRate, intro });
+      const calloutCodes = tl.comboIdx.map((k) => combos[k]);
+      const cues: Cue[] = tl.callouts.map((t, k) => ({
+        id: `call${t}`,
+        ref: 'elapsed',
+        at: t,
+        effects: [{ type: 'speak', text: tl.calloutText[k], combo: calloutCodes[k], ...(tl.calloutShort[k] ? { short: true } : {}) }],
+      }));
+      // Fim da instrução = começa a valer o tempo do combo (bipe + vibração).
+      tl.segments.forEach((s, k) => cues.push({ id: `go${k}`, ref: 'elapsed', at: s.workStart, effects: [{ type: 'sound', sound: 'beep' }, { type: 'haptic', style: 'light' }] }));
+      plan.push({
+        kind: 'ACTIVE_WORK',
+        durationMs: tl.phaseMs,
+        autoAdvance: true,
+        countdownBeeps: true,
+        countdownFromS: ROUND_COUNTDOWN_S,
+        label,
+        ref: {
+          ...ref, comboId: rd.comboId, codes: rd.codes, combos: rd.combos, comboTitle: rd.title,
+          callouts: tl.callouts, calloutCodes, calloutShort: tl.calloutShort, calloutText: tl.calloutText,
+          segments: tl.segments, workMs: sec(rd.workS),
+        },
+        onEnter, // "Round N!" é dito junto com a 1ª instrução (só a última fala do tick toca)
+        cues,
+      });
+    } else {
+      plan.push({
+        kind: 'ACTIVE_WORK',
+        durationMs: sec(rd.workS),
+        autoAdvance: true,
+        countdownBeeps: true,
+        countdownFromS: ROUND_COUNTDOWN_S,
+        label,
+        ref: { ...ref, comboId: rd.comboId, comboTitle: rd.title, callouts: [], calloutCodes: [] },
+        onEnter: [...onEnter, { type: 'speak', text: `Round ${n}. Livre!` }],
+        cues: [],
+      });
+    }
     const next = rounds[i + 1];
     if (next && rd.restS > 0) {
       const say = (prefix: string): Effect => (next.codes ? { type: 'speak', text: prefix, combo: next.codes } : { type: 'speak', text: `${prefix} round livre.` });
@@ -308,7 +359,7 @@ export function buildCircuitPlan(items: RoutineItem[], indices: number[], group:
 }
 
 /** Plano completo de um dia de treino (itens podem misturar modalidades e formar circuitos). */
-export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS?: number): PhaseSpec[] {
+export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS?: number, ttsRate = 1): PhaseSpec[] {
   const rx0 = items[0]?.prescription;
   const prepS = prepareS ?? (rx0?.kind === 'martial' ? rx0.prepareS : PREPARE_S);
   const plan: PhaseSpec[] = [];
@@ -328,7 +379,7 @@ export function buildPlan(items: RoutineItem[], seed = Date.now(), prepareS?: nu
       part = buildStrengthPlan([item], b);
       restAfter = item.prescription.kind === 'strength' ? item.prescription.sets.at(-1)?.restS ?? 60 : 60;
     } else if (k === 'martial') {
-      part = buildMartialPlan(item, seed + b, b);
+      part = buildMartialPlan(item, seed + b, b, ttsRate);
       restAfter = item.prescription.kind === 'martial' ? item.prescription.restS : 60;
     } else {
       part = buildCalisthenicsPlan([item], b);
@@ -363,7 +414,7 @@ function insertPrepares(plan: PhaseSpec[], items: RoutineItem[], prepS: number):
       if (key !== lastKey && (!martial || !firstDone)) {
         const name = p.ref?.exerciseId ? getExercise(p.ref.exerciseId)?.name : undefined;
         const voice: Effect[] = martial
-          ? p.ref?.codes ? [{ type: 'speak', text: 'Prepare-se! Round 1:', combo: p.ref.codes }] : [{ type: 'speak', text: 'Prepare-se!' }]
+          ? [{ type: 'speak', text: 'Prepare-se!' }] // o combo é explicado na instrução de 8 s do round
           : []; // musculação/calistenia: só os bipes da contagem
         out.push({
           kind: 'PREPARE',

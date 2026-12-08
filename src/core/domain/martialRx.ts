@@ -22,10 +22,21 @@ export function martialRounds(rx: MartialRx): RoundTiming[] {
   return Array.from({ length: rx.rounds }, () => ({ workS: rx.workS, restS: rx.restS, calloutEveryS: rx.calloutEveryS }));
 }
 
-/** Duração em minutos (trabalho + descansos entre rounds; sem descanso após o último). */
+/** Instrução antes de cada combo (s): o combo é explicado e o relógio do round fica parado. */
+export const COMBO_INSTRUCTION_S = 8;
+
+/** Segundos de instrução de um round (8 s por combo; round livre não tem). */
+export const roundInstructionS = (r: Partial<Pick<MartialRound, 'codes' | 'combos'>>): number =>
+  r.codes?.length ? COMBO_INSTRUCTION_S * roundCombos(r as Pick<MartialRound, 'codes' | 'combos'>).length : 0;
+
+/** Duração em minutos (trabalho + instruções + descansos entre rounds; sem descanso após o último). */
 export function martialMinutes(rx: MartialRx): number {
-  const rs = martialRounds(rx);
-  return rs.reduce((a, r, i) => a + r.workS + (i < rs.length - 1 ? r.restS : 0), 0) / 60;
+  if (rx.roundPlan?.length) {
+    const rs = rx.roundPlan;
+    return rs.reduce((a, r, i) => a + r.workS + roundInstructionS(r) + (i < rs.length - 1 ? r.restS : 0), 0) / 60;
+  }
+  const instrS = rx.freestyle ? 0 : COMBO_INSTRUCTION_S;
+  return (rx.rounds * (rx.workS + instrS) + Math.max(0, rx.rounds - 1) * rx.restS) / 60;
 }
 
 /**

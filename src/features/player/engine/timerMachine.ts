@@ -18,7 +18,7 @@ export type SoundId = 'gong' | 'bell' | 'beep' | 'beep_final' | 'warning';
 export type Effect =
   | { type: 'sound'; sound: SoundId }
   /** Narração (só Artes Marciais): `text` falado e, em seguida, o `combo` (códigos de golpe). */
-  | { type: 'speak'; text: string; combo?: string[] }
+  | { type: 'speak'; text: string; combo?: string[]; short?: boolean }
   | { type: 'haptic'; style: 'light' | 'medium' | 'heavy' | 'success' | 'warning' };
 
 export interface Cue {
@@ -27,6 +27,12 @@ export interface Cue {
   ref: 'remaining' | 'elapsed';
   at: number;
   effects: Effect[];
+}
+
+export interface RoundSegment {
+  instrStart: number;
+  workStart: number;
+  workEnd: number;
 }
 
 export interface PhaseRef {
@@ -46,8 +52,17 @@ export interface PhaseRef {
   calloutCodes?: string[][];
   /** Luta: todos os combos do round. */
   combos?: string[][];
-  /** Luta (vários combos): início (ms desde o gongo) da janela de tempo de cada combo. */
-  comboWindows?: number[];
+  /** Luta: a narração `callouts[i]` é abreviada (repetição) ou completa (instrução)? */
+  calloutShort?: boolean[];
+  /** Luta: frase dita antes dos golpes em cada narração ("Combo 2:"), para sincronizar o visor. */
+  calloutText?: string[];
+  /**
+   * Luta: trechos do round (ms desde o gongo, no tempo da fase): 8 s de instrução antes de cada combo
+   * (relógio do round congelado) e a fatia de trabalho do combo.
+   */
+  segments?: RoundSegment[];
+  /** Luta: tempo de trabalho do round (sem as instruções). */
+  workMs?: number;
   /** Circuito/ciclo: id do grupo, volta (1..n), posição no grupo (0..size-1). */
   circuitId?: string;
   circuitRound?: number;

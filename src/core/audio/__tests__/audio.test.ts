@@ -1,5 +1,5 @@
 import { SEED_ROUTINES } from '../../catalog/seedRoutines';
-import { STRIKES } from '../../catalog/martial/strikes';
+import { spokenShort, STRIKES } from '../../catalog/martial/strikes';
 import { RoutineItem } from '../../domain/types';
 import { buildPlan, quickItems, quickItemsFor } from '../../../features/player/engine/plans';
 import { createTimer, Effect, phaseCues, PhaseSpec, planHasVoice, transition, TimerState, TimerEvent } from '../../../features/player/engine/timerMachine';
@@ -51,7 +51,8 @@ describe('áudio por modalidade', () => {
     const plan = buildPlan(quickItemsFor('am_boxe_01'), 1);
     const fx = allEffects(plan);
     expect(planHasVoice(plan)).toBe(true);
-    expect(fx).toContainEqual({ type: 'speak', text: '', combo: ['1', '2', 'S1D'] });
+    expect(fx).toContainEqual({ type: 'speak', text: 'Round 1! Combo:', combo: ['1', '2', 'S1D'] }); // instrução completa
+    expect(fx).toContainEqual({ type: 'speak', text: '', combo: ['1', '2', 'S1D'], short: true }); // repetição abreviada
     expect(fx).toContainEqual({ type: 'sound', sound: 'gong' });
     expect(fx).toContainEqual({ type: 'sound', sound: 'beep' });
     const total = plan.reduce((a, p) => a + (p.durationMs ?? 0), 0);
@@ -145,6 +146,13 @@ describe('fala híbrida: MP3 pré-gravado → voz neural', () => {
       { kind: 'tts', text: 'Direto... Cruzado' },
       { kind: 'clip', code: '1' },
     ]);
+  });
+
+  it('abreviado: nome curto, vírgulas e sempre na voz (sem clipes)', () => {
+    expect(speechSegments('', ['1', '4', 'S1D', 'K1'], spokenShort, () => true, true)).toEqual([
+      { kind: 'tts', text: 'Jab, Cruzado, Esquiva, Low kick' },
+    ]);
+    expect(strikeTimeline(['1', '4', 'S1D'], 1, true).at(-1)!.start).toBeLessThan(strikeTimeline(['1', '4', 'S1D'], 1).at(-1)!.start);
   });
 
   it('todos com MP3: só clipes (a frase de abertura continua na voz)', () => {

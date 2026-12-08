@@ -4,7 +4,8 @@ import { SEED_ROUTINES } from '../../../core/catalog/seedRoutines';
 import { STRIKES } from '../../../core/catalog/martial/strikes';
 import { roundCombos } from '../../../core/domain/martialRx';
 import { MartialRx, Prescription, Stance } from '../../../core/domain/types';
-import { buildPlan, comboSchedule, quickItemsFor } from '../../player/engine/plans';
+import { buildPlan, INSTRUCTION_MS, quickItemsFor, roundTimeline } from '../../player/engine/plans';
+import { comboSpeechMs, martialRoundClock } from '../callout';
 import { comboViolations, generateSession } from '../generator';
 import { addCombo, copyRound, newCustomItem, normalizeMartial, removeCombo, removeRound, setCombo, setRoundCount, setStance, setStyle, setTiming, toEditable } from '../martialEdit';
 import { GUARDS, MOTIONS, poseAt, STANCE_MIRRORED } from '../strikePoses';
@@ -81,27 +82,70 @@ describe('vários combos por round', () => {
     expect(rx.stance).toBe('orthodox');
   });
 
-  it('motor: o tempo do round é dividido igualmente entre os combos, alinhado ao visor', () => {
+  it('motor: 8 s de instrução antes de cada combo, fora do tempo do round, e trabalho dividido igualmente', () => {
     const three = addCombo(item, 0, ['1', 'OH', 'PV']);
     const round1 = buildPlan([three], 1).find((p) => p.kind === 'ACTIVE_WORK')!;
-    const combos = roundCombos(rxOf(three).roundPlan![0]);
-    const workMs = round1.durationMs!;
-    const slice = workMs / 3;
-    expect(round1.ref?.comboWindows).toEqual([0, Math.round(slice), Math.round(2 * slice)]);
-    // Cada narração fala o combo da janela em que cai; todos os combos são narrados.
-    round1.ref!.callouts!.forEach((t, k) => {
-      expect(round1.ref!.calloutCodes![k]).toEqual(combos[Math.min(2, Math.floor(t / slice))]);
+    const rd = rxOf(three).roundPlan![0];
+    const combos = roundCombos(rd);
+    const ref = round1.ref!;
+    expect(round1.durationMs).toBe(rd.workS * 1000 + 3 * INSTRUCTION_MS);
+    expect(ref.workMs).toBe(rd.workS * 1000);
+    const slice = (rd.workS * 1000) / 3;
+    ref.segments!.forEach((g, k) => {
+      expect(g.workStart - g.instrStart).toBe(INSTRUCTION_MS);
+      expect(Math.abs(g.workEnd - g.workStart - slice)).toBeLessThanOrEqual(1);
+      if (k > 0) expect(g.instrStart).toBe(ref.segments![k - 1].workEnd);
     });
-    expect(new Set(round1.ref!.calloutCodes!.map((c) => c.join())).size).toBe(3);
-    const spoken = round1.cues!.map((c) => c.effects.find((e) => e.type === 'speak')).filter(Boolean).map((e) => (e && e.type === 'speak' ? e.combo : undefined));
-    expect(spoken).toEqual(round1.ref!.calloutCodes);
+    // Cada narração fala o combo do seu trecho; a 1ª de cada trecho é a instrução completa.
+    ref.callouts!.forEach((t, k) => {
+      const seg = ref.segments!.findLastIndex((g) => g.instrStart <= t);
+      expect(ref.calloutCodes![k]).toEqual(combos[seg]);
+      expect(ref.calloutShort![k]).toBe(t >= ref.segments![seg].workStart);
+    });
+    ref.segments!.forEach((g) => expect(ref.callouts).toContain(g.instrStart));
+    expect(ref.calloutText![0]).toBe('Round 1! Combo 1:');
+    const spoken = round1.cues!.map((c) => c.effects.find((e) => e.type === 'speak')).filter(Boolean);
+    expect(spoken.map((e) => (e && e.type === 'speak' ? e.combo : undefined))).toEqual(ref.calloutCodes);
+    expect(spoken.map((e) => (e && e.type === 'speak' ? !!e.short : undefined))).toEqual(ref.calloutShort);
+    // "Round N!" vai junto com a 1ª instrução (não há outra fala no gongo).
+    expect(round1.onEnter!.some((e) => e.type === 'speak')).toBe(false);
   });
 
-  it('motor: 2 min com 4 combos → 30 s por combo', () => {
-    const s = comboSchedule(120, 6, 4);
-    expect(s.windows).toEqual([0, 30_000, 60_000, 90_000]);
-    s.callouts.forEach((t, k) => expect(s.comboIdx[k]).toBe(Math.floor(t / 30_000)));
+  it('motor: 2 min com 4 combos → 30 s de trabalho por combo + 8 s de instrução cada', () => {
+    const combos = [['1', '2'], ['1', '2', '3'], ['3', '2'], ['1', '1', '2']];
+    const s = roundTimeline(120, 6, combos);
+    expect(s.phaseMs).toBe(120_000 + 4 * INSTRUCTION_MS);
+    expect(s.segments.map((g) => g.instrStart)).toEqual([0, 38_000, 76_000, 114_000]);
+    expect(s.segments.map((g) => g.workEnd - g.workStart)).toEqual([30_000, 30_000, 30_000, 30_000]);
     expect([...new Set(s.comboIdx)]).toEqual([0, 1, 2, 3]);
+  });
+
+  it('repetições abreviadas nunca se sobrepõem (intervalo ≥ duração da fala)', () => {
+    const long = ['1', '2', 'S1D', '4', '3B', 'S1E', '6'];
+    const s = roundTimeline(180, 2, [long]);
+    const reps = s.callouts.filter((_, k) => s.calloutShort[k]);
+    expect(reps.length).toBeGreaterThan(1);
+    const need = comboSpeechMs(long, 1, true);
+    for (let i = 1; i < reps.length; i++) expect(reps[i] - reps[i - 1]).toBeGreaterThanOrEqual(need);
+    // A 1ª repetição espera a instrução (fala completa) terminar.
+    expect(reps[0]).toBeGreaterThanOrEqual(comboSpeechMs(long, 1, false, s.calloutText[0]));
+    // Nada é narrado nos 10 s finais (contagem), exceto o mínimo de uma repetição por combo.
+    expect(reps.every((t) => t <= s.phaseMs - 11_500)).toBe(true);
+  });
+
+  it('relógio do round congela durante a instrução e soma só o trabalho', () => {
+    const tl = roundTimeline(60, 10, [['1', '2'], ['3', '2']]);
+    const ref = { blockIndex: 0, entryIndex: 0, segments: tl.segments, workMs: 60_000 };
+    const at = (ms: number) => martialRoundClock(ref, ms, tl.phaseMs);
+    expect(at(0)).toMatchObject({ segIdx: 0, inInstruction: true, workLeftMs: 60_000, instrLeftMs: 8000 });
+    expect(at(7_999).workLeftMs).toBe(60_000);
+    expect(at(18_000)).toMatchObject({ segIdx: 0, inInstruction: false, workElapsedMs: 10_000, comboLeftMs: 20_000 });
+    // Instrução do 2º combo: relógio do round parado em 30 s.
+    expect(at(40_000)).toMatchObject({ segIdx: 1, inInstruction: true, workLeftMs: 30_000, comboLeftMs: 30_000 });
+    expect(at(45_000).workLeftMs).toBe(30_000);
+    expect(at(tl.phaseMs)).toMatchObject({ workLeftMs: 0, workElapsedMs: 60_000 });
+    // Plano antigo (sem trechos): a fase inteira é trabalho.
+    expect(martialRoundClock({ blockIndex: 0, entryIndex: 0 }, 5000, 60_000)).toMatchObject({ inInstruction: false, workLeftMs: 55_000 });
   });
 
   it('treinos prontos e Treino dos Deuses continuam com 1 combo por round', () => {

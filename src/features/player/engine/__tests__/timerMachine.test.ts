@@ -34,24 +34,29 @@ describe('timerMachine — artes marciais (ciclo automático)', () => {
     ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 }));
     expect(s.status).toBe('ACTIVE_WORK');
     expect(effects).toContainEqual({ type: 'sound', sound: 'gong' });
-    expect(effects.some((e) => e.type === 'speak' && e.text === 'Round 1!')).toBe(true);
+    // "Round 1!" + instrução do combo (completa) no gongo.
+    expect(effects.some((e) => e.type === 'speak' && e.text === 'Round 1! Combo:' && !e.short && !!e.combo?.length)).toBe(true);
 
-    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 170_000 }));
+    // Round de 180 s + 8 s de instrução (fora do tempo do round).
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 178_000 }));
     expect(effects).toContainEqual({ type: 'sound', sound: 'warning' }); // aviso de 10 s finais
 
-    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 180_000 }));
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 188_000 }));
     expect(s.status).toBe('REST');
-    expect(s.completed).toEqual([expect.objectContaining({ kind: 'ACTIVE_WORK', reason: 'timeout', elapsedMs: 180_000 })]);
+    expect(s.completed).toEqual([expect.objectContaining({ kind: 'ACTIVE_WORK', reason: 'timeout', elapsedMs: 188_000 })]);
   });
 
-  it('narra o combo 2 s após o gongo e depois a cada calloutEveryS (sequência de golpes por voz)', () => {
-    let { s } = run(createTimer(plan), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
-    let effects: Effect[];
-    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 12_000 }));
-    expect(effects).toEqual([{ type: 'speak', text: '', combo: ['1', '1', '2'] }]); // c_11_2 = ["1","1","2"]
-    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 12_000 + 6_000 }));
+  it('instrução completa de 8 s no gongo e depois repetições abreviadas a cada calloutEveryS', () => {
+    let { s, effects } = run(createTimer(plan), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
+    expect(effects).toContainEqual({ type: 'speak', text: 'Round 1! Combo:', combo: ['1', '1', '2'] }); // c_11_2 = ["1","1","2"]
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 7_000 }));
+    expect(effects.some((e) => e.type === 'speak')).toBe(false); // instrução: sem repetição
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 8_000 }));
+    expect(effects).toContainEqual({ type: 'speak', text: '', combo: ['1', '1', '2'], short: true });
+    expect(effects).toContainEqual({ type: 'sound', sound: 'beep' }); // fim da instrução: começa o tempo do combo
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 8_000 + 6_000 }));
     expect(effects).toHaveLength(0);
-    ({ effects } = run(s, { type: 'TICK', now: T0 + 12_000 + 12_000 }));
+    ({ effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 8_000 + 12_000 }));
     expect(effects.filter((e) => e.type === 'speak')).toHaveLength(1);
   });
 
@@ -59,10 +64,12 @@ describe('timerMachine — artes marciais (ciclo automático)', () => {
     const round = plan[1];
     expect(round.countdownFromS).toBe(10);
     const calls = round.ref?.callouts ?? [];
-    expect(Math.max(...calls)).toBeLessThanOrEqual(180_000 - 11_500);
+    const dur = round.durationMs!;
+    expect(dur).toBe(188_000);
+    expect(Math.max(...calls)).toBeLessThanOrEqual(dur - 11_500);
     let { s } = run(createTimer(plan), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
     const beeps: string[] = [];
-    for (let t = 170_000; t < 180_000; t += 1_000) {
+    for (let t = dur - 10_000; t < dur; t += 1_000) {
       const r = run(s, { type: 'TICK', now: T0 + 10_000 + t });
       s = r.s;
       for (const e of r.effects) if (e.type === 'sound') beeps.push(e.sound);
@@ -229,7 +236,7 @@ describe('ajustes v1.1 — PREPARE global, circuitos, híbrido, pausa', () => {
     const plan = buildPlan(items, 1);
     const blocks = plan.filter((p) => p.kind === 'ACTIVE_WORK').map((p) => p.ref!.blockIndex);
     expect([...new Set(blocks)]).toEqual([0, 1, 2]);
-    expect(plan.filter((p) => p.kind === 'ACTIVE_WORK' && p.ref?.blockIndex === 2).every((p) => p.durationMs === 180_000)).toBe(true);
+    expect(plan.filter((p) => p.kind === 'ACTIVE_WORK' && p.ref?.blockIndex === 2).every((p) => p.durationMs === 180_000 + 8_000)).toBe(true);
   });
 
   it('PAUSE numa série aberta congela o cronômetro da série e o relógio total', () => {

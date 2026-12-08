@@ -11,6 +11,7 @@ import { latestWeight, useApp } from '../../core/store/appStore';
 import { uuid } from '../../core/utils/id';
 import { runEffects } from '../../core/audio/effects';
 import { summarize } from '../report/summary';
+import { martialRoundClock } from '../martial/callout';
 import { buildPlan, quickItems } from './engine/plans';
 import { clock, CompletedPhase, createTimer, TimerEvent, TimerState, transition } from './engine/timerMachine';
 import { Draft, effectiveDraft } from './drafts';
@@ -62,9 +63,11 @@ function toEntry(state: PlayerState, c: CompletedPhase, liveTargetMs: number | n
       result = { kind: 'strength', kg: d.kg, reps: d.reps };
     }
   } else if (rx.kind === 'martial') {
-    if (secs < 10) return null;
+    // Só o tempo de trabalho conta: os 8 s de instrução de cada combo ficam fora do round.
+    const workSecs = phase.ref.segments ? Math.round(martialRoundClock(phase.ref, c.elapsedMs, phase.durationMs ?? c.elapsedMs).workElapsedMs / 1000) : secs;
+    if (workSecs < 10) return null;
     const codes = phase.ref.codes;
-    result = { kind: 'martial', workS: secs, comboIds: comboId && COMBO_BY_ID[comboId] ? [comboId] : [], ...(codes ? { codes } : {}), freestyle: !codes, intensity: d.intensity };
+    result = { kind: 'martial', workS: workSecs, comboIds: comboId && COMBO_BY_ID[comboId] ? [comboId] : [], ...(codes ? { codes } : {}), freestyle: !codes, intensity: d.intensity };
   } else {
     if (c.reason === 'skip' && !rx.timed) return null;
     const hold = d.mode === 'hold' && !rx.timed;
@@ -114,7 +117,7 @@ export const usePlayer = create<PlayerState>()(
           id: uuid(), modality, title, routineId, routineDayId, status: 'in_progress',
           startedAt: Date.now(), activeSeconds: 0, entries: [], summary: {}, isHybrid: kinds.size > 1,
         };
-        set({ session, items, drafts: {}, timer: createTimer(buildPlan(items, session.startedAt)) });
+        set({ session, items, drafts: {}, timer: createTimer(buildPlan(items, session.startedAt, undefined, app.profile.prefs.ttsRate)) });
         // Iniciar = começa a contagem "Prepare-se!" (10 s) do plano.
         get().dispatch({ type: 'START' });
         return session.id;

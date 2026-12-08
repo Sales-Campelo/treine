@@ -4,7 +4,7 @@ import { MARTIAL_PROGRAMS, PROGRAM_BY_ID, programMinutes, programRx } from '../.
 import { directSlips, LEGACY_STRIKES, STRIKES, calloutOf } from '../../../core/catalog/martial/strikes';
 import { GODS_ROUTINE } from '../../../core/catalog/godsRoutine';
 import { getExercise } from '../../../core/catalog/exercises';
-import { editMartialRx, martialMinutes, martialRounds } from '../../../core/domain/martialRx';
+import { editMartialRx, martialMinutes, martialRounds, roundInstructionS } from '../../../core/domain/martialRx';
 import { Level, MartialRx, MartialStyle, Prescription } from '../../../core/domain/types';
 import { sessionMuscleLoad } from '../../fatigue/fatigue';
 import { buildPlan, quickItemsFor } from '../../player/engine/plans';
@@ -60,7 +60,9 @@ describe('treinos prontos (treinos_prontos do JSON)', () => {
 
   it('a duração calculada dos rounds fica perto da declarada no JSON (o JSON arredonda para cima, até 3 min)', () => {
     for (const p of MARTIAL_PROGRAMS) {
-      const diff = p.totalMin - programMinutes(p.rounds);
+      // O JSON não conta os 8 s de instrução de cada combo (fora do tempo do round).
+      const instrMin = p.rounds.reduce((a, r) => a + roundInstructionS(r), 0) / 60;
+      const diff = p.totalMin - (programMinutes(p.rounds) - instrMin);
       expect(diff).toBeGreaterThanOrEqual(0);
       expect(diff).toBeLessThanOrEqual(3);
     }
@@ -112,13 +114,15 @@ describe('motor de rounds com treino pronto', () => {
 
   it('PREPARE (10 s do JSON) → 7 rounds com tempos e intervalos de narração por round', () => {
     expect(plan[0]).toMatchObject({ kind: 'PREPARE', durationMs: 10_000 });
-    expect(plan[0].onEnter).toContainEqual({ type: 'speak', text: 'Prepare-se! Round 1:', combo: ['1', '2', 'S1D'] });
+    expect(plan[0].onEnter).toContainEqual({ type: 'speak', text: 'Prepare-se!' }); // o combo vem na instrução do round
     const rounds = plan.filter((p) => p.kind === 'ACTIVE_WORK');
     expect(rounds).toHaveLength(7);
     expect(rounds[0].ref).toMatchObject({ round: 1, rounds: 7, codes: ['1', '2', 'S1D'], comboTitle: 'Jab, Direto, Esquiva para a direita' });
-    expect(rounds[0].ref?.callouts?.slice(0, 3)).toEqual([2_000, 8_000, 14_000]); // intervalo_tts_seg = 6
-    expect(rounds[6].ref?.callouts?.slice(0, 2)).toEqual([2_000, 10_000]); // round 7: 8 s
-    expect(rounds[6].onEnter).toContainEqual({ type: 'speak', text: 'Último round!' });
+    // Instrução completa no gongo (0 s), repetições abreviadas a partir dos 8 s, no intervalo do JSON.
+    expect(rounds[0].ref?.callouts?.slice(0, 3)).toEqual([0, 8_000, 14_000]); // intervalo_tts_seg = 6
+    expect(rounds[0].ref?.calloutShort?.slice(0, 3)).toEqual([false, true, true]);
+    expect(rounds[6].ref?.callouts?.slice(0, 3)).toEqual([0, 8_000, 16_000]); // round 7: 8 s
+    expect(rounds[6].ref?.calloutText?.[0]).toBe('Último round! Combo:');
     expect(plan.filter((p) => p.kind === 'REST')).toHaveLength(6);
   });
 
@@ -195,7 +199,8 @@ describe('gerador infinito (freestyle)', () => {
 describe('prescrição de luta', () => {
   const rx = programRx(PROGRAM_BY_ID.am_hiit_01) as MartialRx;
   it('minutos e edição mantêm o plano explícito coerente', () => {
-    expect(martialMinutes(rx)).toBeCloseTo((7 * 90 + 6 * 30) / 60);
+    // 7 rounds × (90 s + 8 s de instrução do combo) + 6 descansos de 30 s.
+    expect(martialMinutes(rx)).toBeCloseTo((7 * (90 + 8) + 6 * 30) / 60);
     const more = editMartialRx(rx, { rounds: 9, workS: 120 });
     expect(more.rounds).toBe(9);
     expect(more.roundPlan).toHaveLength(9);

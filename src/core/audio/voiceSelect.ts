@@ -20,6 +20,8 @@ export const effectiveRate = (prefRate = 1) => Math.min(1.6, Math.max(0.6, COACH
 
 /** Pausa curta entre golpes: "Jab... Direto... Cruzado" (as reticências viram pausa na maioria dos motores). */
 export const STRIKE_SEPARATOR = '... ';
+/** Separador da fala abreviada (repetições): "Jab, Direto, Cruzado" — pausa curta, cabe no intervalo. */
+export const SHORT_SEPARATOR = ', ';
 
 const norm = (s: string) => s.toLowerCase().replace(/_/g, '-');
 const isPtBR = (v: VoiceInfo) => {
@@ -73,20 +75,23 @@ export function speechSegments(
   combo: string[] | undefined,
   ttsOf: (code: string) => string,
   hasClip: (code: string) => boolean,
+  short = false,
 ): SpeechSegment[] {
   const out: SpeechSegment[] = [];
   let lastWasStrike = false;
+  const sep = short ? SHORT_SEPARATOR : STRIKE_SEPARATOR;
   const pushTts = (t: string, strike: boolean) => {
     const clean = t.trim();
     if (!clean) return;
     const last = out.at(-1);
-    if (last?.kind === 'tts') last.text = `${last.text}${lastWasStrike && strike ? STRIKE_SEPARATOR : ' '}${clean}`;
+    if (last?.kind === 'tts') last.text = `${last.text}${lastWasStrike && strike ? sep : ' '}${clean}`;
     else out.push({ kind: 'tts', text: clean });
   };
   pushTts(text, false);
   lastWasStrike = false;
   for (const c of combo ?? []) {
-    if (hasClip(c)) out.push({ kind: 'clip', code: c });
+    // Abreviado: sempre voz (os clipes gravados são da forma completa).
+    if (!short && hasClip(c)) out.push({ kind: 'clip', code: c });
     else pushTts(ttsOf(c), true);
     lastWasStrike = true;
   }

@@ -92,6 +92,16 @@ export const calloutOf = (codes: string[]) => codes.map((c) => STRIKES[c]?.tts ?
 /** Título curto: ["1","2","S1D"] → "Jab, Direto, Esquiva dir." (rótulos do visor). */
 export const titleOf = (codes: string[]) => codes.map((c) => STRIKES[c]?.short ?? c).join(', ');
 
+/**
+ * Forma falada abreviada de um golpe (repetições durante o combo): o nome curto sem as palavras
+ * abreviadas com ponto. "Cruzado dir." → "Cruzado", "Esquiva esq." → "Esquiva", "Low kick" → "Low kick".
+ */
+export function spokenShort(code: string): string {
+  const short = STRIKES[code]?.short ?? code;
+  const words = short.split(/\s+/).filter((w) => !w.endsWith('.'));
+  return words.length ? words.join(' ') : short.replace(/\./g, '');
+}
+
 /** Golpes antigos que só existem para ler o histórico: não aparecem no editor nem no gerador. */
 export const LEGACY_STRIKES = new Set(['S1']);
 

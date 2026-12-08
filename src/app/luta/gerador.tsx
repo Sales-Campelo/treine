@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { LEVEL_LABEL, Level, MARTIAL_STYLE_LABEL, MartialStyle } from '../../core/domain/types';
 import { colors, radius, space } from '../../core/theme/tokens';
+import { programMinutes } from '../../core/catalog/martial/programs';
 import { generateSession } from '../../features/martial/generator';
 import { StrikeVisor } from '../../features/martial/StrikeVisor';
 import { useStartWorkout } from '../../features/workouts/useStartWorkout';
@@ -26,7 +27,8 @@ export default function MartialGenerator() {
     () => generateSession({ style, level, rounds, workS: Math.round(workMin * 60), restS, seed }),
     [style, level, rounds, workMin, restS, seed],
   );
-  const totalMin = Math.round((rounds * workMin * 60 + (rounds - 1) * restS) / 60);
+  // Inclui os 8 s de instrução de cada combo (fora do tempo do round).
+  const totalMin = Math.round(programMinutes(g.rounds));
 
   return (
     <Screen

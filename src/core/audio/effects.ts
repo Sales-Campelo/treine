@@ -77,7 +77,7 @@ export function runEffects(effects: Effect[], prefs: EffectPrefs) {
     if (e.type === 'sound' && prefs.sounds) playSound(e.sound);
     else if (e.type === 'haptic' && prefs.haptics) haptic(e.style);
     else if (e.type === 'speak' && prefs.tts && e === lastSpeak && (e.text.trim() || e.combo?.length)) {
-      sayHybrid(e.text, e.combo, prefs.ttsRate).catch(() => undefined);
+      sayHybrid(e.text, e.combo, prefs.ttsRate, e.short).catch(() => undefined);
     }
   }
 }
