@@ -27,7 +27,7 @@ export default function MartialGenerator() {
     () => generateSession({ style, level, rounds, workS: Math.round(workMin * 60), restS, seed }),
     [style, level, rounds, workMin, restS, seed],
   );
-  // Inclui os 8 s de instrução de cada combo (fora do tempo do round).
+  // Inclui os 10 s de instrução de cada combo (fora do tempo do round).
   const totalMin = Math.round(programMinutes(g.rounds));
 
   return (

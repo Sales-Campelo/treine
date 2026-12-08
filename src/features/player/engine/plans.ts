@@ -124,7 +124,7 @@ export const INSTRUCTION_MS = COMBO_INSTRUCTION_S * 1000;
 const REPEAT_GAP_MS = 1200;
 
 export interface RoundTimeline {
-  /** Duração total da fase do round: trabalho + 8 s × combos. */
+  /** Duração total da fase do round: trabalho + 10 s × combos. */
   phaseMs: number;
   segments: RoundSegment[];
   callouts: number[];
@@ -134,7 +134,7 @@ export interface RoundTimeline {
 }
 
 /**
- * Linha do tempo de um round com combos: `[instrução 8 s][combo 1][instrução 8 s][combo 2]…`.
+ * Linha do tempo de um round com combos: `[instrução 10 s][combo 1][instrução 10 s][combo 2]…`.
  * O tempo de trabalho é dividido igualmente entre os combos (ex.: 2 min / 4 combos = 30 s cada);
  * as instruções ficam fora dele. A instrução fala o combo completo; na fatia de trabalho o combo é
  * repetido de forma abreviada, a cada `everyS` ou mais (o suficiente para a fala caber inteira),
@@ -195,7 +195,7 @@ export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffs
     const label = rd.title ? `R${n} — ${rd.title}` : `R${n} — Round livre`;
     const onEnter: Effect[] = [{ type: 'sound', sound: 'gong' }, { type: 'haptic', style: 'heavy' }];
     if (rd.codes) {
-      // Cada combo: 8 s de instrução (fala completa, fora do tempo do round) + fatia igual de trabalho.
+      // Cada combo: 10 s de instrução (fala completa, fora do tempo do round) + fatia igual de trabalho.
       const combos = rd.combos ?? [rd.codes];
       const intro = n === total && total > 1 ? 'Último round!' : `Round ${n}!`;
       const tl = roundTimeline(rd.workS, rd.calloutEveryS, combos, { ttsRate, intro });
@@ -414,7 +414,7 @@ function insertPrepares(plan: PhaseSpec[], items: RoutineItem[], prepS: number):
       if (key !== lastKey && (!martial || !firstDone)) {
         const name = p.ref?.exerciseId ? getExercise(p.ref.exerciseId)?.name : undefined;
         const voice: Effect[] = martial
-          ? [{ type: 'speak', text: 'Prepare-se!' }] // o combo é explicado na instrução de 8 s do round
+          ? [{ type: 'speak', text: 'Prepare-se!' }] // o combo é explicado na instrução de 10 s do round
           : []; // musculação/calistenia: só os bipes da contagem
         out.push({
           kind: 'PREPARE',

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": "svg-design",
+  "owner": "tryopendata",
+  "repo": "skills",
+  "path": "plugins/opendesign/skills/svg-design",
+  "branch": "main",
+  "sha": "fc239aef76d6eb1581cefc7540449a4aa3bb3834",
+  "source": "manual"
+}

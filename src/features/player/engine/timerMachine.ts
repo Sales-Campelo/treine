@@ -57,7 +57,7 @@ export interface PhaseRef {
   /** Luta: frase dita antes dos golpes em cada narração ("Combo 2:"), para sincronizar o visor. */
   calloutText?: string[];
   /**
-   * Luta: trechos do round (ms desde o gongo, no tempo da fase): 8 s de instrução antes de cada combo
+   * Luta: trechos do round (ms desde o gongo, no tempo da fase): 10 s de instrução antes de cada combo
    * (relógio do round congelado) e a fatia de trabalho do combo.
    */
   segments?: RoundSegment[];

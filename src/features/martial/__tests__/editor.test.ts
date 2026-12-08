@@ -82,7 +82,7 @@ describe('vários combos por round', () => {
     expect(rx.stance).toBe('orthodox');
   });
 
-  it('motor: 8 s de instrução antes de cada combo, fora do tempo do round, e trabalho dividido igualmente', () => {
+  it('motor: 10 s de instrução antes de cada combo, fora do tempo do round, e trabalho dividido igualmente', () => {
     const three = addCombo(item, 0, ['1', 'OH', 'PV']);
     const round1 = buildPlan([three], 1).find((p) => p.kind === 'ACTIVE_WORK')!;
     const rd = rxOf(three).roundPlan![0];
@@ -111,11 +111,11 @@ describe('vários combos por round', () => {
     expect(round1.onEnter!.some((e) => e.type === 'speak')).toBe(false);
   });
 
-  it('motor: 2 min com 4 combos → 30 s de trabalho por combo + 8 s de instrução cada', () => {
+  it('motor: 2 min com 4 combos → 30 s de trabalho por combo + 10 s de instrução cada', () => {
     const combos = [['1', '2'], ['1', '2', '3'], ['3', '2'], ['1', '1', '2']];
     const s = roundTimeline(120, 6, combos);
     expect(s.phaseMs).toBe(120_000 + 4 * INSTRUCTION_MS);
-    expect(s.segments.map((g) => g.instrStart)).toEqual([0, 38_000, 76_000, 114_000]);
+    expect(s.segments.map((g) => g.instrStart)).toEqual([0, 40_000, 80_000, 120_000]);
     expect(s.segments.map((g) => g.workEnd - g.workStart)).toEqual([30_000, 30_000, 30_000, 30_000]);
     expect([...new Set(s.comboIdx)]).toEqual([0, 1, 2, 3]);
   });
@@ -137,12 +137,12 @@ describe('vários combos por round', () => {
     const tl = roundTimeline(60, 10, [['1', '2'], ['3', '2']]);
     const ref = { blockIndex: 0, entryIndex: 0, segments: tl.segments, workMs: 60_000 };
     const at = (ms: number) => martialRoundClock(ref, ms, tl.phaseMs);
-    expect(at(0)).toMatchObject({ segIdx: 0, inInstruction: true, workLeftMs: 60_000, instrLeftMs: 8000 });
-    expect(at(7_999).workLeftMs).toBe(60_000);
-    expect(at(18_000)).toMatchObject({ segIdx: 0, inInstruction: false, workElapsedMs: 10_000, comboLeftMs: 20_000 });
+    expect(at(0)).toMatchObject({ segIdx: 0, inInstruction: true, workLeftMs: 60_000, instrLeftMs: 10_000 });
+    expect(at(9_999).workLeftMs).toBe(60_000);
+    expect(at(20_000)).toMatchObject({ segIdx: 0, inInstruction: false, workElapsedMs: 10_000, comboLeftMs: 20_000 });
     // Instrução do 2º combo: relógio do round parado em 30 s.
-    expect(at(40_000)).toMatchObject({ segIdx: 1, inInstruction: true, workLeftMs: 30_000, comboLeftMs: 30_000 });
-    expect(at(45_000).workLeftMs).toBe(30_000);
+    expect(at(42_000)).toMatchObject({ segIdx: 1, inInstruction: true, workLeftMs: 30_000, comboLeftMs: 30_000 });
+    expect(at(47_000).workLeftMs).toBe(30_000);
     expect(at(tl.phaseMs)).toMatchObject({ workLeftMs: 0, workElapsedMs: 60_000 });
     // Plano antigo (sem trechos): a fase inteira é trabalho.
     expect(martialRoundClock({ blockIndex: 0, entryIndex: 0 }, 5000, 60_000)).toMatchObject({ inInstruction: false, workLeftMs: 55_000 });

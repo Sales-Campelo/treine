@@ -64,7 +64,7 @@ export function toProgram(raw: RawProgram): MartialProgram {
 export const MARTIAL_PROGRAMS: MartialProgram[] = (catalog.treinos_prontos as unknown as RawProgram[]).map(toProgram);
 export const PROGRAM_BY_ID: Record<string, MartialProgram> = Object.fromEntries(MARTIAL_PROGRAMS.map((p) => [p.id, p]));
 
-/** Rounds de trabalho + instruções (8 s por combo) + descansos entre rounds (sem descanso após o último), em minutos. */
+/** Rounds de trabalho + instruções (10 s por combo) + descansos entre rounds (sem descanso após o último), em minutos. */
 export const programMinutes = (rounds: MartialRound[]) =>
   rounds.reduce((a, r, i) => a + r.workS + roundInstructionS(r) + (i < rounds.length - 1 ? r.restS : 0), 0) / 60;
 

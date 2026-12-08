@@ -4,7 +4,7 @@
  *  ┌ Banner de fase ─ PREPARE-SE / ROUND ATIVO / DESCANSO / PAUSADO + "Round 3/7" + combo atual/próximo
  *  ├ Visor do combo ─ 1 – 2 – S1, cada golpe acende sincronizado com a narração (TTS)
  *  │                  + container da animação Lottie do golpe em destaque
- *  ├ Contador        ─ retângulo: fase + combo k/N + tempo do combo, barra segmentada (instrução de 8 s
+ *  ├ Contador        ─ retângulo: fase + combo k/N + tempo do combo, barra segmentada (instrução de 10 s
  *  │                  + fatia de cada combo), golpes acendendo e a contagem do round embaixo. É a ÚNICA
  *  │                  zona de pausar/retomar (toque com luva), com trava de 700 ms contra toque duplo
  *  └ Dock           ─ voz, round anterior, pular fase, encerrar (botões menores, longe do anel)
@@ -52,7 +52,7 @@ export function MartialPlayer({ now }: { now: number }) {
   const upcoming = timer.plan.slice(timer.index).find((p) => p.kind === 'ACTIVE_WORK');
   const lastRound = [...timer.plan].reverse().find((p) => p.kind === 'ACTIVE_WORK');
   const ref: PhaseRef | undefined = inRound ? v.phase?.ref : completed ? lastRound?.ref : upcoming?.ref;
-  // Linha do tempo do round: [instrução 8 s][combo 1][instrução 8 s][combo 2]…
+  // Linha do tempo do round: [instrução 10 s][combo 1][instrução 10 s][combo 2]…
   const roundPhaseMs = (inRound ? v.phase?.durationMs : completed ? lastRound?.durationMs : upcoming?.durationMs) ?? 0;
   const roundElapsed = inRound ? v.clock.elapsedMs : completed ? roundPhaseMs : 0;
   const rc = martialRoundClock(ref, roundElapsed, roundPhaseMs);

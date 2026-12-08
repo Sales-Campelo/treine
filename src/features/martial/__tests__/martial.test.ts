@@ -60,7 +60,7 @@ describe('treinos prontos (treinos_prontos do JSON)', () => {
 
   it('a duração calculada dos rounds fica perto da declarada no JSON (o JSON arredonda para cima, até 3 min)', () => {
     for (const p of MARTIAL_PROGRAMS) {
-      // O JSON não conta os 8 s de instrução de cada combo (fora do tempo do round).
+      // O JSON não conta os 10 s de instrução de cada combo (fora do tempo do round).
       const instrMin = p.rounds.reduce((a, r) => a + roundInstructionS(r), 0) / 60;
       const diff = p.totalMin - (programMinutes(p.rounds) - instrMin);
       expect(diff).toBeGreaterThanOrEqual(0);
@@ -118,10 +118,10 @@ describe('motor de rounds com treino pronto', () => {
     const rounds = plan.filter((p) => p.kind === 'ACTIVE_WORK');
     expect(rounds).toHaveLength(7);
     expect(rounds[0].ref).toMatchObject({ round: 1, rounds: 7, codes: ['1', '2', 'S1D'], comboTitle: 'Jab, Direto, Esquiva para a direita' });
-    // Instrução completa no gongo (0 s), repetições abreviadas a partir dos 8 s, no intervalo do JSON.
-    expect(rounds[0].ref?.callouts?.slice(0, 3)).toEqual([0, 8_000, 14_000]); // intervalo_tts_seg = 6
+    // Instrução completa no gongo (0 s), repetições abreviadas a partir dos 10 s, no intervalo do JSON.
+    expect(rounds[0].ref?.callouts?.slice(0, 3)).toEqual([0, 10_000, 16_000]); // intervalo_tts_seg = 6
     expect(rounds[0].ref?.calloutShort?.slice(0, 3)).toEqual([false, true, true]);
-    expect(rounds[6].ref?.callouts?.slice(0, 3)).toEqual([0, 8_000, 16_000]); // round 7: 8 s
+    expect(rounds[6].ref?.callouts?.slice(0, 3)).toEqual([0, 10_000, 18_000]); // round 7: 8 s
     expect(rounds[6].ref?.calloutText?.[0]).toBe('Último round! Combo:');
     expect(plan.filter((p) => p.kind === 'REST')).toHaveLength(6);
   });
@@ -199,8 +199,8 @@ describe('gerador infinito (freestyle)', () => {
 describe('prescrição de luta', () => {
   const rx = programRx(PROGRAM_BY_ID.am_hiit_01) as MartialRx;
   it('minutos e edição mantêm o plano explícito coerente', () => {
-    // 7 rounds × (90 s + 8 s de instrução do combo) + 6 descansos de 30 s.
-    expect(martialMinutes(rx)).toBeCloseTo((7 * (90 + 8) + 6 * 30) / 60);
+    // 7 rounds × (90 s + 10 s de instrução do combo) + 6 descansos de 30 s.
+    expect(martialMinutes(rx)).toBeCloseTo((7 * (90 + 10) + 6 * 30) / 60);
     const more = editMartialRx(rx, { rounds: 9, workS: 120 });
     expect(more.rounds).toBe(9);
     expect(more.roundPlan).toHaveLength(9);
@@ -273,6 +273,105 @@ describe('animação vetorial dos golpes (poses SVG)', () => {
     expect(impactPoint(MOTIONS.KN1, peak('KN1'))).toEqual(peak('KN1').rearKnee);
     expect(impactPoint(MOTIONS.EL1, peak('EL1'))).toEqual(peak('EL1').rearElbow);
     expect(impactPoint(MOTIONS.S1, peak('S1'))).toBeUndefined();
+  });
+});
+
+describe('biomecânica do lutador (carga, arcos, torção, rastro, impacto, guarda viva)', () => {
+  const sp = jest.requireActual('../strikePoses') as typeof import('../strikePoses');
+  const { GUARD, MOTIONS, poseAt, strikeAmount, motionGhosts, impactAngle, idleOffset, shoulderPoints, hipPoints, IDLE_BOB_PX } = sp;
+  const d = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+  it('carga antes do ataque, impacto segurado e retorno com passe elástico', () => {
+    expect(strikeAmount(0.06)).toBeLessThan(0); // carga: recua
+    expect(strikeAmount(0.06)).toBeGreaterThan(-0.15);
+    for (const p of [0.35, 0.4, 0.5, 0.549]) expect(strikeAmount(p)).toBe(1);
+    expect(Math.min(...[0.88, 0.9, 0.93, 0.96].map(strikeAmount))).toBeLessThan(0); // passa da guarda
+    expect(strikeAmount(0.999)).toBeCloseTo(0, 1);
+    // jab: a luva recua na carga antes de sair
+    expect(poseAt('1', 0.06).pose.leadHand[0]).toBeLessThan(GUARD.leadHand[0]);
+  });
+
+  it('cruzado: a luva percorre um arco por fora (não a reta guarda→alvo)', () => {
+    const target = MOTIONS['3'].pose.leadHand!;
+    const a = GUARD.leadHand;
+    // ponto do ataque com amount ≈ 0,5
+    let p = 0.12;
+    while (strikeAmount(p) < 0.5) p += 0.002;
+    const hand = poseAt('3', p).pose.leadHand;
+    const t = strikeAmount(p);
+    const straight = [a[0] + (target[0] - a[0]) * t, a[1] + (target[1] - a[1]) * t];
+    expect(hand[1]).toBeLessThan(straight[1] - 4); // acima da reta, do lado do controle
+  });
+
+  it('golpes circulares: braço/perna mantêm o comprimento (IK), sem esticar nem encolher', () => {
+    const chains = {
+      leadArm: ['leadElbow', 'leadHand'], rearArm: ['rearElbow', 'rearHand'], leadLeg: ['leadKnee', 'leadFoot'], rearLeg: ['rearKnee', 'rearFoot'],
+    } as const;
+    for (const [code, m] of Object.entries(MOTIONS)) {
+      if (!m.arc) continue;
+      const [j, e] = chains[m.limb as keyof typeof chains];
+      const root = (q: typeof GUARD) => (m.limb.endsWith('Arm') ? shoulderPoints(q)[m.limb.startsWith('lead') ? 'lead' : 'rear'] : hipPoints(q)[m.limb.startsWith('lead') ? 'lead' : 'rear']);
+      const tgt = poseAt(code, 0.45).pose;
+      const lenG = [d(root(GUARD), GUARD[j]), d(GUARD[j], GUARD[e])];
+      const lenT = [d(root(tgt), tgt[j]), d(tgt[j], tgt[e])];
+      for (const p of [0.18, 0.25, 0.3, 0.7, 0.8]) {
+        const { pose, amount } = poseAt(code, p);
+        if (amount <= 0 || amount >= 1) continue;
+        const reach = d(root(pose), pose[e]);
+        const want = [lenG[0] + (lenT[0] - lenG[0]) * amount, lenG[1] + (lenT[1] - lenG[1]) * amount];
+        if (reach >= want[0] + want[1] - 0.01) continue; // fora de alcance: membro esticado
+        expect(Math.abs(d(root(pose), pose[j]) - want[0])).toBeLessThan(1);
+        expect(Math.abs(d(pose[j], pose[e]) - want[1])).toBeLessThan(1);
+      }
+    }
+  });
+
+  it('torção: zero na guarda, maior nos golpes de trás que no jab', () => {
+    expect(poseAt(undefined, 0.5).twist).toBe(0);
+    expect(poseAt('2', 0.45).twist).toBe(1);
+    expect(poseAt('1', 0.45).twist).toBeGreaterThan(0);
+    expect(poseAt('1', 0.45).twist).toBeLessThan(poseAt('2', 0.45).twist);
+    expect(poseAt('S1', 0.45).twist).toBe(0);
+  });
+
+  it('rastro de velocidade: 2 luvas/pés só no pico de aceleração', () => {
+    expect(motionGhosts('2', 0.25)).toHaveLength(2);
+    expect(motionGhosts('K2', 0.3)).toHaveLength(2);
+    expect(motionGhosts('2', 0.1)).toEqual([]);
+    expect(motionGhosts('2', 0.5)).toEqual([]);
+    expect(motionGhosts('S1', 0.25)).toEqual([]); // defesa não tem extremidade de impacto
+    expect(motionGhosts(undefined, 0.25)).toEqual([]);
+    // poses completas para desenhar a luva/pé fantasma orientados
+    expect(sp.ghostPoses('2', 0.25)).toHaveLength(2);
+    expect(sp.ghostPoses('2', 0.45)).toEqual([]);
+    expect(sp.ghostPoses('S1', 0.25)).toEqual([]);
+  });
+
+  it('impacto só na sustentação (0,35–0,55), com acendimento e apagamento curtos', () => {
+    expect(sp.impactIntensity(0.2)).toBe(0);
+    expect(sp.impactIntensity(0.4)).toBe(1);
+    expect(sp.impactIntensity(0.5)).toBe(1);
+    expect(sp.impactIntensity(0.32)).toBeGreaterThan(0);
+    expect(sp.impactIntensity(0.32)).toBeLessThan(1);
+    expect(sp.impactIntensity(0.7)).toBe(0);
+  });
+
+  it('retorno em ease-out: sai rápido do alvo e desacelera perto da guarda', () => {
+    expect(strikeAmount(0.6)).toBeGreaterThan(strikeAmount(0.7));
+    const early = strikeAmount(0.55) - strikeAmount(0.6);
+    const late = strikeAmount(0.75) - strikeAmount(0.8);
+    expect(early).toBeGreaterThan(late);
+  });
+
+  it('impacto orientado: jab horizontal, uppercut para cima', () => {
+    expect(Math.abs(impactAngle(MOTIONS['1'], poseAt('1', 0.45).pose))).toBeLessThan(0.2);
+    expect(impactAngle(MOTIONS['5'], poseAt('5', 0.45).pose)).toBeLessThan(-1); // y para cima no viewBox
+  });
+
+  it('guarda viva: respiração de ~2 px de pico a pico', () => {
+    const ys = Array.from({ length: 60 }, (_, i) => idleOffset(i * 30).dy);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(2 * IDLE_BOB_PX, 1);
+    expect(idleOffset(0).dy).toBe(0);
   });
 });
 

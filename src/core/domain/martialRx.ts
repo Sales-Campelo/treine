@@ -23,9 +23,9 @@ export function martialRounds(rx: MartialRx): RoundTiming[] {
 }
 
 /** Instrução antes de cada combo (s): o combo é explicado e o relógio do round fica parado. */
-export const COMBO_INSTRUCTION_S = 8;
+export const COMBO_INSTRUCTION_S = 10;
 
-/** Segundos de instrução de um round (8 s por combo; round livre não tem). */
+/** Segundos de instrução de um round (10 s por combo; round livre não tem). */
 export const roundInstructionS = (r: Partial<Pick<MartialRound, 'codes' | 'combos'>>): number =>
   r.codes?.length ? COMBO_INSTRUCTION_S * roundCombos(r as Pick<MartialRound, 'codes' | 'combos'>).length : 0;
 

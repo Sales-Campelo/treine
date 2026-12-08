@@ -63,7 +63,7 @@ function toEntry(state: PlayerState, c: CompletedPhase, liveTargetMs: number | n
       result = { kind: 'strength', kg: d.kg, reps: d.reps };
     }
   } else if (rx.kind === 'martial') {
-    // Só o tempo de trabalho conta: os 8 s de instrução de cada combo ficam fora do round.
+    // Só o tempo de trabalho conta: os 10 s de instrução de cada combo ficam fora do round.
     const workSecs = phase.ref.segments ? Math.round(martialRoundClock(phase.ref, c.elapsedMs, phase.durationMs ?? c.elapsedMs).workElapsedMs / 1000) : secs;
     if (workSecs < 10) return null;
     const codes = phase.ref.codes;

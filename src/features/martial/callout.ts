@@ -4,7 +4,7 @@
  * tamanho do texto de cada golpe e pela velocidade do TTS. É derivado só do relógio do round,
  * então continua certo depois de pausar, voltar do background ou restaurar o app.
  *
- * Cada combo tem 8 s de instrução (fala completa, relógio do round congelado) e depois as
+ * Cada combo tem 10 s de instrução (fala completa, relógio do round congelado) e depois as
  * repetições abreviadas ("Jab, Direto, Cruzado") durante a fatia de trabalho do combo.
  */
 import { spokenShort, STRIKES } from '../../core/catalog/martial/strikes';
@@ -82,7 +82,7 @@ export function strikeHighlight(
 export interface RoundClock {
   /** Combo (trecho) atual. */
   segIdx: number;
-  /** Dentro dos 8 s de instrução (relógio do round congelado). */
+  /** Dentro dos 10 s de instrução (relógio do round congelado). */
   inInstruction: boolean;
   instrLeftMs: number;
   /** 0..1 da instrução atual. */
