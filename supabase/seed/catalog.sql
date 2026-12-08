@@ -719,11 +719,14 @@ values ('033c1878-88b4-5272-80f4-4e1747242af4', null, 'abducao_quadril_polia', '
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '033c1878-88b4-5272-80f4-4e1747242af4';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('033c1878-88b4-5272-80f4-4e1747242af4', 'glutes', 'primary', 0.9);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('033c1878-88b4-5272-80f4-4e1747242af4', 'obliques', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('4764dd9e-4ac9-52d7-b621-6a269be82834', null, 'aducao_quadril_polia', 'Adução de quadril na polia baixa (com tornozeleira)', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Polia / Cabo','Tornozeleira']::text[], 'exercises/strength/cable_hip_adduction-0.webp', 'Cruze a perna à frente da perna de apoio com movimento controlado.', '{"defaultRestS":45,"groups":["legs"],"catalog_no":97,"source_id":null,"steps":[],"tip":"Cruze a perna à frente da perna de apoio com movimento controlado.","media_keys":["exercises/strength/cable_hip_adduction-0.webp","exercises/strength/cable_hip_adduction-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '4764dd9e-4ac9-52d7-b621-6a269be82834';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('4764dd9e-4ac9-52d7-b621-6a269be82834', 'adductors', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('4764dd9e-4ac9-52d7-b621-6a269be82834', 'glutes', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('4764dd9e-4ac9-52d7-b621-6a269be82834', 'obliques', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('aa665098-1275-5b28-a745-ee6af3c2f80c', null, 'extensao_quadril_polia', 'Extensão de quadril estendida na polia baixa', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Polia / Cabo','Tornozeleira']::text[], 'exercises/strength/one_legged_cable_kickback-0.webp', 'Perna estendida, leve-a para trás até sentir o glúteo contrair; não compense com a lombar.', '{"defaultRestS":45,"groups":["legs"],"catalog_no":98,"source_id":null,"steps":[],"tip":"Perna estendida, leve-a para trás até sentir o glúteo contrair; não compense com a lombar.","media_keys":["exercises/strength/one_legged_cable_kickback-0.webp","exercises/strength/one_legged_cable_kickback-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
@@ -766,6 +769,8 @@ values ('7d4e6b5a-25b6-5529-8ccf-c5202e3f8fc3', null, 'panturrilha_em_pe_maquina
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '7d4e6b5a-25b6-5529-8ccf-c5202e3f8fc3';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7d4e6b5a-25b6-5529-8ccf-c5202e3f8fc3', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7d4e6b5a-25b6-5529-8ccf-c5202e3f8fc3', 'traps', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7d4e6b5a-25b6-5529-8ccf-c5202e3f8fc3', 'abs', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('a6732f49-35c7-586b-82f6-dc5b7f4e49ba', null, 'panturrilha_sentado', 'Panturrilha sentado na máquina (Banco Solear)', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Máquina']::text[], 'exercises/strength/seated_calf_raise-0.webp', 'Joelhos flexionados enfatizam o sóleo; pausas no alongamento e na contração.', '{"defaultRestS":45,"groups":["calves"],"catalog_no":104,"source_id":null,"steps":[],"tip":"Joelhos flexionados enfatizam o sóleo; pausas no alongamento e na contração.","media_keys":["exercises/strength/seated_calf_raise-0.webp","exercises/strength/seated_calf_raise-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
@@ -776,31 +781,43 @@ values ('c931d987-7fdc-5eb6-aaff-b6c7758b38d5', null, 'panturrilha_leg_45', 'Pan
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'c931d987-7fdc-5eb6-aaff-b6c7758b38d5';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c931d987-7fdc-5eb6-aaff-b6c7758b38d5', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c931d987-7fdc-5eb6-aaff-b6c7758b38d5', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('8366e721-22ea-5541-b484-c0e3ac6fcc66', null, 'panturrilha_leg_horizontal', 'Panturrilha no Leg Press horizontal', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Máquina','Leg Press']::text[], 'exercises/strength/calf_press-0.webp', 'Joelhos quase estendidos e fixos; o movimento é só no tornozelo.', '{"defaultRestS":45,"groups":["calves"],"catalog_no":106,"source_id":null,"steps":[],"tip":"Joelhos quase estendidos e fixos; o movimento é só no tornozelo.","media_keys":["exercises/strength/calf_press-0.webp","exercises/strength/calf_press-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '8366e721-22ea-5541-b484-c0e3ac6fcc66';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8366e721-22ea-5541-b484-c0e3ac6fcc66', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8366e721-22ea-5541-b484-c0e3ac6fcc66', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('bffac5a6-4f91-5221-97be-f73a44834e9e', null, 'panturrilha_smith_step', 'Panturrilha no Smith (com step)', 'strength', 'reps', 'intermediate', array['hypertrophy']::goal_kind[], array['Smith','Step']::text[], 'exercises/strength/smith_machine_calf_raise-0.webp', 'O step aumenta a amplitude; desça o calcanhar abaixo da linha do apoio.', '{"defaultRestS":45,"groups":["calves"],"catalog_no":107,"source_id":null,"steps":[],"tip":"O step aumenta a amplitude; desça o calcanhar abaixo da linha do apoio.","media_keys":["exercises/strength/smith_machine_calf_raise-0.webp","exercises/strength/smith_machine_calf_raise-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'bffac5a6-4f91-5221-97be-f73a44834e9e';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bffac5a6-4f91-5221-97be-f73a44834e9e', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bffac5a6-4f91-5221-97be-f73a44834e9e', 'traps', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bffac5a6-4f91-5221-97be-f73a44834e9e', 'abs', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bffac5a6-4f91-5221-97be-f73a44834e9e', 'lower_back', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('5220daa5-a3fe-5ee6-8962-842ab313c689', null, 'panturrilha_unilateral_smith', 'Panturrilha unilateral no Smith', 'strength', 'reps', 'intermediate', array['hypertrophy']::goal_kind[], array['Smith','Step']::text[], 'exercises/strength/smith_machine_calf_raise-0.webp', 'Uma perna por vez; a barra guiada dá equilíbrio para carregar mais.', '{"defaultRestS":45,"groups":["calves"],"catalog_no":108,"source_id":null,"steps":[],"tip":"Uma perna por vez; a barra guiada dá equilíbrio para carregar mais.","media_keys":["exercises/strength/smith_machine_calf_raise-0.webp","exercises/strength/smith_machine_calf_raise-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '5220daa5-a3fe-5ee6-8962-842ab313c689';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5220daa5-a3fe-5ee6-8962-842ab313c689', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5220daa5-a3fe-5ee6-8962-842ab313c689', 'traps', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5220daa5-a3fe-5ee6-8962-842ab313c689', 'abs', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5220daa5-a3fe-5ee6-8962-842ab313c689', 'obliques', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('7c93c469-732b-5f69-a9a2-6b0de9de7722', null, 'panturrilha_hack', 'Panturrilha na máquina Hack', 'strength', 'reps', 'intermediate', array['hypertrophy']::goal_kind[], array['Máquina','Hack']::text[], 'exercises/strength/standing_calf_raises-0.webp', 'De frente ou de costas no Hack, com os ombros sob as almofadas e só a ponta do pé apoiada.', '{"defaultRestS":45,"groups":["calves"],"catalog_no":109,"source_id":null,"steps":[],"tip":"De frente ou de costas no Hack, com os ombros sob as almofadas e só a ponta do pé apoiada.","media_keys":["exercises/strength/standing_calf_raises-0.webp","exercises/strength/standing_calf_raises-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '7c93c469-732b-5f69-a9a2-6b0de9de7722';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7c93c469-732b-5f69-a9a2-6b0de9de7722', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7c93c469-732b-5f69-a9a2-6b0de9de7722', 'traps', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7c93c469-732b-5f69-a9a2-6b0de9de7722', 'quads', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('0cf9ee63-ba27-5eff-9374-188ae4222d3b', null, 'panturrilha_burro', 'Panturrilha tipo burro na máquina (Donkey Calf Raise)', 'strength', 'reps', 'intermediate', array['hypertrophy']::goal_kind[], array['Máquina']::text[], 'exercises/strength/donkey_calf_raises-0.webp', 'Quadril flexionado alonga mais o gastrocnêmio; amplitude completa.', '{"defaultRestS":45,"groups":["calves"],"catalog_no":110,"source_id":null,"steps":[],"tip":"Quadril flexionado alonga mais o gastrocnêmio; amplitude completa.","media_keys":["exercises/strength/donkey_calf_raises-0.webp","exercises/strength/donkey_calf_raises-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '0cf9ee63-ba27-5eff-9374-188ae4222d3b';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0cf9ee63-ba27-5eff-9374-188ae4222d3b', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0cf9ee63-ba27-5eff-9374-188ae4222d3b', 'lower_back', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0cf9ee63-ba27-5eff-9374-188ae4222d3b', 'abs', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('194a874f-2316-5425-9c5a-460f2a313515', null, 'rosca_direta_polia_barra', 'Rosca direta na polia baixa com barra reta', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Polia / Cabo','Barra reta']::text[], 'exercises/strength/standing_biceps_cable_curl-0.webp', 'Cotovelos fixos ao lado do corpo; suba sem projetar os ombros à frente.', '{"defaultRestS":60,"groups":["biceps"],"catalog_no":111,"source_id":null,"steps":[],"tip":"Cotovelos fixos ao lado do corpo; suba sem projetar os ombros à frente.","media_keys":["exercises/strength/standing_biceps_cable_curl-0.webp","exercises/strength/standing_biceps_cable_curl-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
@@ -930,6 +947,8 @@ values ('40d837f3-3265-5a86-93b9-35aca53fdefe', null, 'triceps_frances_polia_bai
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '40d837f3-3265-5a86-93b9-35aca53fdefe';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('40d837f3-3265-5a86-93b9-35aca53fdefe', 'triceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('40d837f3-3265-5a86-93b9-35aca53fdefe', 'front_delts', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('40d837f3-3265-5a86-93b9-35aca53fdefe', 'abs', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('88e870a0-5457-5413-a849-9f3f749163f9', null, 'triceps_frances_polia_alta', 'Tríceps francês na polia alta com corda (inclinado à frente)', 'strength', 'reps', 'intermediate', array['hypertrophy']::goal_kind[], array['Polia / Cabo','Corda']::text[], 'exercises/strength/triceps_overhead_extension_with_rope-0.webp', 'Tronco inclinado à frente e cotovelos ao lado da cabeça; estenda na direção do cabo.', '{"defaultRestS":60,"groups":["triceps"],"catalog_no":133,"source_id":null,"steps":[],"tip":"Tronco inclinado à frente e cotovelos ao lado da cabeça; estenda na direção do cabo.","media_keys":["exercises/strength/triceps_overhead_extension_with_rope-0.webp","exercises/strength/triceps_overhead_extension_with_rope-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
@@ -941,11 +960,14 @@ values ('f95f7d10-10b2-5f39-b669-d2abe38884b0', null, 'triceps_testa_polia', 'Tr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'f95f7d10-10b2-5f39-b669-d2abe38884b0';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f95f7d10-10b2-5f39-b669-d2abe38884b0', 'triceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f95f7d10-10b2-5f39-b669-d2abe38884b0', 'forearms', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('a1b65e0e-dbfd-51c8-ade0-7ce4affef463', null, 'triceps_coice_polia', 'Tríceps coice na polia baixa', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Polia / Cabo']::text[], 'exercises/strength/tricep_dumbbell_kickback-0.webp', 'Braço paralelo ao chão e colado ao tronco; estenda o antebraço para trás.', '{"defaultRestS":45,"groups":["triceps"],"catalog_no":135,"source_id":null,"steps":[],"tip":"Braço paralelo ao chão e colado ao tronco; estenda o antebraço para trás.","media_keys":["exercises/strength/tricep_dumbbell_kickback-0.webp","exercises/strength/tricep_dumbbell_kickback-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'a1b65e0e-dbfd-51c8-ade0-7ce4affef463';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a1b65e0e-dbfd-51c8-ade0-7ce4affef463', 'triceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a1b65e0e-dbfd-51c8-ade0-7ce4affef463', 'rear_delts', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a1b65e0e-dbfd-51c8-ade0-7ce4affef463', 'lower_back', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('df193466-848e-5f05-8e8a-97fbcbc20de1', null, 'triceps_maquina_articulada', 'Tríceps na máquina articulada (Triceps Extension Machine)', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Máquina Articulada']::text[], 'exercises/strength/machine_triceps_extension-0.webp', 'Ajuste o assento para o cotovelo alinhar com o eixo; estenda sem tirar o braço do apoio.', '{"defaultRestS":60,"groups":["triceps"],"catalog_no":136,"source_id":null,"steps":[],"tip":"Ajuste o assento para o cotovelo alinhar com o eixo; estenda sem tirar o braço do apoio.","media_keys":["exercises/strength/machine_triceps_extension-0.webp","exercises/strength/machine_triceps_extension-1.webp"]}'::jsonb)
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
@@ -1161,6 +1183,7 @@ Desça controlando.', '{"defaultRestS":60,"groups":["biceps"],"catalog_no":162,"
 delete from exercise_muscles where exercise_id = '5795649d-fb4d-5743-a3ca-c789825f75da';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5795649d-fb4d-5743-a3ca-c789825f75da', 'biceps', 'primary', 0.8);
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5795649d-fb4d-5743-a3ca-c789825f75da', 'forearms', 'primary', 0.8);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5795649d-fb4d-5743-a3ca-c789825f75da', 'front_delts', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('049c8fe3-dbd8-5901-85ca-a9223d90b44f', null, 'agachamento_livre_barra', 'Agachamento livre com barra', 'strength', 'reps', 'intermediate', array['hypertrophy','strength']::goal_kind[], array['Barra livre','Rack / Suporte']::text[], 'exercises/strength/barbell_squat-0.webp', 'Barra apoiada no trapézio, pés na largura dos ombros e levemente abertos.
 Inspire, contraia o abdômen e desça levando o quadril para trás.
@@ -1316,6 +1339,7 @@ Desça devagar e troque o braço ao fim da série.', '{"defaultRestS":60,"groups
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'bcc43c45-4232-540e-91c6-b60a7dea274b';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bcc43c45-4232-540e-91c6-b60a7dea274b', 'biceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bcc43c45-4232-540e-91c6-b60a7dea274b', 'forearms', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('ff570d58-4ade-5884-9f30-e71bcbcccfe7', null, 'rosca_scott_barra_w', 'Rosca Scott com barra W', 'strength', 'reps', 'intermediate', array['hypertrophy']::goal_kind[], array['Barra W','Banco']::text[], 'exercises/strength/preacher_curl-0.webp', 'Sente no banco Scott com os braços apoiados e a barra W nas mãos.
 Flexione os cotovelos até a barra ficar próxima dos ombros.
@@ -1350,6 +1374,7 @@ Mantenha os cotovelos fechados.', '{"defaultRestS":75,"groups":["triceps"],"cata
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '3fa4d93d-95c2-584e-8ec5-33cccf0f2775';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('3fa4d93d-95c2-584e-8ec5-33cccf0f2775', 'triceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('3fa4d93d-95c2-584e-8ec5-33cccf0f2775', 'forearms', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('2fe7792e-2504-5d3b-b209-fdb84683e15a', null, 'triceps_frances_halter', 'Tríceps francês com halter', 'strength', 'reps', 'beginner', array['hypertrophy']::goal_kind[], array['Halteres','Banco']::text[], 'exercises/strength/standing_dumbbell_triceps_extension-0.webp', 'Sentado, segure um halter com as duas mãos acima da cabeça.
 Flexione os cotovelos levando o halter atrás da nuca.
@@ -1367,6 +1392,8 @@ Volte devagar e troque o lado ao fim da série.', '{"defaultRestS":45,"groups":[
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'f13e01a9-f75e-52ce-a5e7-2613b96c567c';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f13e01a9-f75e-52ce-a5e7-2613b96c567c', 'triceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f13e01a9-f75e-52ce-a5e7-2613b96c567c', 'rear_delts', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f13e01a9-f75e-52ce-a5e7-2613b96c567c', 'lower_back', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('f9fc65d7-0ef5-5e4c-b685-1c84a5043539', null, 'supino_fechado_barra', 'Supino fechado com barra', 'strength', 'reps', 'intermediate', array['hypertrophy','strength']::goal_kind[], array['Barra livre','Banco','Rack / Suporte']::text[], 'exercises/strength/close_grip_barbell_bench_press-0.webp', 'Deite no banco e pegue a barra na largura dos ombros.
 Desça mantendo os cotovelos junto ao tronco.
@@ -1479,6 +1506,8 @@ Segure 1 s e desça devagar.', '{"defaultRestS":45,"groups":["calves"],"catalog_
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '50982eab-817e-5909-bfa5-3f4c0e03952d';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('50982eab-817e-5909-bfa5-3f4c0e03952d', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('50982eab-817e-5909-bfa5-3f4c0e03952d', 'forearms', 'stabilizer', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('50982eab-817e-5909-bfa5-3f4c0e03952d', 'traps', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('2d82eb7a-94ff-5679-83fa-3a0a86f8be52', null, 'rotacao_russa_halter', 'Rotação russa com halter (Russian Twist)', 'strength', 'reps', 'intermediate', array['hypertrophy']::goal_kind[], array['Halteres']::text[], 'exercises/strength/russian_twist-0.webp', 'Sente no chão com os joelhos flexionados segurando um halter à frente do peito.
 Incline o tronco para trás e tire os pés do chão (ou mantenha apoiados).
@@ -1584,6 +1613,8 @@ Volte descendo apenas ¾ do caminho e repita.', '{"progressionTree":"3_4_sit_up"
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '23c11da2-1b25-53b5-bdb4-77ce439bdb9f';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('23c11da2-1b25-53b5-bdb4-77ce439bdb9f', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('23c11da2-1b25-53b5-bdb4-77ce439bdb9f', 'obliques', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('23c11da2-1b25-53b5-bdb4-77ce439bdb9f', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('936e3937-9d5a-5038-ada8-c9f902bf7114', null, 'ab_roller', 'Roda abdominal (Ab Roller)', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Roda abdominal']::text[], 'exercises/cali/ab_roller-0.webp', 'Ajoelhado, segure a roda com as duas mãos apoiada no chão à frente (posição de quatro apoios).
 Role a roda para frente devagar, alongando o corpo em linha reta, inspirando.
@@ -1602,6 +1633,8 @@ Alterne os lados continuamente até completar as repetições.', '{"progressionT
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'a251d609-49e9-570e-8aa6-93d6110c2313';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a251d609-49e9-570e-8aa6-93d6110c2313', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a251d609-49e9-570e-8aa6-93d6110c2313', 'obliques', 'secondary', 0.6);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a251d609-49e9-570e-8aa6-93d6110c2313', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('d1601d26-ca8c-5d1c-85aa-fdc854abfc37', null, 'alternate_heel_touchers', 'Toque alternado nos calcanhares', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/alternate_heel_touchers-0.webp', 'Deitado com os joelhos flexionados, pés no chão afastados ~50 cm e braços ao lado do corpo.
 Eleve levemente o tronco e incline para a direita até tocar o calcanhar direito; segure 1 s.
@@ -1609,6 +1642,7 @@ Volte ao centro e repita para a esquerda. Os dois lados contam 1 repetição.', 
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'd1601d26-ca8c-5d1c-85aa-fdc854abfc37';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d1601d26-ca8c-5d1c-85aa-fdc854abfc37', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d1601d26-ca8c-5d1c-85aa-fdc854abfc37', 'obliques', 'secondary', 0.7);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('2863f5f4-5d05-5d0d-bdb4-6b6d1c2ed498', null, 'alternate_leg_diagonal_bound', 'Salto diagonal alternado (Bound)', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/alternate_leg_diagonal_bound-0.webp', 'Fique em base confortável com um pé ligeiramente à frente.
 Impulsione com a perna da frente levando o joelho oposto para frente e para cima.
@@ -1660,6 +1694,8 @@ Contraia 1 s no topo e desça devagar inspirando.', '{"progressionTree":"bent_kn
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'c7bf57c6-e346-51a7-a4de-4421be5506ef';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c7bf57c6-e346-51a7-a4de-4421be5506ef', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c7bf57c6-e346-51a7-a4de-4421be5506ef', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c7bf57c6-e346-51a7-a4de-4421be5506ef', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('aacd3f80-054b-5a01-8687-756b30d676e6', null, 'body_up', 'Body-Up (prancha para apoio)', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/body_up-0.webp', 'Comece em prancha sobre os antebraços, afastados na largura dos ombros.
 Pressione as palmas no chão e estenda os cotovelos para elevar o corpo.
@@ -1676,6 +1712,9 @@ Faça uma pausa e estenda os cotovelos voltando à posição inicial.', '{"progr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '16f3669c-9931-5aa6-89f3-848bd981138f';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('16f3669c-9931-5aa6-89f3-848bd981138f', 'triceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('16f3669c-9931-5aa6-89f3-848bd981138f', 'chest', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('16f3669c-9931-5aa6-89f3-848bd981138f', 'front_delts', 'secondary', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('16f3669c-9931-5aa6-89f3-848bd981138f', 'abs', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('e9fa1cec-3cf2-51c2-9365-aa72653f4eae', null, 'bodyweight_mid_row', 'Remada com peso corporal na barra (pernas apoiadas)', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Barra fixa']::text[], 'exercises/cali/bodyweight_mid_row-0.webp', 'Pegada média a aberta na barra, palmas para frente; suspenso, leve os joelhos ao peito e apoie as pernas sobre a barra.
 Com os braços estendidos, flexione os cotovelos e aproxime as escápulas até as pernas tocarem a barra.
@@ -1712,6 +1751,8 @@ Gire a pelve e tire os glúteos do chão; pausa breve e volte.', '{"progressionT
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '43e9862f-9fb8-546f-b565-e989d1ff6d1a';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('43e9862f-9fb8-546f-b565-e989d1ff6d1a', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('43e9862f-9fb8-546f-b565-e989d1ff6d1a', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('43e9862f-9fb8-546f-b565-e989d1ff6d1a', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('55c30968-100f-5c07-8e12-06603f80e7a5', null, 'box_jump_multiple_response', 'Salto na caixa (repetições contínuas)', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Caixa / plataforma']::text[], 'exercises/cali/box_jump_multiple_response-0.webp', 'Fique de frente para a caixa a um braço de distância, braços ao lado do corpo e pernas levemente flexionadas.
 Salte para cima e para frente usando os braços e aterrisse com os dois pés sobre a caixa.
@@ -1742,6 +1783,8 @@ Desça devagar até a prancha, inspirando, e repita.', '{"progressionTree":"butt
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '45eb39d3-6fa2-5554-a07b-4e47bc7e9398';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('45eb39d3-6fa2-5554-a07b-4e47bc7e9398', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('45eb39d3-6fa2-5554-a07b-4e47bc7e9398', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('45eb39d3-6fa2-5554-a07b-4e47bc7e9398', 'front_delts', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('275defae-5921-5273-8aee-eb3269220a2f', null, 'butt_lift_bridge', 'Ponte de glúteos (Bridge)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/butt_lift_bridge-0.webp', 'Deitado de costas, mãos ao lado do corpo, joelhos flexionados e pés na largura dos ombros.
 Empurrando pelos calcanhares, eleve o quadril mantendo as costas retas, expirando.
@@ -1791,6 +1834,8 @@ Pausa breve e volte à posição inicial.', '{"progressionTree":"cocoons","progr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '1f77e20e-3da3-5d79-85ef-23e8d133c55f';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1f77e20e-3da3-5d79-85ef-23e8d133c55f', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1f77e20e-3da3-5d79-85ef-23e8d133c55f', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1f77e20e-3da3-5d79-85ef-23e8d133c55f', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('f76186d3-f07f-5685-984b-a40ca95315bc', null, 'cross_body_crunch', 'Abdominal cruzado (Cross-Body Crunch)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/cross_body_crunch-0.webp', 'Deitado, joelhos flexionados a ~60°, pés no chão e mãos soltas atrás da cabeça.
 Suba levando o cotovelo e ombro direitos em direção ao joelho esquerdo, que vem ao encontro, expirando.
@@ -1798,6 +1843,7 @@ Volte inspirando e repita para o outro lado, alternando.', '{"progressionTree":"
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'f76186d3-f07f-5685-984b-a40ca95315bc';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f76186d3-f07f-5685-984b-a40ca95315bc', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f76186d3-f07f-5685-984b-a40ca95315bc', 'obliques', 'secondary', 0.8);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('443fbc54-f2eb-5df4-81f0-090ea3cbdf01', null, 'crunch_hands_overhead', 'Abdominal com braços estendidos acima da cabeça', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/crunch_hands_overhead-0.webp', 'Deitado, joelhos a ~60° e pés no chão; estenda os braços acima da cabeça com as palmas cruzadas.
 Enrole o tronco tirando as escápulas do chão sem mover os braços; segure 1 s, expirando.
@@ -1805,6 +1851,7 @@ Desça devagar inspirando.', '{"progressionTree":"crunch_hands_overhead","progre
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '443fbc54-f2eb-5df4-81f0-090ea3cbdf01';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('443fbc54-f2eb-5df4-81f0-090ea3cbdf01', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('443fbc54-f2eb-5df4-81f0-090ea3cbdf01', 'obliques', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('e2c31c67-88a1-57f9-b083-417c5e53ffe1', null, 'crunches', 'Abdominal supra (Crunch)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/crunches-0.webp', 'Deitado, pés no chão e joelhos flexionados; mãos ao lado da cabeça, sem entrelaçar os dedos.
 Pressione a lombar no chão e enrole os ombros para cima contraindo o abdômen, expirando.
@@ -1813,6 +1860,7 @@ Desça devagar inspirando, sem usar impulso.', '{"progressionTree":"crunches","p
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'e2c31c67-88a1-57f9-b083-417c5e53ffe1';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e2c31c67-88a1-57f9-b083-417c5e53ffe1', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e2c31c67-88a1-57f9-b083-417c5e53ffe1', 'obliques', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('99131cde-c813-5c25-ab63-cc4307c10e89', null, 'dead_bug', 'Dead Bug (inseto morto)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/dead_bug-0.webp', 'Deitado de costas com os braços estendidos para o teto.
 Eleve pés, joelhos e quadril a 90°; expire forte e cole a lombar no chão.
@@ -1821,6 +1869,8 @@ Volte e repita do outro lado, alternando.', '{"progressionTree":"dead_bug","prog
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '99131cde-c813-5c25-ab63-cc4307c10e89';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('99131cde-c813-5c25-ab63-cc4307c10e89', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('99131cde-c813-5c25-ab63-cc4307c10e89', 'obliques', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('99131cde-c813-5c25-ab63-cc4307c10e89', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('e8739151-be6a-5e6e-bb5a-d7a07f2b1c35', null, 'decline_crunch', 'Abdominal no banco declinado', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Banco']::text[], 'exercises/cali/decline_crunch-0.webp', 'Prenda as pernas no fim do banco declinado e deite.
 Mãos ao lado da cabeça; pressione a lombar no banco e enrole os ombros para cima, expirando.
@@ -1828,6 +1878,8 @@ Contraia forte 1 s no topo e desça devagar inspirando.', '{"progressionTree":"d
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'e8739151-be6a-5e6e-bb5a-d7a07f2b1c35';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8739151-be6a-5e6e-bb5a-d7a07f2b1c35', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8739151-be6a-5e6e-bb5a-d7a07f2b1c35', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8739151-be6a-5e6e-bb5a-d7a07f2b1c35', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('78a989e0-4bbf-52a9-9d78-3a7f0f6fabf1', null, 'decline_oblique_crunch', 'Abdominal oblíquo no banco declinado', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Banco']::text[], 'exercises/cali/decline_oblique_crunch-0.webp', 'Prenda as pernas no banco declinado e eleve o tronco a ~40° do chão.
 Uma mão ao lado da cabeça e a outra na coxa.
@@ -1836,6 +1888,7 @@ Desça devagar e, ao fim da série, troque de lado.', '{"progressionTree":"decli
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '78a989e0-4bbf-52a9-9d78-3a7f0f6fabf1';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('78a989e0-4bbf-52a9-9d78-3a7f0f6fabf1', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('78a989e0-4bbf-52a9-9d78-3a7f0f6fabf1', 'obliques', 'secondary', 0.9);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('cdc845f8-74f7-5e38-99fa-b918641de4de', null, 'decline_push_up', 'Flexão declinada (pés elevados)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Caixa / plataforma']::text[], 'exercises/cali/decline_push_up-0.webp', 'Mãos no chão afastadas ~90 cm e pés sobre um banco ou caixa.
 Desça até o peito quase tocar o chão, inspirando.
@@ -1854,6 +1907,8 @@ Segure 1 s e volte devagar inspirando.', '{"progressionTree":"decline_reverse_cr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'f2d47e05-b5a7-56b7-ba42-4049be73e139';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f2d47e05-b5a7-56b7-ba42-4049be73e139', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f2d47e05-b5a7-56b7-ba42-4049be73e139', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f2d47e05-b5a7-56b7-ba42-4049be73e139', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('583237e3-976b-5b68-975c-4182c40f47e1', null, 'depth_jump_leap', 'Salto em profundidade para caixa alta', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Caixa / plataforma']::text[], 'exercises/cali/depth_jump_leap-0.webp', 'Use duas caixas: uma de 30–40 cm e outra de 55–65 cm, a ~70 cm uma da outra.
 Em pé sobre a caixa baixa, pés juntos na borda.
@@ -1893,6 +1948,8 @@ Desça devagar até alongar bem a panturrilha, inspirando.', '{"progressionTree"
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '9e2d6a80-2f01-5f36-ab5a-71da6e584d4d';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9e2d6a80-2f01-5f36-ab5a-71da6e584d4d', 'calves', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9e2d6a80-2f01-5f36-ab5a-71da6e584d4d', 'lower_back', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9e2d6a80-2f01-5f36-ab5a-71da6e584d4d', 'abs', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('5c1d35ae-9dd7-5f64-b1c6-ec550c38ec68', null, 'double_leg_butt_kick', 'Salto com calcanhares no glúteo', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/double_leg_butt_kick-0.webp', 'Em pé com os joelhos levemente flexionados.
 Agache rapidamente e salte o mais alto possível.
@@ -1922,6 +1979,8 @@ Volte e repita; ao fim da série, troque de lado.', '{"progressionTree":"elbow_t
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'db64d973-fa38-5cf6-b104-127b8fff10be';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('db64d973-fa38-5cf6-b104-127b8fff10be', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('db64d973-fa38-5cf6-b104-127b8fff10be', 'obliques', 'secondary', 0.8);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('db64d973-fa38-5cf6-b104-127b8fff10be', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('38f5854f-d141-53ed-b515-7f9d53680073', null, 'fast_skipping', 'Skipping rápido', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/fast_skipping-0.webp', 'Comece relaxado com uma perna levemente à frente.
 Execute o padrão passo-salto: direita-direita-passo, esquerda-esquerda-passo, alternando.
@@ -1941,6 +2000,8 @@ Volte devagar estendendo as pernas, inspirando.', '{"progressionTree":"flat_benc
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '72b8ab9d-0e0f-5c8c-9799-bf41fa286725';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('72b8ab9d-0e0f-5c8c-9799-bf41fa286725', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('72b8ab9d-0e0f-5c8c-9799-bf41fa286725', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('72b8ab9d-0e0f-5c8c-9799-bf41fa286725', 'quads', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('86606d18-1b84-5e80-a1be-0a58765d739b', null, 'flat_bench_lying_leg_raise', 'Elevação de pernas deitado no banco', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Banco']::text[], 'exercises/cali/flat_bench_lying_leg_raise-0.webp', 'Deitado no banco com as pernas estendidas para fora da ponta e mãos sob os glúteos ou nas laterais.
 Eleve as pernas estendidas até formarem 90° com o chão, expirando; segure 1 s.
@@ -1948,6 +2009,8 @@ Desça devagar até a posição inicial, inspirando.', '{"progressionTree":"flat
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '86606d18-1b84-5e80-a1be-0a58765d739b';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('86606d18-1b84-5e80-a1be-0a58765d739b', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('86606d18-1b84-5e80-a1be-0a58765d739b', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('86606d18-1b84-5e80-a1be-0a58765d739b', 'quads', 'stabilizer', 0.5);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('33ba8317-c405-5d51-95ab-e4d1b512f6b3', null, 'floor_glute_ham_raise', 'Flexão nórdica no chão (Glute-Ham Raise)', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/floor_glute_ham_raise-0.webp', 'Ajoelhado, prenda os pés sob algo firme (ou com um parceiro segurando).
 Coxas e tronco eretos em linha.
@@ -1985,6 +2048,8 @@ Desça devagar inspirando.', '{"progressionTree":"frog_sit_ups","progressionLeve
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'd0ce7eda-ee4b-5e20-a593-c3734457b0f1';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d0ce7eda-ee4b-5e20-a593-c3734457b0f1', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d0ce7eda-ee4b-5e20-a593-c3734457b0f1', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d0ce7eda-ee4b-5e20-a593-c3734457b0f1', 'adductors', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('df0d8b29-8e98-50a5-815a-b16458a03f36', null, 'front_box_jump', 'Salto frontal na caixa', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Caixa / plataforma']::text[], 'exercises/cali/front_box_jump-0.webp', 'Fique a 30–60 cm de uma caixa de altura adequada, pés na largura dos ombros.
 Faça um meio agachamento levando os braços para trás.
@@ -2054,6 +2119,10 @@ Desça devagar inspirando.', '{"progressionTree":"hanging_leg_raise","progressio
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '9af677be-8c27-59c4-b765-ce0dede78b4f';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9af677be-8c27-59c4-b765-ce0dede78b4f', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9af677be-8c27-59c4-b765-ce0dede78b4f', 'obliques', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9af677be-8c27-59c4-b765-ce0dede78b4f', 'quads', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9af677be-8c27-59c4-b765-ce0dede78b4f', 'forearms', 'stabilizer', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9af677be-8c27-59c4-b765-ce0dede78b4f', 'lats', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('0aaf33fe-3bec-5812-ae80-ea2716db3643', null, 'hanging_pike', 'Pike suspenso na barra', 'calisthenics', 'reps', 'advanced', array['strength','hypertrophy']::goal_kind[], array['Barra fixa']::text[], 'exercises/cali/hanging_pike-0.webp', 'Suspenso na barra com pegada pronada um pouco mais aberta que os ombros, pernas juntas.
 Joelhos a 90° com as coxas paralelas ao chão.
@@ -2062,6 +2131,10 @@ Desça devagar até a posição inicial.', '{"progressionTree":"hanging_pike","p
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '0aaf33fe-3bec-5812-ae80-ea2716db3643';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0aaf33fe-3bec-5812-ae80-ea2716db3643', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0aaf33fe-3bec-5812-ae80-ea2716db3643', 'obliques', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0aaf33fe-3bec-5812-ae80-ea2716db3643', 'quads', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0aaf33fe-3bec-5812-ae80-ea2716db3643', 'forearms', 'stabilizer', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0aaf33fe-3bec-5812-ae80-ea2716db3643', 'lats', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('dcc7db37-3fcc-5140-9cb0-6fc1995d62f9', null, 'hurdle_hops', 'Saltos sobre barreiras', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Cones / barreiras']::text[], 'exercises/cali/hurdle_hops-0.webp', 'Enfileire pequenas barreiras com ~1 m de distância.
 Fique em frente à primeira com os pés na largura dos ombros.
@@ -2209,6 +2282,8 @@ Desça braços e pernas de volta, inspirando.', '{"progressionTree":"jackknife_s
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '018cfef3-5836-5440-bc95-d460db2cba2d';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('018cfef3-5836-5440-bc95-d460db2cba2d', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('018cfef3-5836-5440-bc95-d460db2cba2d', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('018cfef3-5836-5440-bc95-d460db2cba2d', 'quads', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('c029c1d2-fb4d-5620-a59f-e76f7d874515', null, 'janda_sit_up', 'Abdominal Janda', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/janda_sit_up-0.webp', 'Posição de abdominal: joelhos a 90°, pés no chão e braços cruzados no peito.
 Contraia forte glúteos e posteriores e suba devagar (3 a 6 s), expirando.
@@ -2216,6 +2291,8 @@ Desça com controle inspirando.', '{"progressionTree":"janda_sit_up","progressio
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'c029c1d2-fb4d-5620-a59f-e76f7d874515';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c029c1d2-fb4d-5620-a59f-e76f7d874515', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c029c1d2-fb4d-5620-a59f-e76f7d874515', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c029c1d2-fb4d-5620-a59f-e76f7d874515', 'hamstrings', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('0862f9ee-ed40-5511-b634-6fd975f7d0b7', null, 'kipping_muscle_up', 'Muscle-Up com impulso (Kipping) nas argolas', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Argolas / suspensão']::text[], 'exercises/cali/kipping_muscle_up-0.webp', 'Segure as argolas com pegada falsa (base da palma sobre a argola).
 Balance as pernas levemente para trás e depois para frente e para cima, jogando o peito para trás e puxando.
@@ -2240,6 +2317,10 @@ Desça devagar inspirando.', '{"progressionTree":"knee_hip_raise_on_parallel_bar
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '2f34be6d-8a28-544b-bd23-ae29dcf92ccd';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('2f34be6d-8a28-544b-bd23-ae29dcf92ccd', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('2f34be6d-8a28-544b-bd23-ae29dcf92ccd', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('2f34be6d-8a28-544b-bd23-ae29dcf92ccd', 'quads', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('2f34be6d-8a28-544b-bd23-ae29dcf92ccd', 'triceps', 'stabilizer', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('2f34be6d-8a28-544b-bd23-ae29dcf92ccd', 'chest', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('ff60dfb5-8802-56f5-8b8c-7abefeee6c75', null, 'knee_tuck_jump', 'Salto grupado (Knee Tuck Jump)', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/knee_tuck_jump-0.webp', 'Em pé com os joelhos levemente flexionados e mãos à frente na altura do peito, palmas para baixo.
 Faça um quarto de agachamento e exploda para cima.
@@ -2312,6 +2393,8 @@ Volte estendendo as pernas, inspirando.', '{"progressionTree":"leg_pull_in","pro
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '178a9831-706a-5642-9abb-78823fe997d0';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('178a9831-706a-5642-9abb-78823fe997d0', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('178a9831-706a-5642-9abb-78823fe997d0', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('178a9831-706a-5642-9abb-78823fe997d0', 'quads', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('808f986c-2232-5cdf-b3af-942134644311', null, 'linear_depth_jump', 'Salto em profundidade linear', 'calisthenics', 'reps', 'intermediate', array['conditioning','strength']::goal_kind[], array['Caixa / plataforma']::text[], 'exercises/cali/linear_depth_jump-0.webp', 'Use duas caixas a alguns passos uma da outra; suba em uma, de frente para a outra.
 Caia suavemente no chão entre elas, flexionando joelhos e quadril.
@@ -2388,6 +2471,7 @@ Desça e, ao fim da série, troque de lado.', '{"progressionTree":"oblique_crunc
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'a27b2465-2aba-5862-9053-2b31377a8846';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a27b2465-2aba-5862-9053-2b31377a8846', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a27b2465-2aba-5862-9053-2b31377a8846', 'obliques', 'secondary', 0.9);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('a75d2505-d4b7-5b54-acb2-aa137300843b', null, 'oblique_crunches_on_the_floor', 'Abdominal oblíquo deitado de lado', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/oblique_crunches_on_the_floor-0.webp', 'Deite sobre o lado direito com as pernas sobrepostas e joelhos levemente flexionados.
 Mão esquerda atrás da cabeça.
@@ -2396,6 +2480,7 @@ Segure 1 s, desça devagar e depois troque de lado.', '{"progressionTree":"obliq
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'a75d2505-d4b7-5b54-acb2-aa137300843b';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a75d2505-d4b7-5b54-acb2-aa137300843b', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a75d2505-d4b7-5b54-acb2-aa137300843b', 'obliques', 'secondary', 0.9);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('3507ef4d-77d8-55b4-810d-046368a347ef', null, 'one_arm_chin_up', 'Barra a um braço (com toalha de apoio)', 'calisthenics', 'reps', 'advanced', array['strength','hypertrophy']::goal_kind[], array['Barra fixa']::text[], 'exercises/cali/one_arm_chin_up-0.webp', 'Passe uma toalha pela barra; uma mão segura a barra (palma para você) e a outra a toalha.
 Incline o tronco ~30° para trás com o peito aberto.
@@ -2424,6 +2509,11 @@ Para dificultar, eleve um braço ou uma perna.', '{"progressionTree":"plank","pr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'b1c44e54-df30-5fbc-82b6-3a0b62986472';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b1c44e54-df30-5fbc-82b6-3a0b62986472', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b1c44e54-df30-5fbc-82b6-3a0b62986472', 'obliques', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b1c44e54-df30-5fbc-82b6-3a0b62986472', 'front_delts', 'stabilizer', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b1c44e54-df30-5fbc-82b6-3a0b62986472', 'glutes', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b1c44e54-df30-5fbc-82b6-3a0b62986472', 'quads', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b1c44e54-df30-5fbc-82b6-3a0b62986472', 'lower_back', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('4b6e4c8c-43e8-5e61-ba82-b15717619b89', null, 'plyo_push_up', 'Flexão pliométrica', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/plyo_push_up-0.webp', 'Em posição de flexão, braços estendidos na largura dos ombros e corpo reto.
 Desça flexionando os cotovelos até o peito se aproximar do chão.
@@ -2526,6 +2616,8 @@ Segure 1 s e volte devagar.', '{"progressionTree":"reverse_crunch","progressionL
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'b0202809-6e16-5636-ae65-7c08e8164f8e';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b0202809-6e16-5636-ae65-7c08e8164f8e', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b0202809-6e16-5636-ae65-7c08e8164f8e', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b0202809-6e16-5636-ae65-7c08e8164f8e', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('bf644763-2dce-51f2-80c6-13c3453c6584', null, 'ring_dips', 'Mergulho nas argolas', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Argolas / suspensão']::text[], 'exercises/cali/ring_dips-0.webp', 'Segure uma argola em cada mão e dê um pequeno impulso até travar os braços.
 Flexione os cotovelos e desça até os braços passarem de 90°, com boa postura.
@@ -2607,6 +2699,8 @@ Pausa de 1 s e volte inspirando.', '{"progressionTree":"seated_flat_bench_leg_pu
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'abf9915a-fb8f-5afd-b8a4-b9910bf2522a';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('abf9915a-fb8f-5afd-b8a4-b9910bf2522a', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('abf9915a-fb8f-5afd-b8a4-b9910bf2522a', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('abf9915a-fb8f-5afd-b8a4-b9910bf2522a', 'quads', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('74e69858-9067-5703-9b8d-c8b51fe00118', null, 'seated_leg_tucks', 'Encolhimento de pernas sentado no chão', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/seated_leg_tucks-0.webp', 'Sentado, pernas estendidas à frente pouco acima do chão e mãos apoiadas ao lado do quadril.
 Tronco inclinado ~45° para trás.
@@ -2615,6 +2709,8 @@ Pausa de 1 s e estenda de volta.', '{"progressionTree":"seated_leg_tucks","progr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '74e69858-9067-5703-9b8d-c8b51fe00118';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('74e69858-9067-5703-9b8d-c8b51fe00118', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('74e69858-9067-5703-9b8d-c8b51fe00118', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('74e69858-9067-5703-9b8d-c8b51fe00118', 'quads', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('6b794203-4379-5f63-a7ba-c2db123f1ea2', null, 'side_bridge', 'Prancha lateral (Side Bridge)', 'calisthenics', 'hold', 'beginner', array['skill','endurance']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/side_bridge-0.webp', 'Deite de lado apoiado no antebraço, cotovelo sob o ombro e pernas estendidas sobrepostas.
 Eleve o quadril do chão até o corpo formar uma linha reta.
@@ -2631,6 +2727,7 @@ Desça devagar e, ao fim da série, troque de lado.', '{"progressionTree":"side_
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'fe50464c-379c-5e06-ab5e-c671ec650918';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('fe50464c-379c-5e06-ab5e-c671ec650918', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('fe50464c-379c-5e06-ab5e-c671ec650918', 'obliques', 'secondary', 0.9);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('0b76cdf2-8051-5000-b867-4ccba3cf1c9b', null, 'side_standing_long_jump', 'Salto lateral parado', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/side_standing_long_jump-0.webp', 'Em postura atlética, pés afastados na largura do quadril, joelhos e quadril levemente flexionados.
 Incline para a direita e salte o mais longe possível para o lado, estendendo quadril, joelhos e tornozelos.
@@ -2754,6 +2851,8 @@ Desça devagar até a posição inicial, inspirando.', '{"progressionTree":"sit_
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'f3638abb-4f0b-5d69-8646-5aa89d3aeca5';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f3638abb-4f0b-5d69-8646-5aa89d3aeca5', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f3638abb-4f0b-5d69-8646-5aa89d3aeca5', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('f3638abb-4f0b-5d69-8646-5aa89d3aeca5', 'quads', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('14f80760-d6f7-5b81-9aeb-ff3fc1cdbbd2', null, 'spider_crawl', 'Prancha aranha (Spider Crawl)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/spider_crawl-0.webp', 'Em prancha com os braços flexionados a 90°, pés juntos e corpo reto.
 Tire um pé do chão, gire a perna para fora e leve o joelho em direção ao cotovelo do mesmo lado.
@@ -2795,6 +2894,7 @@ Estenda os braços de volta contra a resistência.', '{"progressionTree":"standi
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'd8f8ec71-5174-5e61-b49b-8a5267cf5b37';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d8f8ec71-5174-5e61-b49b-8a5267cf5b37', 'triceps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d8f8ec71-5174-5e61-b49b-8a5267cf5b37', 'lats', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('e547a92b-a541-58b2-904f-7dafbdc18b3c', null, 'star_jump', 'Salto estrela (Star Jump)', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/star_jump-0.webp', 'Em pé, pés na largura dos ombros e braços junto ao corpo.
 Agache até a metade e exploda para cima o mais alto possível.
@@ -2858,6 +2958,9 @@ Volte à prancha com controle.', '{"progressionTree":"suspended_reverse_crunch",
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'af3eea70-edfc-5ecb-b0c6-c571869956c6';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('af3eea70-edfc-5ecb-b0c6-c571869956c6', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('af3eea70-edfc-5ecb-b0c6-c571869956c6', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('af3eea70-edfc-5ecb-b0c6-c571869956c6', 'front_delts', 'stabilizer', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('af3eea70-edfc-5ecb-b0c6-c571869956c6', 'chest', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('8343f4a0-fd81-50bd-8185-b61d6b54c953', null, 'suspended_row', 'Remada nas fitas de suspensão', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Argolas / suspensão']::text[], 'exercises/cali/suspended_row-0.webp', 'Alças na altura do peito; segure uma em cada mão e incline-se para trás com os braços estendidos.
 Flexione os cotovelos puxando o peito até as mãos.
@@ -2887,6 +2990,8 @@ Desça devagar inspirando.', '{"progressionTree":"tuck_crunch","progressionLevel
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '887fba5b-0ed0-5641-8c0c-f603a9a55ac9';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('887fba5b-0ed0-5641-8c0c-f603a9a55ac9', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('887fba5b-0ed0-5641-8c0c-f603a9a55ac9', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('887fba5b-0ed0-5641-8c0c-f603a9a55ac9', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('a182c36d-137e-56f6-9ae2-06b65b9d4279', null, 'v_bar_pullup', 'Barra com triângulo (pegada neutra)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Barra fixa']::text[], 'exercises/cali/v_bar_pullup-0.webp', 'Encaixe o triângulo no meio da barra fixa e segure os pegadores, suspenso.
 Peito para fora e corpo levemente inclinado para trás.
@@ -2918,6 +3023,10 @@ Alterne até completar a série.', '{"progressionTree":"wind_sprints","progressi
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'e8664f5c-e62c-5c72-b4ec-14ed2a94aad4';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8664f5c-e62c-5c72-b4ec-14ed2a94aad4', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8664f5c-e62c-5c72-b4ec-14ed2a94aad4', 'quads', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8664f5c-e62c-5c72-b4ec-14ed2a94aad4', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8664f5c-e62c-5c72-b4ec-14ed2a94aad4', 'forearms', 'stabilizer', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e8664f5c-e62c-5c72-b4ec-14ed2a94aad4', 'lats', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('f45c36b3-f546-5fdf-9712-6629e28a4fce', null, 'superman', 'Super-Homem (Superman)', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/superman-0.webp', 'Deitado de bruços com os braços estendidos à frente.
 Eleve ao mesmo tempo braços, pernas e peito do chão e segure 2 s.
@@ -2955,6 +3064,10 @@ Repita o ciclo.', '{"progressionTree":"inchworm","progressionLevel":1,"maxLevel"
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '148522e4-36ee-57bf-ab4e-be53db3e74e3';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('148522e4-36ee-57bf-ab4e-be53db3e74e3', 'hamstrings', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('148522e4-36ee-57bf-ab4e-be53db3e74e3', 'abs', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('148522e4-36ee-57bf-ab4e-be53db3e74e3', 'front_delts', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('148522e4-36ee-57bf-ab4e-be53db3e74e3', 'triceps', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('148522e4-36ee-57bf-ab4e-be53db3e74e3', 'calves', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('11c3bad9-0850-597e-bbec-ea8ca266112c', null, 'groiners', 'Groiners (salto de prancha à virilha)', 'calisthenics', 'reps', 'intermediate', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/groiners-0.webp', 'Comece em posição de flexão.
 Salte com as duas pernas levando os pés ao lado das mãos.
@@ -2962,6 +3075,9 @@ Volte à prancha e repita imediatamente, 10–20 vezes.', '{"progressionTree":"g
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '11c3bad9-0850-597e-bbec-ea8ca266112c';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('11c3bad9-0850-597e-bbec-ea8ca266112c', 'adductors', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('11c3bad9-0850-597e-bbec-ea8ca266112c', 'abs', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('11c3bad9-0850-597e-bbec-ea8ca266112c', 'quads', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('11c3bad9-0850-597e-bbec-ea8ca266112c', 'front_delts', 'stabilizer', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('fdf84ae4-b911-54ed-a261-2ca5301d793a', null, 'scissor_kick', 'Tesoura (Scissor Kick)', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/scissor_kick-0.webp', 'Deitado, braços estendidos ao lado com as palmas para baixo.
 Eleve as pernas com os joelhos levemente flexionados até os calcanhares ficarem a ~15 cm do chão.
@@ -2970,6 +3086,8 @@ Alterne continuamente, como uma tesoura.', '{"progressionTree":"scissor_kick","p
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'fdf84ae4-b911-54ed-a261-2ca5301d793a';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('fdf84ae4-b911-54ed-a261-2ca5301d793a', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('fdf84ae4-b911-54ed-a261-2ca5301d793a', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('fdf84ae4-b911-54ed-a261-2ca5301d793a', 'quads', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('8a6fefdf-5d14-5863-b37e-79dc0901b94a', null, 'side_leg_raises', 'Balanço lateral de perna', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/side_leg_raises-0.webp', 'Em pé sobre uma perna, segurando numa cadeira para apoio.
 Com a perna estendida, eleve-a para o lado o máximo possível.
@@ -2977,6 +3095,8 @@ Balance de volta cruzando à frente da perna de apoio. Repita 5–10 vezes e tro
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '8a6fefdf-5d14-5863-b37e-79dc0901b94a';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8a6fefdf-5d14-5863-b37e-79dc0901b94a', 'adductors', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8a6fefdf-5d14-5863-b37e-79dc0901b94a', 'glutes', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8a6fefdf-5d14-5863-b37e-79dc0901b94a', 'obliques', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('9ae4c99b-a2c6-5dcd-9207-bc6b74e98643', null, 'front_leg_raises', 'Balanço frontal de perna', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/front_leg_raises-0.webp', 'Em pé ao lado de uma cadeira, segurando com uma mão.
 Balance a perna estendida para frente e depois para trás, até onde a flexibilidade permitir.
@@ -2984,6 +3104,8 @@ Repita 5–10 vezes e troque de perna.', '{"progressionTree":"front_leg_raises",
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '9ae4c99b-a2c6-5dcd-9207-bc6b74e98643';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9ae4c99b-a2c6-5dcd-9207-bc6b74e98643', 'hamstrings', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9ae4c99b-a2c6-5dcd-9207-bc6b74e98643', 'quads', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9ae4c99b-a2c6-5dcd-9207-bc6b74e98643', 'abs', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('28605cf9-e06f-5eb9-8189-f6d0438ba9b8', null, 'rear_leg_raises', 'Elevação de perna para trás em quatro apoios', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/rear_leg_raises-0.webp', 'Em quatro apoios, olhando para frente, joelhos a 90°.
 Estenda uma perna para cima e para trás, estendendo joelho e quadril.
@@ -2991,6 +3113,9 @@ Repita 5–10 vezes e troque de lado.', '{"progressionTree":"rear_leg_raises","p
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '28605cf9-e06f-5eb9-8189-f6d0438ba9b8';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('28605cf9-e06f-5eb9-8189-f6d0438ba9b8', 'quads', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('28605cf9-e06f-5eb9-8189-f6d0438ba9b8', 'glutes', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('28605cf9-e06f-5eb9-8189-f6d0438ba9b8', 'hamstrings', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('28605cf9-e06f-5eb9-8189-f6d0438ba9b8', 'lower_back', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('8c782331-00a4-5bf3-ad75-bf5f982c199c', null, 'pelvic_tilt_into_bridge', 'Báscula pélvica para ponte', 'calisthenics', 'reps', 'intermediate', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/pelvic_tilt_into_bridge-0.webp', 'Deitado, pés no chão com os calcanhares sob os joelhos.
 Eleve só o cóccix em direção ao teto, alongando a lombar, com o abdômen contraído.
@@ -2998,6 +3123,9 @@ Continue subindo a coluna inteira (exceto o pescoço) até a ponte.', '{"progres
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '8c782331-00a4-5bf3-ad75-bf5f982c199c';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8c782331-00a4-5bf3-ad75-bf5f982c199c', 'lower_back', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8c782331-00a4-5bf3-ad75-bf5f982c199c', 'glutes', 'secondary', 0.6);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8c782331-00a4-5bf3-ad75-bf5f982c199c', 'hamstrings', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8c782331-00a4-5bf3-ad75-bf5f982c199c', 'abs', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('a8d5d0b8-f574-5a57-9db9-ed529b6d99e5', null, 'worlds_greatest_stretch', 'Alongamento "Melhor do Mundo"', 'calisthenics', 'reps', 'intermediate', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/worlds_greatest_stretch-0.webp', 'Dê um passo à frente em afundo (pé da frente apoiado, de trás na ponta) e desça até o joelho quase tocar o chão; segure 10–20 s.
 Apoie a mão do lado da perna da frente no chão, com o cotovelo junto ao pé, e a outra mão no chão para apoio.
@@ -3045,6 +3173,7 @@ Relaxe e deixe o parceiro abrir um pouco mais as pernas.', '{"progressionTree":"
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'eb53fb61-0af8-5b3d-bf4b-d57f9bc51639';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('eb53fb61-0af8-5b3d-bf4b-d57f9bc51639', 'adductors', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('eb53fb61-0af8-5b3d-bf4b-d57f9bc51639', 'hamstrings', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('67dbbc6e-a15a-520e-8ec4-250f39cda724', null, 'all_fours_quad_stretch', 'Alongamento de quadríceps em quatro apoios', 'calisthenics', 'hold', 'intermediate', array['endurance','skill']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/all_fours_quad_stretch-0.webp', 'Fique em quatro apoios e erga uma perna do chão.
 Segure o pé ou o tornozelo com a mão do mesmo lado, joelho bem flexionado.
@@ -3159,6 +3288,7 @@ Segure 20–30 s.', '{"progressionTree":"chin_to_chest_stretch","progressionLeve
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'abf7e3c5-25ef-5837-940d-4d6c6af9bc88';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('abf7e3c5-25ef-5837-940d-4d6c6af9bc88', 'traps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('abf7e3c5-25ef-5837-940d-4d6c6af9bc88', 'upper_back', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('33b234ef-4d62-57d7-be97-81a66ecf242f', null, 'close_grip_push_up_off_of_a_dumbbell', 'Flexão fechada sobre halter', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Halter (apoio)']::text[], 'exercises/cali/close_grip_push_up_off_of_a_dumbbell-0.webp', 'Em posição de flexão, apoie as duas mãos sobre um halter em pé.
 Com o tronco rígido, desça flexionando os cotovelos rente ao corpo.
@@ -3185,6 +3315,9 @@ Repita 5–10 vezes, aumentando a amplitude até passar da cabeça.', '{"progres
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '0d95178b-4fdb-508d-be9b-77d33a8bccc5';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0d95178b-4fdb-508d-be9b-77d33a8bccc5', 'lats', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0d95178b-4fdb-508d-be9b-77d33a8bccc5', 'upper_back', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0d95178b-4fdb-508d-be9b-77d33a8bccc5', 'rear_delts', 'secondary', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('0d95178b-4fdb-508d-be9b-77d33a8bccc5', 'obliques', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('ccee86d3-fc9e-5c31-9373-0465dcd74bcf', null, 'dynamic_chest_stretch', 'Alongamento dinâmico de peito', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/dynamic_chest_stretch-0.webp', 'Em pé, braços estendidos à frente com as mãos juntas.
 Leve os braços para trás o máximo possível, rapidamente.
@@ -3218,6 +3351,8 @@ Pause e volte à posição inicial.', '{"progressionTree":"groin_and_back_stretc
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '1ce663e2-faaa-586b-9a9e-8189e31c39c3';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1ce663e2-faaa-586b-9a9e-8189e31c39c3', 'adductors', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1ce663e2-faaa-586b-9a9e-8189e31c39c3', 'lower_back', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1ce663e2-faaa-586b-9a9e-8189e31c39c3', 'hamstrings', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('285527ff-42b3-5110-8258-2e9ee9fb52ab', null, 'hamstring_stretch', 'Alongamento de posterior com faixa', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Faixa / toalha']::text[], 'exercises/cali/hamstring_stretch-0.webp', 'Deite de costas com uma perna elevada a 90° e a faixa na sola do pé.
 Puxe a faixa para tensionar panturrilha e posterior da coxa.
@@ -3225,6 +3360,7 @@ Segure 10–20 s e troque de perna.', '{"progressionTree":"hamstring_stretch","p
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '285527ff-42b3-5110-8258-2e9ee9fb52ab';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('285527ff-42b3-5110-8258-2e9ee9fb52ab', 'hamstrings', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('285527ff-42b3-5110-8258-2e9ee9fb52ab', 'calves', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('e224d5b2-873f-502b-99d4-d6c0d2d0022f', null, 'hip_circles_prone', 'Círculos de quadril em quatro apoios', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/hip_circles_prone-0.webp', 'Em quatro apoios, erga um joelho flexionado do chão.
 Faça um grande círculo com o joelho, girando o quadril.
@@ -3255,6 +3391,7 @@ Puxe a faixa suavemente e segure 10–20 s. Troque de perna.', '{"progressionTre
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '80c0e8b9-db66-581c-841d-5e4cf1e90eba';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('80c0e8b9-db66-581c-841d-5e4cf1e90eba', 'hamstrings', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('80c0e8b9-db66-581c-841d-5e4cf1e90eba', 'adductors', 'secondary', 0.5);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('c1e59f8d-dbd7-5bfb-9131-4457d8f88bbe', null, 'intermediate_hip_flexor_and_quad_stretch', 'Alongamento de flexor do quadril e quadríceps com faixa', 'calisthenics', 'hold', 'intermediate', array['endurance','skill']::goal_kind[], array['Faixa / toalha']::text[], 'exercises/cali/intermediate_hip_flexor_and_quad_stretch-0.webp', 'Deite de bruços com a faixa em volta de um pé.
 Flexione o joelho e estenda o quadril puxando a faixa com as duas mãos.
@@ -3269,6 +3406,8 @@ Volte e alterne os lados.', '{"progressionTree":"iron_crosses_stretch","progress
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '8ff86bd6-557c-5a8c-8aec-77afea654ed6';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8ff86bd6-557c-5a8c-8aec-77afea654ed6', 'quads', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8ff86bd6-557c-5a8c-8aec-77afea654ed6', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('8ff86bd6-557c-5a8c-8aec-77afea654ed6', 'lower_back', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('143300d1-b8e1-5dc8-8f01-fd22527e00ed', null, 'isometric_neck_exercise_front_and_back', 'Isometria de pescoço (frente e trás)', 'calisthenics', 'hold', 'beginner', array['skill','endurance']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/isometric_neck_exercise_front_and_back-0.webp', 'Cabeça neutra, mãos na testa.
 Empurre a cabeça para frente contraindo o pescoço contra a resistência das mãos.
@@ -3276,6 +3415,7 @@ Segure e repita com as mãos atrás da cabeça.', '{"progressionTree":"isometric
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '143300d1-b8e1-5dc8-8f01-fd22527e00ed';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('143300d1-b8e1-5dc8-8f01-fd22527e00ed', 'traps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('143300d1-b8e1-5dc8-8f01-fd22527e00ed', 'upper_back', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('212747cf-7286-5107-86a4-7fa7ac232b48', null, 'isometric_neck_exercise_sides', 'Isometria de pescoço (lados)', 'calisthenics', 'hold', 'beginner', array['skill','endurance']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/isometric_neck_exercise_sides-0.webp', 'Cabeça neutra, mão esquerda na lateral esquerda da cabeça.
 Empurre a cabeça para a esquerda contra a resistência da mão.
@@ -3283,6 +3423,7 @@ Segure e repita do lado direito.', '{"progressionTree":"isometric_neck_exercise_
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '212747cf-7286-5107-86a4-7fa7ac232b48';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('212747cf-7286-5107-86a4-7fa7ac232b48', 'traps', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('212747cf-7286-5107-86a4-7fa7ac232b48', 'upper_back', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('aac33d09-a390-5838-bff9-19cbd24a6d5a', null, 'knee_across_the_body', 'Joelho cruzado sobre o corpo', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/knee_across_the_body-0.webp', 'Deitado com a perna direita estendida.
 Flexione a perna esquerda e cruze-a sobre o corpo, segurando o joelho em direção ao chão com a mão direita.
@@ -3314,6 +3455,7 @@ Segure 15 s e troque de lado.', '{"progressionTree":"kneeling_hip_flexor","progr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'b19d96a6-8a16-56ab-914c-83ba37a89d49';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b19d96a6-8a16-56ab-914c-83ba37a89d49', 'quads', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b19d96a6-8a16-56ab-914c-83ba37a89d49', 'glutes', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('9c730844-2eef-53a0-8d2d-7292f284221f', null, 'leg_up_hamstring_stretch', 'Alongamento de posterior com perna elevada', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/leg_up_hamstring_stretch-0.webp', 'Deite de costas com um pé apoiado no chão para estabilizar a coluna.
 Eleve a outra perna e estenda o joelho com a sola do pé virada para o teto.
@@ -3321,6 +3463,7 @@ Segure 10–20 s e troque de perna.', '{"progressionTree":"leg_up_hamstring_stre
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '9c730844-2eef-53a0-8d2d-7292f284221f';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9c730844-2eef-53a0-8d2d-7292f284221f', 'hamstrings', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('9c730844-2eef-53a0-8d2d-7292f284221f', 'calves', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('2d93ac87-1664-5d27-86f4-280a1e91897e', null, 'linear_3_part_start_technique', 'Técnica de largada em 3 apoios', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/linear_3_part_start_technique-0.webp', 'Comece com os pés na linha; leve o pé esquerdo com o dedo ao lado do tornozelo direito.
 Recue o pé direito alguns centímetros e flexione o tronco à frente.
@@ -3347,6 +3490,9 @@ Incline a cabeça para trás olhando o teto, arqueando as costas. Segure.', '{"p
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '1dffd733-8774-5249-b76c-d82e0cb66dee';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1dffd733-8774-5249-b76c-d82e0cb66dee', 'quads', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1dffd733-8774-5249-b76c-d82e0cb66dee', 'abs', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1dffd733-8774-5249-b76c-d82e0cb66dee', 'glutes', 'stabilizer', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1dffd733-8774-5249-b76c-d82e0cb66dee', 'lower_back', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('029562ce-0051-536a-b3fd-34eb35bc1f1c', null, 'lower_back_curl', 'Extensão lombar de bruços', 'calisthenics', 'reps', 'beginner', array['strength','hypertrophy']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/lower_back_curl-0.webp', 'Deite de bruços com os braços abertos.
 Usando a lombar, estenda a coluna tirando o peito do chão.
@@ -3354,6 +3500,8 @@ Mantenha a cabeça erguida e volte devagar.', '{"progressionTree":"lower_back_cu
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '029562ce-0051-536a-b3fd-34eb35bc1f1c';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('029562ce-0051-536a-b3fd-34eb35bc1f1c', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('029562ce-0051-536a-b3fd-34eb35bc1f1c', 'lower_back', 'secondary', 0.6);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('029562ce-0051-536a-b3fd-34eb35bc1f1c', 'glutes', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('8c1bb1fa-98c6-54f5-8c42-a2630b57112d', null, 'lying_bent_leg_groin', 'Alongamento de virilha deitado com parceiro', 'calisthenics', 'hold', 'advanced', array['endurance','skill']::goal_kind[], array['Parceiro de treino']::text[], 'exercises/cali/lying_bent_leg_groin-0.webp', 'Deite de costas com os joelhos flexionados e as solas dos pés juntas.
 O parceiro segura seus joelhos.
@@ -3368,6 +3516,8 @@ O parceiro segura o ombro e controla a perna; segure e troque de lado.', '{"prog
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'da926c3f-ba89-5abf-89d2-a4bf2fcec34e';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('da926c3f-ba89-5abf-89d2-a4bf2fcec34e', 'glutes', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('da926c3f-ba89-5abf-89d2-a4bf2fcec34e', 'lower_back', 'secondary', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('da926c3f-ba89-5abf-89d2-a4bf2fcec34e', 'obliques', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('5f147b2a-b23c-5df4-ac98-4ace72a0da2f', null, 'lying_glute', 'Alongamento de glúteo deitado com parceiro', 'calisthenics', 'hold', 'advanced', array['endurance','skill']::goal_kind[], array['Parceiro de treino']::text[], 'exercises/cali/lying_glute-0.webp', 'Deite de costas e flexione o quadril de uma perna.
 Gire a perna para que o pé fique sobre o quadril oposto.
@@ -3375,6 +3525,7 @@ O parceiro segura joelho e tornozelo; empurre contra ele 10 s e relaxe.', '{"pro
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '5f147b2a-b23c-5df4-ac98-4ace72a0da2f';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5f147b2a-b23c-5df4-ac98-4ace72a0da2f', 'glutes', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('5f147b2a-b23c-5df4-ac98-4ace72a0da2f', 'lower_back', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('b8988eae-dfbb-5697-8339-cb7c17b6e12b', null, 'lying_hamstring', 'Alongamento de posterior deitado com parceiro', 'calisthenics', 'hold', 'advanced', array['endurance','skill']::goal_kind[], array['Parceiro de treino']::text[], 'exercises/cali/lying_hamstring-0.webp', 'Deite de costas e eleve uma perna; o parceiro segura o tornozelo.
 Empurre a perna contra o parceiro por 10 s.
@@ -3430,6 +3581,7 @@ Segure e troque de lado.', '{"progressionTree":"one_arm_against_wall","progressi
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'a5a31c9b-db6c-5fb7-961f-3ec1ad98dbfb';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a5a31c9b-db6c-5fb7-961f-3ec1ad98dbfb', 'lats', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a5a31c9b-db6c-5fb7-961f-3ec1ad98dbfb', 'triceps', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('e7954d6d-acdb-5631-ac7a-e4d5e4e69ff8', null, 'one_half_locust', 'Meio gafanhoto', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/one_half_locust-0.webp', 'Deite de bruços com a mão esquerda sob o quadril esquerdo.
 Flexione o joelho direito e segure o pé com a mão direita.
@@ -3505,6 +3657,7 @@ Volte devagar e repita.', '{"progressionTree":"prone_manual_hamstring","progress
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'c81baa99-7042-546f-908d-dc68590ba676';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c81baa99-7042-546f-908d-dc68590ba676', 'hamstrings', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c81baa99-7042-546f-908d-dc68590ba676', 'calves', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('1077a8e5-171b-50df-839a-4d1a4f25add9', null, 'quad_stretch', 'Alongamento de quadríceps deitado com faixa', 'calisthenics', 'hold', 'intermediate', array['endurance','skill']::goal_kind[], array['Faixa / toalha']::text[], 'exercises/cali/quad_stretch-0.webp', 'Deite de lado com a faixa em volta do pé de cima.
 Flexione o joelho e estenda o quadril puxando o pé em direção ao glúteo.
@@ -3606,6 +3759,8 @@ Incline o tronco para o lado da mão apoiada, segure e troque.', '{"progressionT
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'c35fe678-0c0f-5186-872a-337eb46846d7';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c35fe678-0c0f-5186-872a-337eb46846d7', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c35fe678-0c0f-5186-872a-337eb46846d7', 'obliques', 'secondary', 0.6);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('c35fe678-0c0f-5186-872a-337eb46846d7', 'lats', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('18758c92-0a7b-5ed4-a4b7-2273a85e29a5', null, 'shoulder_circles', 'Círculos com os ombros', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/shoulder_circles-0.webp', 'Braços soltos ao lado do corpo.
 Role os ombros para frente, para cima, para trás e para baixo.
@@ -3632,6 +3787,8 @@ Segure e troque de lado.', '{"progressionTree":"shoulder_stretch","progressionLe
 delete from exercise_muscles where exercise_id = '96a9f448-e7e7-5087-a4fc-0db6951fd12b';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('96a9f448-e7e7-5087-a4fc-0db6951fd12b', 'front_delts', 'primary', 1);
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('96a9f448-e7e7-5087-a4fc-0db6951fd12b', 'side_delts', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('96a9f448-e7e7-5087-a4fc-0db6951fd12b', 'rear_delts', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('96a9f448-e7e7-5087-a4fc-0db6951fd12b', 'upper_back', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('b0a7b156-3dae-5b25-ae25-1ae24d09d3e5', null, 'side_lying_floor_stretch', 'Alongamento lateral deitado', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/side_lying_floor_stretch-0.webp', 'Deite sobre o lado esquerdo com o joelho esquerdo flexionado à frente.
 Estenda a perna direita com o pé atrás da esquerda e o braço direito acima da cabeça.
@@ -3639,6 +3796,7 @@ Alongue a lateral do corpo e segure. Troque de lado.', '{"progressionTree":"side
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'b0a7b156-3dae-5b25-ae25-1ae24d09d3e5';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b0a7b156-3dae-5b25-ae25-1ae24d09d3e5', 'lats', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('b0a7b156-3dae-5b25-ae25-1ae24d09d3e5', 'obliques', 'secondary', 0.5);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('ee887790-bf57-59c9-9ac3-550e9c7f7bd0', null, 'side_hop_sprint', 'Saltos laterais + sprint', 'calisthenics', 'reps', 'beginner', array['conditioning','strength']::goal_kind[], array['Cones / barreiras']::text[], 'exercises/cali/side_hop_sprint-0.webp', 'Fique ao lado de um cone ou barreira.
 Salte lateralmente por cima e volte, o mais rápido possível, pelas repetições pedidas.
@@ -3736,6 +3894,8 @@ Incline à frente puxando a faixa e segure. Troque de perna.', '{"progressionTre
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '1f51e2b4-c2f5-5b85-b6bd-23ef9db21bdb';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1f51e2b4-c2f5-5b85-b6bd-23ef9db21bdb', 'hamstrings', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1f51e2b4-c2f5-5b85-b6bd-23ef9db21bdb', 'calves', 'secondary', 0.6);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('1f51e2b4-c2f5-5b85-b6bd-23ef9db21bdb', 'lower_back', 'stabilizer', 0.2);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('c581cd67-1c9e-5ca1-9c03-5809f148da6f', null, 'standing_hip_circles', 'Círculos de quadril em pé', 'calisthenics', 'reps', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/standing_hip_circles-0.webp', 'Em pé numa perna, apoiado em algo firme.
 Eleve o outro joelho a 90°.
@@ -3751,6 +3911,7 @@ Empurre o quadril direito à frente e segure. Troque de lado.', '{"progressionTr
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'e133eb97-b8ef-52cd-9006-74942a38c2b3';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e133eb97-b8ef-52cd-9006-74942a38c2b3', 'quads', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('e133eb97-b8ef-52cd-9006-74942a38c2b3', 'glutes', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('6624d27f-88db-5d6b-82bc-24ae7c932573', null, 'standing_lateral_stretch', 'Alongamento lateral em pé', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/standing_lateral_stretch-0.webp', 'Pés um pouco mais afastados que o quadril, joelhos levemente flexionados.
 Mão direita no quadril e mão esquerda atrás da cabeça.
@@ -3758,6 +3919,8 @@ Incline o tronco para a direita, segure e troque de lado.', '{"progressionTree":
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '6624d27f-88db-5d6b-82bc-24ae7c932573';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('6624d27f-88db-5d6b-82bc-24ae7c932573', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('6624d27f-88db-5d6b-82bc-24ae7c932573', 'obliques', 'secondary', 0.7);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('6624d27f-88db-5d6b-82bc-24ae7c932573', 'lats', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('9290ca82-f5fe-5e3b-88f3-2cd82e6bb46e', null, 'standing_pelvic_tilt', 'Báscula pélvica em pé', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/standing_pelvic_tilt-0.webp', 'Pés na largura do quadril, joelhos levemente flexionados.
 Movimente a pelve para frente e para trás algumas vezes.
@@ -3788,6 +3951,7 @@ Puxe o abdômen para dentro o máximo possível e segure 20 s.', '{"progressionT
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '017b17c5-43cd-518c-9ca4-e0b92905a08b';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('017b17c5-43cd-518c-9ca4-e0b92905a08b', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('017b17c5-43cd-518c-9ca4-e0b92905a08b', 'obliques', 'secondary', 0.4);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('b9344f4b-3277-530f-8661-6685209a8098', null, 'the_straddle', 'Abertura sentada (Straddle)', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Colchonete']::text[], 'exercises/cali/the_straddle-0.webp', 'Sente ereto com as pernas abertas em V.
 Apoie as mãos no chão à frente.
@@ -3804,6 +3968,8 @@ Suba o tronco tentando tocar os pés com as mãos e volte devagar.', '{"progress
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'd64f598b-6cb2-58f8-b9a3-5d5c5cd76288';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d64f598b-6cb2-58f8-b9a3-5d5c5cd76288', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d64f598b-6cb2-58f8-b9a3-5d5c5cd76288', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('d64f598b-6cb2-58f8-b9a3-5d5c5cd76288', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('6ffb9095-16ff-5516-9d8b-d2f9c1f9eeb3', null, 'tricep_side_stretch', 'Alongamento de tríceps cruzado', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/tricep_side_stretch-0.webp', 'Leve o braço direito cruzando o corpo por cima do ombro esquerdo.
 Segure o cotovelo com a mão esquerda e puxe.
@@ -3837,6 +4003,8 @@ Segure sentindo alongar entre as escápulas.', '{"progressionTree":"upper_back_s
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = 'a20c8487-6fe9-52b1-8eda-5b1e2d011e7b';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a20c8487-6fe9-52b1-8eda-5b1e2d011e7b', 'upper_back', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a20c8487-6fe9-52b1-8eda-5b1e2d011e7b', 'rear_delts', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('a20c8487-6fe9-52b1-8eda-5b1e2d011e7b', 'traps', 'secondary', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('08148dac-d99d-5e69-b275-2654954cffdc', null, 'upward_stretch', 'Alongamento para cima', 'calisthenics', 'hold', 'beginner', array['endurance','skill']::goal_kind[], array['Peso corporal']::text[], 'exercises/cali/upward_stretch-0.webp', 'Estenda as duas mãos acima da cabeça com as palmas juntas.
 Empurre as mãos para cima e levemente para trás.
@@ -4344,6 +4512,8 @@ Desça devagar.', '{"progressionTree":"abdominal_toe_touch","progressionLevel":1
   on conflict (id) do update set slug = excluded.slug, name_pt = excluded.name_pt, tracking = excluded.tracking, level = excluded.level, goals = excluded.goals, equipment = excluded.equipment, media_url = excluded.media_url, instructions = excluded.instructions, attributes = excluded.attributes;
 delete from exercise_muscles where exercise_id = '7c451d4a-acda-59ef-8ccf-5f47247b2e2c';
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7c451d4a-acda-59ef-8ccf-5f47247b2e2c', 'abs', 'primary', 1);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7c451d4a-acda-59ef-8ccf-5f47247b2e2c', 'obliques', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('7c451d4a-acda-59ef-8ccf-5f47247b2e2c', 'quads', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('13fa4d70-706c-52b8-8c41-dad5fbfeb03d', null, 'abdominal_parabrisa', 'Parabrisa no solo', 'calisthenics', 'reps', 'intermediate', array['strength','hypertrophy']::goal_kind[], array['Peso corporal']::text[], null, 'Deite de costas com braços abertos e pernas elevadas a 90°.
 Leve as pernas juntas para um lado, sem tocar o chão.
@@ -4657,6 +4827,11 @@ insert into exercise_muscles (exercise_id, muscle_id, role, activation) values (
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'obliques', 'primary', 0.85);
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'calves', 'primary', 0.9);
 insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'abs', 'primary', 0.75);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'hamstrings', 'secondary', 0.5);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'adductors', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'triceps', 'secondary', 0.4);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'chest', 'secondary', 0.3);
+insert into exercise_muscles (exercise_id, muscle_id, role, activation) values ('bc01161e-ae5c-55cb-9a71-f26bc28f944f', 'lower_back', 'stabilizer', 0.3);
 insert into exercises (id, owner_id, slug, name_pt, modality, tracking, level, goals, equipment, media_url, instructions, attributes)
 values ('63c8ef2e-b5e2-55b0-89a1-d2d3616ec25f', null, 'am_hiit_01', 'Power Combo HIIT (Alta Intensidade)', 'martial', 'round', 'beginner', array['conditioning','skill']::goal_kind[], array['Saco de pancada ou sombra','Luvas']::text[], null, 'Round 1 (1:30 / 30s descanso): Velocidade: Jab, Direto
 Round 2 (1:30 / 30s descanso): Potência: Cruzado, Direto, Low Kick

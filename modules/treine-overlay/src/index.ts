@@ -10,6 +10,10 @@ export type OverlayActionId = 'done' | 'skip' | 'pause' | 'resume' | 'minus15' |
 export interface OverlayState {
   title: string;
   detail: string;
+  /** "Série 2/4" / "Próx. série 2/4" / "Round 3/8" — pílula em destaque. */
+  setLabel?: string | null;
+  /** Pílulas de métricas da série (["8 reps", "26 kg"]). Vazio = usa `detail`. */
+  metrics?: string[];
   next?: string | null;
   status: string;
   statusColor: string;

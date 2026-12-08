@@ -36,6 +36,8 @@ export const colors = {
 
 export const fatigueColors = {
   recovered: '#2DD4BF',
+  /** Trabalhado de leve (auxiliar/estabilizador), ainda abaixo de 30%. */
+  light: '#A78BFA',
   recovering: '#7DD3FC',
   weakened: '#FBBF24',
   fatigued: '#F43F5E',

@@ -54,8 +54,16 @@ export function MartialPlayer({ now }: { now: number }) {
   const ref: PhaseRef | undefined = inRound ? v.phase?.ref : completed ? lastRound?.ref : upcoming?.ref;
   // Round com vários combos: o visor mostra o combo da narração atual (antes da 1ª, o primeiro).
   const callIdx = inRound ? currentCallout(ref?.callouts, v.clock.elapsedMs) : -1;
-  const codes = (callIdx >= 0 ? ref?.calloutCodes?.[callIdx] : undefined) ?? ref?.codes;
   const comboCount = ref?.combos?.length ?? (ref?.codes ? 1 : 0);
+  // Vários combos: cada um tem a sua fatia de tempo do round; o visor segue a janela atual.
+  const windows = ref?.comboWindows;
+  const winIdx = inRound && windows?.length ? Math.max(0, windows.findLastIndex((w) => w <= v.clock.elapsedMs)) : 0;
+  const roundMs = (inRound ? v.phase?.durationMs : upcoming?.durationMs) ?? 0;
+  const winEnd = windows ? (windows[winIdx + 1] ?? roundMs) : roundMs;
+  const winStart = windows?.[winIdx] ?? 0;
+  const winLeftMs = inRound ? Math.max(0, winEnd - v.clock.elapsedMs) : winEnd - winStart;
+  const winProgress = inRound && winEnd > winStart ? Math.min(1, (v.clock.elapsedMs - winStart) / (winEnd - winStart)) : 0;
+  const codes = windows?.length ? ref?.combos?.[winIdx] ?? ref?.codes : (callIdx >= 0 ? ref?.calloutCodes?.[callIdx] : undefined) ?? ref?.codes;
   const totalRounds = ref?.rounds ?? (rx ? martialRounds(rx).length : 1);
   const round = ref?.round ?? 1;
   const roundsDone = v.session?.entries.filter((e) => e.blockIndex === v.block).length ?? 0;
@@ -77,7 +85,10 @@ export function MartialPlayer({ now }: { now: number }) {
   const firstWorkS = upcoming?.durationMs ?? (rx?.workS ?? 180) * 1000;
   const display = idle ? mmss(firstWorkS) : completed ? '00:00' : mmssCeil(v.clock.remainingMs ?? 0);
   const comboTitle = codes ? (comboCount > 1 ? titleOf(codes) : ref?.comboTitle ?? titleOf(codes)) : 'Round livre';
-  const comboPos = comboCount > 1 && callIdx >= 0 ? `Combo ${(callIdx % comboCount) + 1}/${comboCount}` : comboCount > 1 ? `${comboCount} combos` : null;
+  const comboPos =
+    comboCount > 1
+      ? `Combo ${winIdx + 1}/${comboCount} • ${mmssCeil(winLeftMs)}${inRound ? '' : ` cada`}`
+      : null;
 
   const onRing = () => {
     const t = Date.now();
@@ -104,7 +115,20 @@ export function MartialPlayer({ now }: { now: number }) {
           </View>
           <T v="labelMd" color={colors.textMuted}>{inRound ? 'COMBO ATUAL' : completed ? 'ÚLTIMO COMBO' : 'PRÓXIMO COMBO'}</T>
           <T v="headlineMd" numberOfLines={2}>{comboTitle}</T>
-          {comboPos && <T v="labelMd" color={colors.primary}>{comboPos}</T>}
+          {comboPos && (
+            <View style={{ gap: 6 }}>
+              <T v="labelMd" color={colors.primary}>{comboPos}</T>
+              {inRound && (
+                <View style={{ flexDirection: 'row', gap: 4 }}>
+                  {Array.from({ length: comboCount }, (_, k) => (
+                    <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.surfaceHighest, overflow: 'hidden' }}>
+                      <View style={{ width: `${(k < winIdx ? 1 : k === winIdx ? winProgress : 0) * 100}%`, height: '100%', backgroundColor: colors.primary }} />
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
           <T v="bodySm" color={colors.textSubtle} numberOfLines={1}>
             {v.exercise?.name ?? 'Shadow boxing'}{v.exercise?.attributes.style ? ` • ${MARTIAL_STYLE_LABEL[v.exercise.attributes.style]}` : ''}
           </T>

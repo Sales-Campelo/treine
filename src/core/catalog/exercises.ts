@@ -6,6 +6,7 @@
  *  - martial.ts       — Artes marciais + combos (fase 3)
  */
 import { Exercise } from '../domain/types';
+import { AUXILIARY_MUSCLES, withAuxiliary } from './auxiliaryMuscles';
 import { CALISTHENICS } from './calisthenics';
 import { COMBOS, MARTIAL } from './martial';
 import { STRENGTH } from './strength';
@@ -15,7 +16,10 @@ export { COMBOS };
 export { STRENGTH, STRENGTH_SHARED_NUMBERS } from './strength';
 export { STRENGTH_FREE } from './strengthFree';
 
-export const EXERCISES: Exercise[] = [...STRENGTH, ...STRENGTH_FREE, ...CALISTHENICS, ...MARTIAL];
+// Auxiliares que faltavam nas fontes (ver auxiliaryMuscles.ts) entram aqui, para todas as modalidades.
+export const EXERCISES: Exercise[] = [...STRENGTH, ...STRENGTH_FREE, ...CALISTHENICS, ...MARTIAL].map((e) =>
+  AUXILIARY_MUSCLES[e.id] ? { ...e, muscles: withAuxiliary(e.muscles, e.id) } : e,
+);
 export const EXERCISE_BY_ID: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
 /**

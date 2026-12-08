@@ -1,6 +1,6 @@
 /**
  * Card de compartilhamento do treino (formato Stories 9:16), no estilo Apex Stealth:
- * foto do usuário em P&B ao fundo, cabeçalho TREINE + @usuário, e painel de telemetria com
+ * foto do usuário (colorida, levemente escurecida) ao fundo, cabeçalho TREINE + @usuário, e painel de telemetria com
  * título, métricas e manequim com os músculos trabalhados.
  */
 import { LinearGradient } from 'expo-linear-gradient';
@@ -10,6 +10,7 @@ import { MUSCLES } from '../../core/catalog/muscles';
 import { LEVEL_LABEL, MuscleId, Profile, Session } from '../../core/domain/types';
 import { colors, fatigueColors, font, radius } from '../../core/theme/tokens';
 import { duration, kg, num } from '../../core/utils/format';
+import { WORKED_THRESHOLD } from '../fatigue/fatigue';
 import { AnatomyBody } from '../../shared/components/AnatomyBody';
 import { SHAPES } from '../../shared/components/anatomyShapes';
 import { Icon, IconName, T } from '../../shared/components/ui';
@@ -26,6 +27,12 @@ const shortDate = (t: number) => {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 };
 
+/** Cor graduada pela carga relativa do músculo na sessão: alvos em destaque, auxiliares mais suaves. */
+export const loadColor = (v: number, max: number) => {
+  const r = max > 0 ? v / max : 0;
+  return r >= 0.6 ? colors.primary : r >= 0.25 ? '#0284C7' : '#075985';
+};
+
 export const handleOf = (name: string) =>
   '@' + (name.trim() || 'atleta').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
 
@@ -36,9 +43,11 @@ export const ShareCard = forwardRef<React.ComponentRef<typeof View>, {
   layers: ShareLayers;
   exercises: number;
   topMuscles: MuscleId[];
+  /** Carga de todos os músculos trabalhados (alvos e auxiliares) — pinta o manequim inteiro. */
+  muscleLoad?: Partial<Record<MuscleId, number>>;
   volumeGain: number;
   width: number;
-}>(function ShareCard({ session, profile, photoUri, layers, exercises, topMuscles, volumeGain, width }, ref) {
+}>(function ShareCard({ session, profile, photoUri, layers, exercises, topMuscles, muscleLoad, volumeGain, width }, ref) {
   const s = session.summary;
   const height = Math.round((width * 16) / 9);
   const pad = Math.round(width * 0.075);
@@ -55,6 +64,12 @@ export const ShareCard = forwardRef<React.ComponentRef<typeof View>, {
   ];
 
   const top = new Set(topMuscles);
+  const maxLoad = Math.max(0, ...Object.values(muscleLoad ?? {}).map((x) => x ?? 0));
+  const bodyColor = (m: MuscleId) => {
+    const v = muscleLoad?.[m] ?? 0;
+    if (muscleLoad && v >= WORKED_THRESHOLD) return loadColor(v, maxLoad);
+    return top.has(m) ? colors.primary : fatigueColors.idle;
+  };
   const backFirst = topMuscles[0] && !SHAPES.front.some(([m]) => m === topMuscles[0]);
   const bodyW = Math.round(width * 0.2);
 
@@ -62,14 +77,14 @@ export const ShareCard = forwardRef<React.ComponentRef<typeof View>, {
     <View ref={ref} collapsable={false} style={{ width, height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.borderStrong }}>
       {layers.photo && photoUri ? (
         <>
-          {/* `filter` (P&B) é aplicado no Android; no iOS a foto fica escurecida pelo gradiente. */}
-          <Image source={{ uri: photoUri }} style={[StyleSheet.absoluteFill, { filter: [{ grayscale: 1 }] } as object]} resizeMode="cover" />
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,10,0.35)' }]} />
+          {/* Foto colorida, só levemente escurecida para manter o texto legível. */}
+          <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,10,0.12)' }]} />
         </>
       ) : (
         <LinearGradient colors={['#0B2433', '#0A0A0A', '#0A0A0A']} style={StyleSheet.absoluteFill} />
       )}
-      <LinearGradient colors={['rgba(10,10,10,0.85)', 'rgba(10,10,10,0)', 'rgba(10,10,10,0)', 'rgba(10,10,10,0.9)']} locations={[0, 0.25, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(10,10,10,0.55)', 'rgba(10,10,10,0)', 'rgba(10,10,10,0)', 'rgba(10,10,10,0.75)']} locations={[0, 0.22, 0.55, 1]} style={StyleSheet.absoluteFill} />
 
       {/* Cabeçalho */}
       <View style={{ position: 'absolute', top: pad, left: pad, right: pad, flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -121,7 +136,7 @@ export const ShareCard = forwardRef<React.ComponentRef<typeof View>, {
         </View>
         {layers.body && topMuscles.length > 0 && (
           <View style={{ alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-            <AnatomyBody view={backFirst ? 'back' : 'front'} width={bodyW} colorFor={(m) => (top.has(m) ? colors.primary : fatigueColors.idle)} />
+            <AnatomyBody view={backFirst ? 'back' : 'front'} width={bodyW} colorFor={bodyColor} />
             {topMuscles.slice(0, 3).map((m) => (
               <View key={m} style={{ borderWidth: 1, borderColor: colors.primaryBorder, backgroundColor: colors.primaryTint, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 }}>
                 <T numberOfLines={1} style={{ fontFamily: font.labelSemibold, fontSize: 9, lineHeight: 13, color: colors.primary }}>{MUSCLES[m].name}</T>

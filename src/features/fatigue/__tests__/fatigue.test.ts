@@ -1,4 +1,4 @@
-import { computeFatigue, entryStimulus, fatigueState, hoursToRecover, sessionMuscleLoad, tauHours } from '../fatigue';
+import { computeFatigue, entryStimulus, fatigueState, fatigueTier, hoursToRecover, sessionMuscleLoad, tauHours } from '../fatigue';
 import { Session, SessionEntry } from '../../../core/domain/types';
 
 const H = 3_600_000;
@@ -25,6 +25,16 @@ describe('fadiga muscular', () => {
     expect(fatigueState(40)).toBe('recovering');
     expect(fatigueState(70)).toBe('weakened');
     expect(fatigueState(92)).toBe('fatigued');
+  });
+
+  it('músculos auxiliares abaixo de 30% aparecem como "Estímulo leve", não como sem estímulo', () => {
+    expect(fatigueTier({ pct: 0, state: 'recovered' })).toBe('recovered');
+    expect(fatigueTier({ pct: 12, state: 'recovered' })).toBe('light');
+    expect(fatigueTier({ pct: 40, state: 'recovering' })).toBe('recovering');
+    // 1 série leve de supino: o peitoral (alvo) e os auxiliares entram no mapa.
+    const f = computeFatigue([session(benchSets(1, 40, 8, 6), 1)], 80, NOW);
+    const worked = Object.values(f).filter((m) => fatigueTier(m) !== 'recovered').map((m) => m.muscle);
+    expect(worked).toEqual(expect.arrayContaining(['chest', 'triceps', 'front_delts', 'forearms']));
   });
 
   it('8 séries pesadas de supino fadigam o peitoral acima de 80% e o tríceps menos', () => {

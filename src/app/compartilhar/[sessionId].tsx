@@ -121,6 +121,7 @@ export default function ShareWorkout() {
           layers={layers}
           exercises={exercises}
           topMuscles={topMuscles}
+          muscleLoad={load}
           volumeGain={volumeGain}
           width={cardW}
         />

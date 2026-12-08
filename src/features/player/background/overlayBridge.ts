@@ -27,11 +27,13 @@ export function overlayState(t: TimerState, items: RoutineItem[], drafts: Record
   const primary: Pick<OverlayState, 'primaryLabel' | 'primaryId' | 'primaryIcon'> = completed
     ? { primaryLabel: 'Ver relatório', primaryId: 'open', primaryIcon: 'chart' }
     : working
-      ? { primaryLabel: 'Concluir Série', primaryId: 'done', primaryIcon: 'check' }
-      : { primaryLabel: sum.phaseKind === 'PREPARE' ? 'Começar já' : 'Pular descanso', primaryId: 'skip', primaryIcon: 'skip' };
+      ? { primaryLabel: 'Concluir', primaryId: 'done', primaryIcon: 'check' }
+      : { primaryLabel: sum.phaseKind === 'PREPARE' ? 'Começar' : 'Pular', primaryId: 'skip', primaryIcon: 'skip' };
   return {
     title: sum.title,
     detail: sum.detail,
+    setLabel: sum.setLabel ?? null,
+    metrics: sum.metrics ?? [],
     next: sum.next ?? null,
     status: LIVE_STATUS_LABEL[sum.status],
     statusColor: STATUS_COLOR[sum.status],

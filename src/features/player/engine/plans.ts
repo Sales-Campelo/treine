@@ -118,6 +118,37 @@ export function calloutTimes(workS: number, everyS: number): number[] {
 }
 
 /**
+ * Round com vários combos: o tempo do round é dividido igualmente entre eles (ex.: 2 min / 4 combos
+ * = 30 s cada). Cada combo é narrado no início da sua janela e repetido a cada `everyS` dentro dela,
+ * sem invadir a contagem final. `windows[k]` = início (ms desde o gongo) da janela do combo k.
+ */
+export function comboSchedule(workS: number, everyS: number, nCombos: number): { callouts: number[]; comboIdx: number[]; windows: number[] } {
+  if (nCombos <= 1) {
+    const callouts = calloutTimes(workS, everyS);
+    return { callouts, comboIdx: callouts.map(() => 0), windows: [0] };
+  }
+  const total = workS * 1000;
+  const slice = total / nCombos;
+  const lastAt = total - (ROUND_COUNTDOWN_S * 1000 + 1500);
+  const windows = Array.from({ length: nCombos }, (_, k) => Math.round(k * slice));
+  const callouts: number[] = [];
+  const comboIdx: number[] = [];
+  for (let k = 0; k < nCombos; k++) {
+    const start = Math.max(windows[k], ROUND_INTRO_MS);
+    const end = k + 1 < nCombos ? windows[k + 1] : total;
+    let first = true;
+    for (let t = start; t < end && (t <= lastAt || first); t += everyS * 1000) {
+      // Garante ao menos uma narração por combo, mesmo numa janela curta perto do fim.
+      if (t > total - 2000) break;
+      callouts.push(t);
+      comboIdx.push(k);
+      first = false;
+    }
+  }
+  return { callouts, comboIdx, windows };
+}
+
+/**
  * Motor de rounds de luta:
  *  ROUND (gongo + "Round N!" → combo narrado a cada `calloutEveryS` → aviso + bipes nos 10 s finais)
  *  → DESCANSO (gongo de fim de round + "Próximo: …"; lembrete do combo aos 15 s; bipes nos 3 s finais) → …
@@ -129,11 +160,15 @@ export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffs
   const plan: PhaseSpec[] = [];
   rounds.forEach((rd, i) => {
     const n = i + 1;
-    const callouts = rd.codes ? calloutTimes(rd.workS, rd.calloutEveryS) : [];
-    // Vários combos no round: cada narração fala o próximo da lista (em ciclo).
+    // Vários combos no round: cada um ocupa uma fatia igual do tempo do round.
     const combos = rd.combos ?? (rd.codes ? [rd.codes] : []);
-    const calloutCodes = callouts.map((_, k) => combos[k % combos.length]);
+    const sched = rd.codes ? comboSchedule(rd.workS, rd.calloutEveryS, combos.length) : { callouts: [], comboIdx: [], windows: [0] };
+    const callouts = sched.callouts;
+    const comboWindows = combos.length > 1 ? sched.windows : undefined;
+    const calloutCodes = sched.comboIdx.map((k) => combos[k]);
     const cues: Cue[] = callouts.map((t, k) => ({ id: `call${t}`, ref: 'elapsed', at: t, effects: [{ type: 'speak', text: '', combo: calloutCodes[k] }] }));
+    // Vibração leve na troca de combo (a narração do novo combo vem logo em seguida).
+    comboWindows?.slice(1).forEach((w, k) => cues.push({ id: `combo${k + 1}`, ref: 'elapsed', at: w, effects: [{ type: 'haptic', style: 'light' }] }));
     const ref = { blockIndex: blockOffset, entryIndex: i, itemId: item.id, exerciseId: item.exerciseId, round: n, rounds: total };
     plan.push({
       kind: 'ACTIVE_WORK',
@@ -142,7 +177,7 @@ export function buildMartialPlan(item: RoutineItem, seed = Date.now(), blockOffs
       countdownBeeps: true,
       countdownFromS: ROUND_COUNTDOWN_S,
       label: rd.title ? `R${n} — ${rd.title}` : `R${n} — Round livre`,
-      ref: { ...ref, comboId: rd.comboId, codes: rd.codes, combos: rd.combos, comboTitle: rd.title, callouts, calloutCodes },
+      ref: { ...ref, comboId: rd.comboId, codes: rd.codes, combos: rd.combos, comboTitle: rd.title, callouts, calloutCodes, comboWindows },
       onEnter: [
         { type: 'sound', sound: 'gong' },
         { type: 'haptic', style: 'heavy' },

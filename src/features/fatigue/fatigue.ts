@@ -94,6 +94,23 @@ export interface MuscleFatigue {
   lastTrainedAt?: number;
 }
 
+/**
+ * Faixa de exibição no manequim: igual ao estado, mas separa "Estímulo leve" (músculo trabalhado,
+ * geralmente como auxiliar/estabilizador, que ficou abaixo de 30%) de um músculo sem estímulo.
+ */
+export type FatigueTier = 'recovered' | 'light' | 'recovering' | 'weakened' | 'fatigued';
+export const FATIGUE_TIER_LABEL: Record<FatigueTier, string> = {
+  recovered: 'Recuperado',
+  light: 'Estímulo leve',
+  recovering: 'Em recuperação',
+  weakened: 'Enfraquecido',
+  fatigued: 'Fadigado',
+};
+/** A partir desse % o músculo conta como trabalhado (inclui auxiliares e estabilizadores). */
+export const WORKED_THRESHOLD = 0.5;
+export const fatigueTier = (f: Pick<MuscleFatigue, 'pct' | 'state'>): FatigueTier =>
+  f.state === 'recovered' && f.pct >= WORKED_THRESHOLD ? 'light' : f.state;
+
 export function fatigueState(pct: number): FatigueState {
   if (pct >= 80) return 'fatigued';
   if (pct >= 55) return 'weakened';

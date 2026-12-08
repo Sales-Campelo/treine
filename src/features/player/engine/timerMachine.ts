@@ -46,6 +46,8 @@ export interface PhaseRef {
   calloutCodes?: string[][];
   /** Luta: todos os combos do round. */
   combos?: string[][];
+  /** Luta (vários combos): início (ms desde o gongo) da janela de tempo de cada combo. */
+  comboWindows?: number[];
   /** Circuito/ciclo: id do grupo, volta (1..n), posição no grupo (0..size-1). */
   circuitId?: string;
   circuitRound?: number;

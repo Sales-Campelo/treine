@@ -14,7 +14,7 @@ import { useApp } from '../../core/store/appStore';
 import { colors, radius, space } from '../../core/theme/tokens';
 import { uuid } from '../../core/utils/id';
 import { quickItemsFor } from '../player/engine/plans';
-import { describeRx } from './describe';
+import { describeRx, restLabel } from './describe';
 import { Screen, StackHeader } from '../../shared/components/Screen';
 import { Badge, Card, Icon, IconButton, MODALITY_ICON, PillButton, SectionTitle, Segmented, Stepper, T, styles } from '../../shared/components/ui';
 
@@ -192,6 +192,24 @@ export function DayExerciseEditor({ title, kicker, subtitle, initialItems, onSav
                         <Stepper compact label="kg" value={rx.sets[0].kg} min={0} step={2.5} onChange={(k) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: rx.sets.map((s) => ({ ...s, kg: k })) } }))} />
                       </>
                     )}
+                  </View>
+                )}
+                {rx.kind === 'strength' && rx.sets[0].durationS == null && (
+                  <View style={[styles.rowBetween, { backgroundColor: colors.bgDeep, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 8 }]}>
+                    <View style={[styles.row, { gap: 6, flexShrink: 1 }]}>
+                      <Icon name="timer-sand" size={18} color={colors.primarySoft} />
+                      <T v="labelMd" color={colors.textMuted} numberOfLines={2} style={{ flexShrink: 1 }}>Descanso entre séries</T>
+                    </View>
+                    <Stepper
+                      compact
+                      name="Descanso entre séries"
+                      value={rx.sets[0].restS}
+                      min={0}
+                      max={600}
+                      step={15}
+                      format={restLabel}
+                      onChange={(r) => patch(i, (x) => ({ ...x, prescription: { ...rx, sets: rx.sets.map((s) => ({ ...s, restS: Math.round(r) })) } }))}
+                    />
                   </View>
                 )}
                 {rx.kind === 'martial' && (

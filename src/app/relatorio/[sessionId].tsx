@@ -4,10 +4,12 @@ import { Image, Pressable, View } from 'react-native';
 import { MUSCLES } from '../../core/catalog/muscles';
 import { MuscleId } from '../../core/domain/types';
 import { latestWeight, useApp } from '../../core/store/appStore';
-import { colors, radius, space } from '../../core/theme/tokens';
+import { colors, fatigueColors, radius, space } from '../../core/theme/tokens';
 import { dateLong, duration, hhmm, kg, num } from '../../core/utils/format';
-import { sessionMuscleLoad } from '../../features/fatigue/fatigue';
+import { sessionMuscleLoad, WORKED_THRESHOLD } from '../../features/fatigue/fatigue';
 import { choosePhoto } from '../../features/report/pickPhoto';
+import { loadColor } from '../../features/report/ShareCard';
+import { AnatomyBody } from '../../shared/components/AnatomyBody';
 import { describeEntries, entriesByBlock } from '../../features/report/summary';
 import { EmptyState, Screen, StackHeader } from '../../shared/components/Screen';
 import { Badge, Card, HeroGradient, Icon, IconButton, MODALITY_ICON, PillButton, StatTile, T, styles } from '../../shared/components/ui';
@@ -50,7 +52,9 @@ export default function Report() {
   const day = routines.flatMap((r) => r.days).find((d) => d.id === session.routineDayId);
   const plannedBlocks = day?.items.length ?? blocks.length;
   const volumeGain = session.modality === 'strength' && prev ? (s.tonnageKg ?? 0) - (prev.summary.tonnageKg ?? 0) : 0;
-  const topMuscles = (Object.entries(load) as [MuscleId, number][]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  // Todos os músculos trabalhados na sessão (alvos e auxiliares), do mais ao menos exigido.
+  const topMuscles = (Object.entries(load) as [MuscleId, number][]).filter(([, v]) => v >= WORKED_THRESHOLD).sort((a, b) => b[1] - a[1]);
+  const maxLoad = topMuscles[0]?.[1] ?? 0;
 
   const tiles =
     session.isHybrid
@@ -151,14 +155,25 @@ export default function Report() {
       {topMuscles.length > 0 && (
         <Card style={{ marginBottom: space.lg, gap: 10 }}>
           <T v="headlineMd">Desgaste muscular da sessão</T>
+          <T v="bodySm" color={colors.textSubtle}>Músculos-alvo e auxiliares de todos os exercícios</T>
+          <View style={{ backgroundColor: colors.bgDeep, borderRadius: radius.lg, paddingVertical: space.md, flexDirection: 'row', justifyContent: 'space-around' }}>
+            {(['front', 'back'] as const).map((view) => (
+              <AnatomyBody
+                key={view}
+                view={view}
+                width={120}
+                colorFor={(m) => ((load[m] ?? 0) >= WORKED_THRESHOLD ? loadColor(load[m]!, maxLoad) : fatigueColors.idle)}
+              />
+            ))}
+          </View>
           {topMuscles.map(([m, v]) => (
             <View key={m} style={{ gap: 4 }}>
               <View style={styles.rowBetween}>
                 <T v="labelLg">{MUSCLES[m].name}</T>
-                <T v="labelLg" color={colors.primary}>{Math.round(v)}%</T>
+                <T v="labelLg" color={loadColor(v, maxLoad)}>{v < 1 ? '<1' : Math.round(v)}%</T>
               </View>
               <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surfaceHighest }}>
-                <View style={{ width: `${v}%`, height: '100%', borderRadius: 3, backgroundColor: colors.primary }} />
+                <View style={{ width: `${v}%`, height: '100%', borderRadius: 3, backgroundColor: loadColor(v, maxLoad) }} />
               </View>
             </View>
           ))}

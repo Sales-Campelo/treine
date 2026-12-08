@@ -7,7 +7,7 @@ import { MuscleId, Session } from '../../core/domain/types';
 import { latestWeight, useApp } from '../../core/store/appStore';
 import { colors, fatigueColors, radius, space } from '../../core/theme/tokens';
 import { hhmm, kg, MONTHS, sameDay, startOfDay } from '../../core/utils/format';
-import { computeFatigue, FATIGUE_STATE_LABEL, FatigueState, MuscleFatigue } from '../../features/fatigue/fatigue';
+import { computeFatigue, FATIGUE_TIER_LABEL, fatigueTier, FatigueTier, MuscleFatigue, WORKED_THRESHOLD } from '../../features/fatigue/fatigue';
 import { AnatomyBody } from '../../shared/components/AnatomyBody';
 import { BarChart } from '../../shared/components/charts';
 import { MonthCalendar } from '../../shared/components/MonthCalendar';
@@ -33,11 +33,13 @@ function Activity() {
   const [selected, setSelected] = useState<MuscleId | null>(null);
   const [now] = useState(() => Date.now());
   const fatigue = useMemo(() => computeFatigue(sessions, latestWeight(measurements), now), [sessions, measurements, now]);
-  const ranked = Object.values(fatigue).filter((f) => f.pct >= 5).sort((a, b) => b.pct - a.pct);
+  // Todos os músculos trabalhados (alvos e auxiliares), do mais ao menos desgastado.
+  const ranked = Object.values(fatigue).filter((f) => f.pct >= WORKED_THRESHOLD).sort((a, b) => b.pct - a.pct);
+  const [showAll, setShowAll] = useState(false);
   const critical = ranked.filter((f) => f.pct >= 80);
   const fresh = Object.values(fatigue).filter((f) => f.state === 'recovered').map((f) => MUSCLES[f.muscle].region);
   const freshRegion = fresh.filter((r) => r === 'lower').length >= 3 ? 'Membros Inferiores & Core' : fresh.filter((r) => r === 'upper').length >= 4 ? 'Membros Superiores' : 'mobilidade e cardio leve';
-  const colorFor = (m: MuscleId) => fatigueColors[fatigue[m].state];
+  const colorFor = (m: MuscleId) => fatigueColors[fatigueTier(fatigue[m])];
   const sel = selected ? fatigue[selected] : null;
 
   return (
@@ -78,10 +80,10 @@ function Activity() {
           ))}
         </View>
         <View style={[styles.row, { flexWrap: 'wrap', gap: 12 }]}>
-          {(Object.keys(FATIGUE_STATE_LABEL) as FatigueState[]).map((s) => (
+          {(Object.keys(FATIGUE_TIER_LABEL) as FatigueTier[]).map((s) => (
             <View key={s} style={[styles.row, { gap: 6 }]}>
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: fatigueColors[s] }} />
-              <T v="bodySm" color={colors.textSubtle}>{FATIGUE_STATE_LABEL[s]}</T>
+              <T v="bodySm" color={colors.textSubtle}>{FATIGUE_TIER_LABEL[s]}</T>
             </View>
           ))}
         </View>
@@ -95,7 +97,12 @@ function Activity() {
         </View>
         <View style={{ gap: 10 }}>
           {ranked.length === 0 && <EmptyState icon="check-circle-outline" title="Tudo recuperado" text="Nenhum grupo muscular com fadiga relevante nos últimos 7 dias." />}
-          {ranked.slice(0, 5).map((f) => <FatigueRow key={f.muscle} f={f} sessions={sessions} />)}
+          {(showAll ? ranked : ranked.slice(0, 6)).map((f) => <FatigueRow key={f.muscle} f={f} sessions={sessions} />)}
+          {ranked.length > 6 && (
+            <T v="labelLg" color={colors.primary} style={{ textAlign: 'center', paddingVertical: 8 }} onPress={() => setShowAll((x) => !x)}>
+              {showAll ? 'Mostrar menos' : `Ver todos os ${ranked.length} músculos trabalhados`}
+            </T>
+          )}
         </View>
       </View>
 
@@ -105,12 +112,17 @@ function Activity() {
 }
 
 function FatigueRow({ f, sessions }: { f: MuscleFatigue; sessions: Session[] }) {
-  const color = fatigueColors[f.state];
-  // Exercício que mais contribuiu na sessão mais recente que treinou o músculo.
+  const tier = fatigueTier(f);
+  const color = fatigueColors[tier];
+  // Exercício da sessão mais recente que trabalhou o músculo (como alvo, de preferência; senão como auxiliar).
   const cause = useMemo(() => {
-    const s = sessions.find((x) => x.status === 'completed' && x.entries.some((e) => getExercise(e.exerciseId)?.muscles.some((m) => m.muscle === f.muscle && m.role === 'primary')));
-    const ex = s?.entries.map((e) => getExercise(e.exerciseId)).find((e) => e?.muscles.some((m) => m.muscle === f.muscle && m.role === 'primary'));
-    return ex?.name;
+    const roleOf = (id: string | null | undefined) => getExercise(id)?.muscles.find((m) => m.muscle === f.muscle)?.role;
+    const s = sessions.find((x) => x.status === 'completed' && x.entries.some((e) => roleOf(e.exerciseId)));
+    if (!s) return undefined;
+    const ids = s.entries.map((e) => e.exerciseId);
+    const id = ids.find((x) => roleOf(x) === 'primary') ?? ids.find((x) => roleOf(x));
+    const role = roleOf(id);
+    return `${getExercise(id)?.name}${role === 'primary' ? '' : ' (auxiliar)'}`;
   }, [sessions, f.muscle]);
   return (
     <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, gap: 8 }}>
@@ -118,7 +130,7 @@ function FatigueRow({ f, sessions }: { f: MuscleFatigue; sessions: Session[] }) 
         <View style={[styles.row, { gap: 8, flex: 1 }]}>
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
           <T v="labelLg" style={{ fontSize: 15 }}>{MUSCLES[f.muscle].name}</T>
-          <Badge label={FATIGUE_STATE_LABEL[f.state]} tone={f.state === 'fatigued' ? 'danger' : f.state === 'recovered' ? 'success' : 'muted'} />
+          <Badge label={FATIGUE_TIER_LABEL[tier]} tone={tier === 'fatigued' ? 'danger' : tier === 'recovered' || tier === 'light' ? 'success' : 'muted'} />
         </View>
         <T v="headlineMd" color={color}>{Math.round(f.pct)}%</T>
       </View>

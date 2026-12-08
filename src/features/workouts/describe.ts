@@ -1,6 +1,9 @@
 import { martialRounds, roundCombos } from '../../core/domain/martialRx';
 import { RoutineItem } from '../../core/domain/types';
 
+/** Descanso legível: "45s", "1:30", "2 min". */
+export const restLabel = (s: number) => (s < 60 ? `${s}s` : s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s / 60} min`);
+
 /** Resumo textual de uma prescrição ("4 séries • 6 reps • 60 kg"). */
 export function describeRx(item: RoutineItem): string {
   const rx = item.prescription;
@@ -11,7 +14,8 @@ export function describeRx(item: RoutineItem): string {
   if (rx.kind === 'strength') {
     const reps = [...new Set(rx.sets.map((s) => s.reps))];
     const kgs = [...new Set(rx.sets.map((s) => s.kg))];
-    return `${rx.sets.length} séries • ${reps.length > 1 ? `${Math.min(...reps)}–${Math.max(...reps)}` : reps[0]} reps • ${kgs.length > 1 ? `${Math.min(...kgs)}–${Math.max(...kgs)}` : kgs[0]} kg`;
+    const rest = rx.sets.length > 1 ? ` • ${restLabel(rx.sets[0].restS)} desc.` : '';
+    return `${rx.sets.length} séries • ${reps.length > 1 ? `${Math.min(...reps)}–${Math.max(...reps)}` : reps[0]} reps • ${kgs.length > 1 ? `${Math.min(...kgs)}–${Math.max(...kgs)}` : kgs[0]} kg${rest}`;
   }
   if (rx.kind === 'martial') {
     const rs = martialRounds(rx);

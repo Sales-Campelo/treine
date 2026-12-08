@@ -25,6 +25,10 @@ export interface LiveSummary {
   title: string;
   /** "Série 2 de 4 • 6 reps • 60 kg" (força), reps/hold + nível (calistenia), round (luta). */
   detail: string;
+  /** Posição em destaque no card: "Série 2/4", "Próx. série 2/4" (descanso), "Round 3/8". */
+  setLabel?: string;
+  /** Métricas da série em pílulas separadas (não truncam): ["8 reps", "26 kg"]. */
+  metrics?: string[];
   /** Próximo exercício (bloco diferente do atual); undefined na última série. */
   next?: string;
   /** Progresso do treino 0..1 (fases concluídas / total). */
@@ -38,6 +42,26 @@ function focusIndex(t: TimerState): number {
   if (cur?.kind === 'ACTIVE_WORK') return t.index;
   for (let i = t.index + 1; i < t.plan.length; i++) if (t.plan[i].kind === 'ACTIVE_WORK') return i;
   return -1;
+}
+
+/** Série/round e métricas separados, para o card montar pílulas que não quebram. */
+function partsFor(p: PhaseSpec, items: RoutineItem[], drafts: Record<string, Draft>, upcoming: boolean): { setLabel?: string; metrics: string[] } {
+  const ref = p.ref;
+  const rx = ref ? items[ref.blockIndex]?.prescription : undefined;
+  if (!ref || !rx) return { metrics: [] };
+  const pre = upcoming ? 'Próx. ' : '';
+  if (rx.kind === 'martial') return { setLabel: ref.round != null && ref.rounds != null ? `${pre}Round ${ref.round}/${ref.rounds}` : undefined, metrics: [] };
+  const j = ref.entryIndex;
+  const setLabel = `${pre}${upcoming ? 'série' : 'Série'} ${j + 1}/${rx.sets.length}`;
+  const d = effectiveDraft(items, drafts, ref.blockIndex, j);
+  if (rx.kind === 'strength') {
+    const set = rx.sets[Math.min(j, rx.sets.length - 1)];
+    if (set.durationS != null) return { setLabel, metrics: [`${Math.round(set.durationS / 60)} min`] };
+    return { setLabel, metrics: [`${d.reps} reps`, ...(d.kg > 0 ? [fmtKg(d.kg)] : [])] };
+  }
+  const cali = rx.sets[Math.min(j, rx.sets.length - 1)];
+  const amount = d.mode === 'hold' ? `${cali.targetS ?? 0}s` : `${d.reps} reps`;
+  return { setLabel, metrics: [amount, `Nível ${d.level}`, ...(d.loadKg ? [`${d.loadKg > 0 ? '+' : ''}${fmtKg(d.loadKg)}`] : [])] };
 }
 
 function detailFor(p: PhaseSpec, items: RoutineItem[], drafts: Record<string, Draft>): string {
@@ -79,5 +103,6 @@ export function liveSummary(t: TimerState, items: RoutineItem[], drafts: Record<
     next = getExercise(items[p.ref?.blockIndex ?? -1]?.exerciseId)?.name ?? p.label;
     break;
   }
-  return { status, phaseKind: (kind as PhaseSpec['kind']) ?? null, title, detail, next, progress };
+  const parts = focus ? partsFor(focus, items, drafts, fi !== t.index) : { metrics: [] };
+  return { status, phaseKind: (kind as PhaseSpec['kind']) ?? null, title, detail, ...parts, next, progress };
 }

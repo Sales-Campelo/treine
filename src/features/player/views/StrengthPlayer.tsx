@@ -1,5 +1,6 @@
 import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
-import React, { useMemo, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,12 +35,42 @@ export function StrengthPlayer({ now }: { now: number }) {
     return best;
   }, [sessions, v.item?.exerciseId]);
 
-  const [editing, setEditing] = useState<number | null>(null);
+  const resting = v.effective === 'REST';
+  // Série em foco para edição rápida: a ativa ou, no descanso, a próxima (se for do mesmo exercício).
+  const nextWork = v.timer.plan.slice(v.timer.index + 1).find((p) => p.kind === 'ACTIVE_WORK');
+  const focusEntry = activeEntry >= 0 ? activeEntry : resting && nextWork?.ref?.blockIndex === v.block ? nextWork.ref.entryIndex : -1;
+  const focusCardio = focusEntry >= 0 && sets[focusEntry]?.durationS != null;
+  const focusDraft = focusEntry >= 0 ? effectiveDraft(v.items, v.drafts, v.block, focusEntry) : null;
+
+  // Vindo do card flutuante com "segurar para editar": já abre o editor da série em foco.
+  const params = useLocalSearchParams<{ edit?: string }>();
+  const router = useRouter();
+  const [editing, setEditing] = useState<number | null>(() => (params.edit === '1' && focusEntry >= 0 && !focusCardio ? focusEntry : null));
+  useEffect(() => {
+    if (params.edit) router.setParams({ edit: undefined });
+  }, [params.edit, router]);
   const openEdit = (j: number) => {
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
     setEditing(j);
   };
-  const resting = v.effective === 'REST';
+  const setChip = focusEntry >= 0 && !focusCardio && focusDraft && (
+    <Pressable
+      onPress={() => openEdit(focusEntry)}
+      onLongPress={() => openEdit(focusEntry)}
+      delayLongPress={300}
+      accessibilityRole="button"
+      accessibilityLabel={`Editar série ${focusEntry + 1}: ${focusDraft.reps} repetições, ${focusDraft.kg} quilos`}
+      style={({ pressed }) => [styles.row, { gap: 10, backgroundColor: colors.surfaceHigh, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: colors.primaryBorder, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+    >
+      <View style={{ backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: 10, paddingVertical: 3 }}>
+        <T v="labelMd" color={colors.onPrimary}>{resting ? 'PRÓX. ' : ''}SÉRIE {focusEntry + 1}/{sets.length}</T>
+      </View>
+      <T v="labelLg" style={{ flex: 1, fontVariant: ['tabular-nums'] }} numberOfLines={1} adjustsFontSizeToFit>
+        {focusDraft.reps} reps • {num(focusDraft.kg, focusDraft.kg % 1 ? 1 : 0)} kg
+      </T>
+      <Icon name="pencil-outline" size={18} color={colors.primary} />
+    </Pressable>
+  );
   const preparing = v.effective === 'PREPARE';
   const paused = v.isPaused;
   const pauseBtn = (
@@ -58,7 +89,7 @@ export function StrengthPlayer({ now }: { now: number }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
       <PlayerTopBar sessionMs={v.clock.sessionMs} onClose={openExit} right={<TopAction icon="chart-bar" label="Finalizar" onPress={openExit} />} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: 260, gap: space.md }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: 320, gap: space.md }} showsVerticalScrollIndicator={false}>
         <View style={styles.rowBetween}>
           <StatusBadges items={[`Exercício ${v.block + 1}/${v.items.length}`]} />
           {pr > 0 && (
@@ -94,7 +125,7 @@ export function StrengthPlayer({ now }: { now: number }) {
           <T v="labelLg" color={colors.primary}>ALVO: {sets.length} SÉRIES</T>
         </View>
         <T v="bodySm" color={colors.textMuted} style={{ marginTop: -8, paddingHorizontal: 4 }}>
-          {sets.some((x) => x.durationS != null) ? 'Cardio cronometrado: o tempo para sozinho no fim, ou toque em “Concluir cardio”' : 'Segure uma série para editar repetições e carga'}
+          {sets.some((x) => x.durationS != null) ? 'Cardio cronometrado: o tempo para sozinho no fim, ou toque em “Concluir cardio”' : 'Segure uma série (ou toque na série atual no rodapé) para editar repetições e carga'}
         </T>
 
         {sets.map((s, j) => {
@@ -177,6 +208,7 @@ export function StrengthPlayer({ now }: { now: number }) {
               </View>
             </View>
             <ProgressBar value={1 - (v.clock.remainingMs ?? 0) / restTotal} />
+            {setChip}
             <View style={[styles.row, { gap: 12 }]}>
               <IconButton icon="minus" size={56} bg={colors.surfaceHigh} label="Menos 15 segundos" onPress={() => dispatch({ type: 'ADJUST', deltaMs: -15000 })} />
               <IconButton icon="plus" size={56} bg={colors.surfaceHigh} label="Mais 15 segundos" onPress={() => dispatch({ type: 'ADJUST', deltaMs: 15000 })} />
@@ -237,6 +269,7 @@ export function StrengthPlayer({ now }: { now: number }) {
               </View>
             </View>
             <ProgressBar value={Math.min(1, v.clock.elapsedMs / 60000)} />
+            {setChip}
             <View style={[styles.row, { gap: 12 }]}>
               <PillButton label="Voltar" icon="arrow-left" variant="secondary" style={{ flex: 0.55 }} onPress={onBack} />
               {pauseBtn}
@@ -364,6 +397,20 @@ function EditSetSheet({ block, entry, total, onClose }: { block: number; entry: 
           <View style={[styles.row, { justifyContent: 'space-around' }]}>
             <Stepper label="Repetições" value={reps} min={0} onChange={setReps} />
             <Stepper label="Carga (kg)" value={kg} min={0} step={2.5} format={(x) => num(x, x % 1 ? 1 : 0)} onChange={setKg} />
+          </View>
+          {/* Atalhos de carga: ajuste rápido sem digitar */}
+          <View style={[styles.row, { gap: 8 }]}>
+            {[-5, -1, 1, 5].map((d) => (
+              <Pressable
+                key={d}
+                onPress={() => setKg((x) => Math.max(0, +(x + d).toFixed(2)))}
+                accessibilityRole="button"
+                accessibilityLabel={`${d > 0 ? 'Adicionar' : 'Remover'} ${Math.abs(d)} quilos`}
+                style={({ pressed }) => ({ flex: 1, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.surfaceHighest : colors.surfaceHigh, borderWidth: 1, borderColor: colors.borderStrong })}
+              >
+                <T v="labelLg" color={d > 0 ? colors.primary : colors.onSurface}>{d > 0 ? '+' : '−'}{Math.abs(d)} kg</T>
+              </Pressable>
+            ))}
           </View>
           {entry < total - 1 && (
             <View style={styles.rowBetween}>

@@ -21,7 +21,7 @@ const TAB_ROUTES = new Set(['/', '/atividades', '/exercicios', '/perfil']);
 /** Altura da tab bar sem o inset (ver app/(tabs)/_layout.tsx). */
 const TAB_BAR_H = 72;
 /** Espaço que o card ocupa: as telas das abas somam isto ao padding inferior quando ele está visível. */
-export const MINI_PLAYER_SPACE = 230;
+export const MINI_PLAYER_SPACE = 270;
 
 export function MiniPlayer() {
   const pathname = usePathname();
@@ -58,6 +58,10 @@ function MiniPlayerCard({ now }: { now: number }) {
   const statusColor = paused ? colors.warning : sum.status === 'REST' ? colors.success : colors.primary;
 
   const expand = () => router.push({ pathname: '/player/[sessionId]', params: { sessionId: session.id } });
+  // Segurar o card: abre o player direto no editor de reps/carga da série em foco (só musculação).
+  const focusBlock = timer.plan.slice(timer.index).find((p) => p.kind === 'ACTIVE_WORK')?.ref?.blockIndex;
+  const canEdit = !done && focusBlock != null && items[focusBlock]?.prescription.kind === 'strength' && !!sum.metrics?.some((m) => m.endsWith('reps'));
+  const editSet = () => router.push({ pathname: '/player/[sessionId]', params: { sessionId: session.id, edit: '1' } });
   const report = () => {
     const id = usePlayer.getState().finish();
     if (id) router.push({ pathname: '/relatorio/[sessionId]', params: { sessionId: id } });
@@ -107,21 +111,33 @@ function MiniPlayerCard({ now }: { now: number }) {
 
           <View style={{ height: 1, backgroundColor: colors.borderStrong }} />
 
-          <View style={{ gap: 2 }}>
-            <View style={[styles.rowBetween, { gap: 10 }]}>
-              <T v="headlineMd" numberOfLines={1} style={{ flex: 1 }}>{sum.title}</T>
-              <T v="labelMd" color={statusColor} style={{ letterSpacing: 1 }}>{LIVE_STATUS_LABEL[sum.status]}</T>
+          <Pressable
+            onPress={done ? report : expand}
+            onLongPress={canEdit ? editSet : undefined}
+            delayLongPress={400}
+            accessibilityHint={canEdit ? 'Segure para editar repetições e carga' : undefined}
+            style={{ gap: 8 }}
+          >
+            <View style={[styles.row, { gap: 10, alignItems: 'flex-start' }]}>
+              <T v="headlineMd" numberOfLines={2} style={{ flex: 1 }}>{sum.title}</T>
+              <T v="labelMd" color={statusColor} style={{ letterSpacing: 1, marginTop: 4 }}>{LIVE_STATUS_LABEL[sum.status]}</T>
             </View>
-            <View style={[styles.rowBetween, { gap: 10 }]}>
-              <T v="bodyMd" color={colors.textSubtle} numberOfLines={1} style={{ flexShrink: 1 }}>{sum.detail}</T>
-              {sum.next && (
-                <T v="bodySm" numberOfLines={1} color={colors.onSurface} style={{ maxWidth: '50%' }}>
-                  <T v="bodySm" color={colors.primary} style={{ fontWeight: '700' }}>Próximo: </T>
-                  {sum.next}
-                </T>
-              )}
-            </View>
-          </View>
+            {sum.setLabel || sum.metrics?.length ? (
+              <View style={[styles.row, { gap: 6, flexWrap: 'wrap' }]}>
+                {sum.setLabel && <Pill label={sum.setLabel} strong />}
+                {sum.metrics?.map((m) => <Pill key={m} label={m} />)}
+                {canEdit && <Icon name="pencil-outline" size={16} color={colors.textMuted} />}
+              </View>
+            ) : (
+              <T v="bodyMd" color={colors.textSubtle} numberOfLines={1}>{sum.detail}</T>
+            )}
+            {sum.next && (
+              <T v="bodySm" numberOfLines={1} color={colors.onSurface}>
+                <T v="bodySm" color={colors.primary} style={{ fontWeight: '700' }}>Próximo: </T>
+                {sum.next}
+              </T>
+            )}
+          </Pressable>
 
           {done ? (
             <CardButton kind="primary" icon="chart-bar" label="Ver relatório" onPress={report} />
@@ -129,9 +145,8 @@ function MiniPlayerCard({ now }: { now: number }) {
             <View style={[styles.row, { gap: 8 }]}>
               <CardButton
                 kind="primary"
-                flex={1.4}
                 icon={working ? 'check' : 'skip-forward'}
-                label={working ? (martial ? 'Encerrar round' : 'Concluir Série') : sum.phaseKind === 'PREPARE' ? 'Começar já' : 'Pular descanso'}
+                label={working ? (martial ? 'Encerrar' : 'Concluir') : sum.phaseKind === 'PREPARE' ? 'Começar' : 'Pular'}
                 onPress={() => dispatch(working ? { type: 'SET_DONE' } : { type: 'SKIP' })}
               />
               <CardButton kind="outline" icon={paused ? 'play' : 'pause'} label={paused ? 'Retomar' : 'Pausar'} onPress={() => dispatch({ type: paused ? 'RESUME' : 'PAUSE' })} />
@@ -176,8 +191,23 @@ function CardButton({ kind, label, icon, iconRight, onPress, flex = 1 }: {
       style={({ pressed }) => [{ flex, height: 48, borderRadius: 14, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 8, transform: [{ scale: pressed ? 0.97 : 1 }] }, box]}
     >
       {icon && ico(icon)}
-      <T v="labelLg" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>{label}</T>
+      <T v="labelLg" color={fg} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ flexShrink: 1 }}>{label}</T>
       {iconRight && ico(iconRight)}
     </Pressable>
+  );
+}
+
+/** Pílula de informação da série: não trunca; o conjunto quebra linha se faltar espaço. */
+function Pill({ label, strong }: { label: string; strong?: boolean }) {
+  return (
+    <View
+      style={{
+        paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, borderWidth: 1,
+        backgroundColor: strong ? colors.primary : colors.surfaceHigh,
+        borderColor: strong ? colors.primary : colors.borderStrong,
+      }}
+    >
+      <T v="labelMd" color={strong ? colors.onPrimary : colors.onSurface} style={{ fontVariant: ['tabular-nums'] }}>{label}</T>
+    </View>
   );
 }

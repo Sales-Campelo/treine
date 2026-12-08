@@ -197,6 +197,13 @@ class OverlayController(private val ctx: Context, private val onAction: (String)
   private lateinit var statusText: TextView
   private lateinit var detailText: TextView
   private lateinit var nextText: TextView
+  /** Linha de pílulas: série em destaque + métricas (reps, kg…). Cada pílula mostra o texto inteiro. */
+  private lateinit var pillsRow: LinearLayout
+  private lateinit var setPill: TextView
+  private val metricPills = mutableListOf<TextView>()
+  /** Segunda linha de pílulas: usada quando as métricas não cabem ao lado da série. */
+  private lateinit var pillsRow2: LinearLayout
+  private val metricPills2 = mutableListOf<TextView>()
   private lateinit var primaryBtn: LinearLayout
   private lateinit var primaryIcon: IconView
   private lateinit var primaryLabel: TextView
@@ -275,6 +282,26 @@ class OverlayController(private val ctx: Context, private val onAction: (String)
     pillStatus.text = s.status
     pillStatus.setTextColor(statusColor)
     detailText.text = s.detail
+    val label = s.setLabel
+    val hasPills = !label.isNullOrBlank() || s.metrics.isNotEmpty()
+    pillsRow.visibility = if (hasPills) View.VISIBLE else View.GONE
+    detailText.visibility = if (hasPills) View.GONE else View.VISIBLE
+    setPill.visibility = if (label.isNullOrBlank()) View.GONE else View.VISIBLE
+    setPill.text = label ?: ""
+    // Estima a largura das pílulas; se não couber numa linha, as métricas descem para a segunda.
+    val pillPx = { t: String -> setPill.paint.measureText(t) + dp(26) }
+    val needed = (if (label.isNullOrBlank()) 0f else pillPx(label)) + s.metrics.sumOf { pillPx(it).toDouble() }.toFloat()
+    val available = screenW - dp(20) - dp(12) - dp(28)
+    val wrap = needed > available
+    val shown = if (wrap) metricPills2 else metricPills
+    val hidden = if (wrap) metricPills else metricPills2
+    hidden.forEach { it.visibility = View.GONE }
+    shown.forEachIndexed { i, tv ->
+      val m = s.metrics.getOrNull(i)
+      tv.visibility = if (m.isNullOrBlank()) View.GONE else View.VISIBLE
+      tv.text = m ?: ""
+    }
+    pillsRow2.visibility = if (hasPills && wrap) View.VISIBLE else View.GONE
     val nx = s.next
     if (nx.isNullOrBlank()) {
       nextText.visibility = View.GONE
@@ -353,14 +380,28 @@ class OverlayController(private val ctx: Context, private val onAction: (String)
     setOnClickListener { onAction(id) }
   }
 
+  /** Pílula sem corte de texto (largura = conteúdo). */
+  private fun infoPill(strong: Boolean): TextView = TextView(ctx).apply {
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+    setTextColor(if (strong) C.onPrimary else C.onSurface)
+    typeface = Typeface.create("sans-serif", Typeface.BOLD)
+    fontFeatureSettings = "tnum"
+    maxLines = 1
+    includeFontPadding = false
+    gravity = Gravity.CENTER
+    background = if (strong) rounded(C.primary, 999f) else rounded(C.surfaceHigh, 999f, C.border)
+    setPadding(dp(10), dp(5), dp(10), dp(5))
+    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) }
+  }
+
   private fun actionButton(kind: String, label: String, bg: Int, border: Int, fg: Int, weight: Float, iconFirst: Boolean = true): Triple<LinearLayout, IconView, TextView> {
     val icon = IconView(ctx, kind, fg)
-    val tv = text(14f, fg, bold = true).apply { this.text = label }
+    val tv = text(13f, fg, bold = true).apply { this.text = label }
     val btn = LinearLayout(ctx).apply {
       orientation = LinearLayout.HORIZONTAL
       gravity = Gravity.CENTER
       background = rounded(bg, 14f, border)
-      setPadding(dp(8), 0, dp(8), 0)
+      setPadding(dp(6), 0, dp(6), 0)
       layoutParams = LinearLayout.LayoutParams(0, dp(46), weight).apply { marginStart = dp(4); marginEnd = dp(4) }
       val ilp = LinearLayout.LayoutParams(dp(16), dp(16))
       if (iconFirst) {
@@ -423,25 +464,33 @@ class OverlayController(private val ctx: Context, private val onAction: (String)
 
     body.addView(View(ctx).apply { setBackgroundColor(C.border) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply { topMargin = dp(12); bottomMargin = dp(10) })
 
-    // Linha 2: exercício + status
-    val row2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    titleText = text(17f, C.onSurface, bold = true)
+    // Linha 2: exercício (até 2 linhas) + status
+    val row2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP }
+    titleText = text(17f, C.onSurface, bold = true).apply { maxLines = 2 }
     statusText = text(11f, C.primary, bold = true).apply { letterSpacing = 0.08f }
     row2.addView(titleText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    row2.addView(statusText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+    row2.addView(statusText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8); topMargin = dp(3) })
     body.addView(row2)
 
-    // Linha 3: série + próximo
-    val row3 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-    detailText = text(13f, C.textSubtle)
-    nextText = text(12f, C.onSurface).apply { gravity = Gravity.END }
-    row3.addView(detailText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    row3.addView(nextText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
-    body.addView(row3, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+    // Linha 3: pílulas da série (Série 2/4 • 8 reps • 26 kg) — ou o texto de detalhe como fallback
+    pillsRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+    setPill = infoPill(strong = true)
+    pillsRow.addView(setPill)
+    repeat(3) { infoPill(strong = false).also { metricPills.add(it); pillsRow.addView(it) } }
+    body.addView(pillsRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+    pillsRow2 = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE }
+    repeat(3) { infoPill(strong = false).also { metricPills2.add(it); pillsRow2.addView(it) } }
+    body.addView(pillsRow2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+    detailText = text(13f, C.textSubtle).apply { maxLines = 2 }
+    body.addView(detailText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
 
-    // Botões
+    // Linha 4: próximo exercício, largura total (é a única que pode cortar com "…")
+    nextText = text(12f, C.onSurface)
+    body.addView(nextText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+
+    // Botões (pesos iguais, rótulos curtos)
     buttonsRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-    val (pb, pi, pl) = actionButton("check", "Concluir Série", C.primary, C.primary, C.onPrimary, 1.4f)
+    val (pb, pi, pl) = actionButton("check", "Concluir", C.primary, C.primary, C.onPrimary, 1f)
     primaryBtn = pb; primaryIcon = pi; primaryLabel = pl
     primaryBtn.setOnClickListener { state?.let { onAction(it.primaryId) } }
     val (zb, zi, zl) = actionButton("pause", "Pausar", C.primaryTint, C.primaryBorder, C.primary, 1f)
@@ -533,7 +582,7 @@ class OverlayController(private val ctx: Context, private val onAction: (String)
     ).apply {
       gravity = Gravity.TOP or Gravity.START
       x = savedX ?: dp(10)
-      y = savedY ?: (screenH - dp(360))
+      y = savedY ?: (screenH - dp(410))
     }
     params = p
     root = frame
@@ -556,7 +605,7 @@ class OverlayController(private val ctx: Context, private val onAction: (String)
     p.width = windowWidth()
     if (!value) {
       p.x = dp(10)
-      p.y = p.y.coerceIn(0, max(0, screenH - dp(330)))
+      p.y = p.y.coerceIn(0, max(0, screenH - dp(380)))
     }
     try {
       wm.updateViewLayout(v, p)

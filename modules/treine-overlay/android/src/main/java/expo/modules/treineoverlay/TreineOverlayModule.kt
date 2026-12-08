@@ -16,6 +16,10 @@ import expo.modules.kotlin.records.Record
 class OverlayState : Record {
   @Field var title: String = ""
   @Field var detail: String = ""
+  /** "Série 2/4" / "Próx. série 2/4" / "Round 3/8" — pílula em destaque. */
+  @Field var setLabel: String? = null
+  /** Métricas da série em pílulas ("8 reps", "26 kg"). Vazio = mostra `detail`. */
+  @Field var metrics: List<String> = emptyList()
   @Field var next: String? = null
   @Field var status: String = ""
   @Field var statusColor: String = "#38BDF8"
@@ -27,7 +31,7 @@ class OverlayState : Record {
   /** Valor exibido enquanto pausado (ms restantes ou decorridos). */
   @Field var frozenMs: Double = 0.0
   @Field var canAdjust: Boolean = false
-  @Field var primaryLabel: String = "Concluir Série"
+  @Field var primaryLabel: String = "Concluir"
   @Field var primaryId: String = "done"
   /** "check" | "skip" | "chart" */
   @Field var primaryIcon: String = "check"

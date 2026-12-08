@@ -4,7 +4,7 @@ import { SEED_ROUTINES } from '../../../core/catalog/seedRoutines';
 import { STRIKES } from '../../../core/catalog/martial/strikes';
 import { roundCombos } from '../../../core/domain/martialRx';
 import { MartialRx, Prescription, Stance } from '../../../core/domain/types';
-import { buildPlan, quickItemsFor } from '../../player/engine/plans';
+import { buildPlan, comboSchedule, quickItemsFor } from '../../player/engine/plans';
 import { comboViolations, generateSession } from '../generator';
 import { addCombo, copyRound, newCustomItem, normalizeMartial, removeCombo, removeRound, setCombo, setRoundCount, setStance, setStyle, setTiming, toEditable } from '../martialEdit';
 import { GUARDS, MOTIONS, poseAt, STANCE_MIRRORED } from '../strikePoses';
@@ -81,13 +81,27 @@ describe('vários combos por round', () => {
     expect(rx.stance).toBe('orthodox');
   });
 
-  it('motor: a narração alterna entre os combos do round, alinhada ao visor', () => {
+  it('motor: o tempo do round é dividido igualmente entre os combos, alinhado ao visor', () => {
     const three = addCombo(item, 0, ['1', 'OH', 'PV']);
     const round1 = buildPlan([three], 1).find((p) => p.kind === 'ACTIVE_WORK')!;
     const combos = roundCombos(rxOf(three).roundPlan![0]);
-    expect(round1.ref?.calloutCodes?.slice(0, 4)).toEqual([combos[0], combos[1], combos[2], combos[0]]);
-    const spoken = round1.cues!.map((c) => c.effects.find((e) => e.type === 'speak')).map((e) => (e && e.type === 'speak' ? e.combo : undefined));
+    const workMs = round1.durationMs!;
+    const slice = workMs / 3;
+    expect(round1.ref?.comboWindows).toEqual([0, Math.round(slice), Math.round(2 * slice)]);
+    // Cada narração fala o combo da janela em que cai; todos os combos são narrados.
+    round1.ref!.callouts!.forEach((t, k) => {
+      expect(round1.ref!.calloutCodes![k]).toEqual(combos[Math.min(2, Math.floor(t / slice))]);
+    });
+    expect(new Set(round1.ref!.calloutCodes!.map((c) => c.join())).size).toBe(3);
+    const spoken = round1.cues!.map((c) => c.effects.find((e) => e.type === 'speak')).filter(Boolean).map((e) => (e && e.type === 'speak' ? e.combo : undefined));
     expect(spoken).toEqual(round1.ref!.calloutCodes);
+  });
+
+  it('motor: 2 min com 4 combos → 30 s por combo', () => {
+    const s = comboSchedule(120, 6, 4);
+    expect(s.windows).toEqual([0, 30_000, 60_000, 90_000]);
+    s.callouts.forEach((t, k) => expect(s.comboIdx[k]).toBe(Math.floor(t / 30_000)));
+    expect([...new Set(s.comboIdx)]).toEqual([0, 1, 2, 3]);
   });
 
   it('treinos prontos e Treino dos Deuses continuam com 1 combo por round', () => {
