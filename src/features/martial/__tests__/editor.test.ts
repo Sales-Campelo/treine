@@ -120,13 +120,16 @@ describe('vários combos por round', () => {
     expect([...new Set(s.comboIdx)]).toEqual([0, 1, 2, 3]);
   });
 
-  it('repetições abreviadas nunca se sobrepõem (intervalo ≥ duração da fala)', () => {
+  it('repetições abreviadas: a próxima começa 2 s depois do fim da fala (nunca se sobrepõem)', () => {
     const long = ['1', '2', 'S1D', '4', '3B', 'S1E', '6'];
     const s = roundTimeline(180, 2, [long]);
     const reps = s.callouts.filter((_, k) => s.calloutShort[k]);
     expect(reps.length).toBeGreaterThan(1);
     const need = comboSpeechMs(long, 1, true);
-    for (let i = 1; i < reps.length; i++) expect(reps[i] - reps[i - 1]).toBeGreaterThanOrEqual(need);
+    for (let i = 1; i < reps.length; i++) expect(Math.abs(reps[i] - reps[i - 1] - (need + 2000))).toBeLessThanOrEqual(1);
+    // O intervalo configurado ("a cada X s") não dita mais o ritmo.
+    const slow = roundTimeline(180, 30, [long]).callouts.filter((_, k) => k > 0);
+    expect(slow[1] - slow[0]).toBeLessThan(30_000);
     // A 1ª repetição espera a instrução (fala completa) terminar.
     expect(reps[0]).toBeGreaterThanOrEqual(comboSpeechMs(long, 1, false, s.calloutText[0]));
     // Nada é narrado nos 10 s finais (contagem), exceto o mínimo de uma repetição por combo.

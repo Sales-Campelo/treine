@@ -2,9 +2,12 @@
  * Animação do golpe em SVG vetorial desenhado em código (sem arquivos Lottie, sem imagens):
  * um lutador atlético em vista lateral, guarda ortodoxa, paleta do app (grafite + Ice Blue).
  *
- *  - silhueta: tronco anatômico (ombros largos afunilando até a cintura, largura conforme a torção),
- *    membros cônicos com volume muscular, luvas com munhequeira, calção, cabeça de perfil com o queixo
- *    protegido e sombra dinâmica no chão;
+ *  - silhueta: tronco em V com gradiente (largura conforme a torção), membros em cápsulas cônicas,
+ *    luvas de boxe vermelhas com munhequeira e brilho especular, calção escuro, cabeça de perfil com o
+ *    queixo protegido e sombra radial no chão que segue o centro de massa;
+ *  - profundidade 2.5D: lado de trás em #1E293B atrás do tronco, lado da frente em #475569 por cima;
+ *  - foreshortening: a luva que golpeia cresce até 1.18–1.28 no pico; swoosh translúcido da guarda
+ *    até o impacto durante o ataque;
  *  - guarda parada "viva" (respiração/ginga de ~2 px) com `Animated` no driver nativo: sem custo de JS;
  *  - a cada golpe aceso no visor, o lutador executa o movimento uma vez (carga → ataque → impacto →
  *    retorno elástico; arcos nos golpes circulares; torção de ombros/quadril). O membro que golpeia
@@ -14,24 +17,29 @@
  * As poses ficam em `strikePoses.ts` (funções puras, testadas). O golpe é um laço curto de
  * requestAnimationFrame só durante o movimento (~0,5–0,8 s); fora disso não há render.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, Line, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { STRIKE_CATEGORY_LABEL, STRIKES } from '../../core/catalog/martial/strikes';
 import { colors, radius } from '../../core/theme/tokens';
 import { T } from '../../shared/components/ui';
-import { ghostPoses, GROUND_Y, hipPoints, IDLE_BOB_PX, IDLE_PERIOD_MS, impactAngle, impactIntensity, impactPoint, Limb, Pose, Pt, poseAt, shoulderPoints, STANCE_MIRRORED } from './strikePoses';
+import { ghostPoses, gloveScale, GROUND_Y, hipPoints, IDLE_BOB_PX, IDLE_PERIOD_MS, impactAngle, impactIntensity, impactPoint, Limb, Pose, Pt, poseAt, shoulderPoints, STANCE_MIRRORED, swingFade, swingPath } from './strikePoses';
 import type { Stance } from '../../core/domain/types';
 
 const ACCENT = colors.primary;
 const ACCENT_SOFT = colors.primarySoft;
-/** Pele/corpo (grafite) e contorno claro, como numa ilustração em linha. */
-const SKIN = '#243142';
-const SKIN_SHADE = '#1A2533';
+/** Profundidade 2.5D: lado da frente mais claro, lado de trás mais escuro; contorno claro de ilustração. */
+const FRONT = '#475569';
+const REAR = '#1E293B';
+const SKIN_SHADE = '#334155';
 const OUTLINE = '#A9BCCF';
-const SHORTS = '#2E3D52';
-const GLOVE = '#3A5A7A';
-const REAR_OPACITY = 0.42;
+/** Contorno do lado de trás, mais discreto. */
+const REAR_OUTLINE_OPACITY = 0.55;
+const CUFF = '#334155';
+/** Opacidade do lado de trás (o tom escuro já dá a profundidade). */
+const REAR_OPACITY = 0.85;
+/** Escala base da luva em guarda; o foreshortening multiplica no pico do golpe. */
+const GLOVE_BASE = 1.1;
 
 export function StrikeAnimation({ code, trigger, playing = true, height = 170, stance = 'orthodox' }: { code?: string; trigger: string; playing?: boolean; height?: number; stance?: Stance }) {
   const strike = code ? STRIKES[code] : undefined;
@@ -79,6 +87,7 @@ export function StrikeAnimation({ code, trigger, playing = true, height = 170, s
   const { pose, amount, motion, twist } = at;
   const ghosts = active ? ghostPoses(code, p, stance) : [];
   const hit = impactPoint(motion, pose);
+  const swing = active ? swingPath(code, p, stance) : [];
   const size = height - 34;
   const bob = (IDLE_BOB_PX * 2 * size) / 200;
 
@@ -110,6 +119,10 @@ export function StrikeAnimation({ code, trigger, playing = true, height = 170, s
           hitAngle={hit ? impactAngle(motion, pose) : undefined}
           impact={active ? impactIntensity(p) : 0}
           hitJoint={motion?.hit === 'leadElbow' || motion?.hit === 'rearElbow' || motion?.hit === 'leadKnee' || motion?.hit === 'rearKnee'}
+          swing={swing}
+          swingOpacity={swingFade(p)}
+          leadGloveScale={gloveScale(motion, 'lead', amount)}
+          rearGloveScale={gloveScale(motion, 'rear', amount)}
         />
       </Animated.View>
       <T v="labelMd" color={strike ? colors.textSubtle : colors.textMuted} numberOfLines={1} style={{ position: 'absolute', bottom: 8 }}>
@@ -150,10 +163,10 @@ export function taperedLimb(a: Pt, b: Pt, wa: number, wb: number, bulge = 0, sid
 }
 
 /** Tronco de perfil: ombros largos (conforme a torção), peitoral, cintura afunilada até o quadril. */
-function torsoPath(neck: Pt, hip: Pt, twist: number): string {
+function torsoPath(neck: Pt, hip: Pt, twist: number, facing: Pt = [1, 0]): string {
   const u = unit(sub(hip, neck)); // para baixo, ao longo do tronco
-  let fw = perp(u); // frente (+x)
-  if (fw[0] < 0) fw = [-fw[0], -fw[1]];
+  let fw = perp(u); // lado do peito: o que aponta para `facing` (de pé: +x; deitado de costas: para cima)
+  if (fw[0] * facing[0] + fw[1] * facing[1] < 0) fw = [-fw[0], -fw[1]];
   const at = (k: number, w: number): Pt => add(add(neck, u, k), fw, w);
   const L = len(sub(hip, neck));
   const t = Math.max(-1, Math.min(1, twist));
@@ -175,18 +188,51 @@ function torsoPath(neck: Pt, hip: Pt, twist: number): string {
 /** Cabeça de perfil (olhando para +x), queixo baixo protegido; desenhada em coordenadas locais. */
 const HEAD_PATH = 'M-11 -1 C-12 -11 -4 -15 3 -14 C9 -13 12 -8 12 -3 L14.5 1 L12 2.5 C12.5 6 11 9.5 7 11 L1 12.5 C-5 12.5 -10 8 -11 -1 Z';
 
-/** Luva de boxe em coordenadas locais (x = direção do antebraço): corpo, polegar e munhequeira. */
-function Glove({ at, dir, color, glow }: { at: Pt; dir: Pt; color: string; glow: boolean }) {
+/** IDs dos gradientes de um `Fighter` (únicos por instância, para dois lutadores na mesma tela). */
+type GradIds = { glow: string; torso: string; shorts: string; gloveLead: string; gloveRear: string; shadow: string; trail: string };
+const url = (id: string) => `url(#${id})`;
+
+/**
+ * Luva de boxe em coordenadas locais (x = direção do antebraço): munhequeira, corpo com gradiente,
+ * polegar, costura e brilho especular. `hot` acende o contorno em Ice Blue; `scale` é o foreshortening.
+ */
+function Glove({ at, dir, fill, hot, glow, scale = 1, shine = 0.28, glowId }: { at: Pt; dir: Pt; fill: string; hot: boolean; glow: boolean; scale?: number; shine?: number; glowId?: string }) {
   const a = deg(Math.atan2(dir[1], dir[0]));
+  const stroke = hot ? ACCENT_SOFT : OUTLINE;
   return (
-    <G transform={`translate(${at[0].toFixed(1)},${at[1].toFixed(1)}) rotate(${a.toFixed(1)}) scale(1.22)`}>
-      {glow && <Circle cx={2} cy={0} r={15} fill="url(#glow)" />}
-      <Rect x={-11} y={-5.5} width={7} height={11} rx={2} fill={SKIN_SHADE} stroke={OUTLINE} strokeWidth={1.2} />
-      <Path d="M-5 -7.5 C2 -10.5 10 -9 11 -2 C12 5 7 9 0 9 C-4 9 -6 6 -6 2 Z" fill={color} stroke={glow ? ACCENT_SOFT : OUTLINE} strokeWidth={1.4} />
-      <Path d="M-3 -6 C1 -8.5 5 -7 4.5 -3.5 C3 -2 -1 -2.5 -3 -6 Z" fill={color} stroke={glow ? ACCENT_SOFT : OUTLINE} strokeWidth={1} opacity={0.9} />
-      <Path d="M2 1 C4 3 7 3 8.5 1" stroke={glow ? ACCENT_SOFT : OUTLINE} strokeWidth={1} fill="none" opacity={0.7} />
+    <G transform={`translate(${at[0].toFixed(1)},${at[1].toFixed(1)}) rotate(${a.toFixed(1)}) scale(${(GLOVE_BASE * scale).toFixed(3)})`}>
+      {glow && glowId && <Circle cx={2} cy={0} r={15} fill={url(glowId)} />}
+      <Rect x={-11} y={-5.5} width={7} height={11} rx={2} fill={CUFF} stroke={stroke} strokeWidth={1.2} />
+      <Path d="M-11 -1.5 h7 M-11 1.5 h7" stroke={stroke} strokeWidth={0.7} opacity={0.45} />
+      <Path d="M-5 -7.5 C2 -10.5 10 -9 11 -2 C12 5 7 9 0 9 C-4 9 -6 6 -6 2 Z" fill={fill} stroke={stroke} strokeWidth={1.4} />
+      <Path d="M-3 -6 C1 -8.5 5 -7 4.5 -3.5 C3 -2 -1 -2.5 -3 -6 Z" fill={fill} stroke={stroke} strokeWidth={1} opacity={0.9} />
+      <Path d="M2 1 C4 3 7 3 8.5 1" stroke={stroke} strokeWidth={1} fill="none" opacity={0.7} />
+      {shine > 0 && <Ellipse cx={5} cy={-5} rx={4.2} ry={1.7} fill="#FFFFFF" opacity={shine} transform="rotate(-12 5 -5)" />}
     </G>
   );
+}
+
+/**
+ * Swoosh (motion trail): fita fechada ao longo dos pontos, fina na guarda e larga no impacto.
+ * Uma `Path` só, com normais por segmento.
+ */
+function ribbonPath(pts: Pt[], w0: number, w1: number): string {
+  const n = pts.length;
+  const left: Pt[] = [];
+  const right: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const nn = perp(unit(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])));
+    const w = (w0 + ((w1 - w0) * i) / (n - 1)) / 2;
+    left.push(add(pts[i], nn, w));
+    right.push(add(pts[i], nn, -w));
+  }
+  const tip = add(pts[n - 1], unit(sub(pts[n - 1], pts[n - 2])), w1 * 0.45);
+  return `M${left.map(f).join(' L')} Q${f(tip)} ${f(right[n - 1])} L${[...right].reverse().map(f).join(' L')} Z`;
+}
+
+/** Mão sem luva (demonstração de calistenia): punho curto na direção do antebraço. */
+function Hand({ at, dir, fill, stroke }: { at: Pt; dir: Pt; fill: string; stroke: string }) {
+  return <Path d={taperedLimb(at, add(at, unit(dir), 5), 6.5, 5.5)} fill={fill} stroke={stroke} strokeWidth={1.2} />;
 }
 
 /** Pé: forma curta perpendicular à canela, apontando para a frente. */
@@ -200,9 +246,10 @@ function Foot({ knee, foot, fill, stroke }: { knee: Pt; foot: Pt; fill: string; 
 }
 
 /** Membro de 3 pontos (ombro/quadril → cotovelo/joelho → mão/pé) com volume muscular. */
-function LimbShape({ root, joint, end, w, hot, amount, flip }: { root: Pt; joint: Pt; end: Pt; w: [number, number, number]; hot: boolean; amount: number; flip?: boolean }) {
-  const fill = hot ? ACCENT : SKIN;
+function LimbShape({ root, joint, end, w, hot, amount, flip, tone = FRONT, outlineOpacity = 1 }: { root: Pt; joint: Pt; end: Pt; w: [number, number, number]; hot: boolean; amount: number; flip?: boolean; tone?: string; outlineOpacity?: number }) {
+  const fill = hot ? ACCENT : tone;
   const stroke = hot ? ACCENT_SOFT : OUTLINE;
+  const so = hot ? 1 : outlineOpacity;
   const upper = taperedLimb(root, joint, w[0], w[1], 1.6, flip ? -1 : 1);
   const lower = taperedLimb(joint, end, w[1], w[2], 1.2, flip ? 1 : -1);
   return (
@@ -213,8 +260,8 @@ function LimbShape({ root, joint, end, w, hot, amount, flip }: { root: Pt; joint
           <Path d={lower} stroke={ACCENT} strokeWidth={7} strokeLinejoin="round" fill={ACCENT} />
         </G>
       )}
-      <Path d={upper} fill={fill} stroke={stroke} strokeWidth={1.4} strokeLinejoin="round" />
-      <Path d={lower} fill={fill} stroke={stroke} strokeWidth={1.4} strokeLinejoin="round" />
+      <Path d={upper} fill={fill} stroke={stroke} strokeOpacity={so} strokeWidth={1.4} strokeLinejoin="round" />
+      <Path d={lower} fill={fill} stroke={stroke} strokeOpacity={so} strokeWidth={1.4} strokeLinejoin="round" />
     </G>
   );
 }
@@ -243,7 +290,7 @@ function GhostLimb({ pose, limb, twist, hitJoint, opacity }: { pose: Pose; limb:
     body = hitJoint ? seg(root, elbow, 9, 7) : (
       <>
         {seg(elbow, hand, 7, 5.5)}
-        <Glove at={hand} dir={sub(hand, elbow)} color={ACCENT} glow={false} />
+        <Glove at={hand} dir={sub(hand, elbow)} fill={ACCENT} hot glow={false} shine={0} />
       </>
     );
   } else if (limb === 'leadLeg' || limb === 'rearLeg') {
@@ -271,6 +318,7 @@ function trailEnd(d: string): { end: Pt; dir: Pt } | undefined {
 /** Desenho do lutador numa pose (viewBox 200×200, chão em y = 186). */
 export function Fighter({
   pose, limb, amount = 0, trail, hit, size = 120, mirrored = false, twist = 0, ghosts = [], hitAngle, impact: impactProp, hitJoint = false,
+  swing = [], swingOpacity = 1, leadGloveScale = 1, rearGloveScale = 1, gear = 'boxing', chest = [1, 0], scenery,
 }: {
   pose: Pose; limb?: Limb; amount?: number; trail?: string; hit?: Pt; size?: number; mirrored?: boolean;
   /** Torção de ombros/quadril (−1..1) no instante atual. */
@@ -283,7 +331,25 @@ export function Fighter({
   impact?: number;
   /** O impacto é na articulação (cotovelada/joelhada): o fantasma é o braço/coxa. */
   hitJoint?: boolean;
+  /** Motion trail: pontos da guarda até a extremidade que golpeia (vazio = sem swoosh). */
+  swing?: Pt[];
+  /** Opacidade do swoosh (0..1): apaga durante a sustentação. */
+  swingOpacity?: number;
+  /** Foreshortening das luvas (1 = guarda; 1.18–1.28 no pico do golpe). */
+  leadGloveScale?: number;
+  rearGloveScale?: number;
+  /** `none`: sem luvas (mão simples) e cabeça seguindo o pescoço por inteiro (poses invertidas/deitadas). */
+  gear?: 'boxing' | 'none';
+  /** Para onde o peito aponta (de pé: +x; deitado de costas: para cima; prancha: para baixo). */
+  chest?: Pt;
+  /** Aparelho (barra, paralelas, banco, parede) desenhado atrás do corpo. */
+  scenery?: React.ReactNode;
 }) {
+  const boxing = gear === 'boxing';
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ids: GradIds = {
+    glow: `glow${uid}`, torso: `torso${uid}`, shorts: `shorts${uid}`, gloveLead: `gloveL${uid}`, gloveRear: `gloveR${uid}`, shadow: `shadow${uid}`, trail: `trail${uid}`,
+  };
   // Footwork (`legs`) acende as duas pernas.
   const hot = (l: Limb) => amount > 0.08 && (limb === l || (limb === 'legs' && (l === 'leadLeg' || l === 'rearLeg')));
   const sh = shoulderPoints(pose, twist);
@@ -299,24 +365,59 @@ export function Fighter({
   const shadowK = Math.max(0.45, 1 - 0.3 * Math.min(1, highest / 120) - 0.5 * Math.min(1, lowest / 20));
 
   const head = pose.head;
-  const headTilt = deg(Math.atan2(head[0] - pose.neck[0], pose.neck[1] - head[1])) * 0.6;
+  const headTilt = deg(Math.atan2(head[0] - pose.neck[0], pose.neck[1] - head[1])) * (boxing ? 0.6 : 1);
+  // Calção e cós alinhados ao tronco (de pé, quase vertical; na prancha, deitado).
+  const down = unit(sub(pose.hip, pose.neck));
+  const side = perp(down);
+  const front: Pt = side[0] * chest[0] + side[1] * chest[1] < 0 ? [-side[0], -side[1]] : side;
   const rearArmHot = hot('rearArm');
   const rearLegHot = hot('rearLeg');
   const end = trail ? trailEnd(trail) : undefined;
+  // Centro de massa no chão: quadril com peso, puxado para o meio dos pés.
+  const comX = 0.5 * pose.hip[0] + 0.25 * (pose.leadFoot[0] + pose.rearFoot[0]);
+  const showSwing = swing.length >= 2 && swingOpacity > 0 && amount > 0.05;
+  const swingStart = swing[0];
+  const swingEnd = swing[swing.length - 1];
 
   return (
     <Svg width={size} height={size} viewBox="0 0 200 200">
       <Defs>
-        <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <RadialGradient id={ids.glow} cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={ACCENT} stopOpacity={0.75} />
           <Stop offset="1" stopColor={ACCENT} stopOpacity={0} />
         </RadialGradient>
+        <LinearGradient id={ids.torso} x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0" stopColor={FRONT} />
+          <Stop offset="1" stopColor={REAR} />
+        </LinearGradient>
+        <LinearGradient id={ids.shorts} x1="0%" y1="0%" x2="0%" y2="100%">
+          <Stop offset="0" stopColor="#0F172A" />
+          <Stop offset="1" stopColor="#020617" />
+        </LinearGradient>
+        <LinearGradient id={ids.gloveLead} x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0" stopColor="#EF4444" />
+          <Stop offset="1" stopColor="#B91C1C" />
+        </LinearGradient>
+        <LinearGradient id={ids.gloveRear} x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0" stopColor="#B91C1C" />
+          <Stop offset="1" stopColor="#7F1D1D" />
+        </LinearGradient>
+        <RadialGradient id={ids.shadow} cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor="#000000" stopOpacity={0.7} />
+          <Stop offset="1" stopColor="#000000" stopOpacity={0} />
+        </RadialGradient>
+        {showSwing && (
+          <LinearGradient id={ids.trail} gradientUnits="userSpaceOnUse" x1={swingStart[0]} y1={swingStart[1]} x2={swingEnd[0]} y2={swingEnd[1]}>
+            <Stop offset="0" stopColor={ACCENT} stopOpacity={0} />
+            <Stop offset="1" stopColor={ACCENT} stopOpacity={0.35} />
+          </LinearGradient>
+        )}
       </Defs>
       {/* Canhota: o mesmo lutador espelhado (mão/pé direitos à frente). */}
       <G transform={mirrored ? 'translate(200,0) scale(-1,1)' : undefined}>
-        {/* sombra dinâmica no chão */}
-        <Ellipse cx={pose.hip[0] + 2} cy={GROUND_Y + 3} rx={50 * shadowK} ry={5.5 * shadowK} fill="#000000" opacity={0.55 * shadowK} />
-        <Ellipse cx={pose.hip[0] + 2} cy={GROUND_Y + 3} rx={58 * shadowK} ry={6.5 * shadowK} fill={ACCENT} opacity={0.05} />
+        {/* sombra radial no chão, segue o centro de massa e encolhe com o pé no ar */}
+        <Ellipse cx={comX} cy={GROUND_Y + 3} rx={58 * shadowK} ry={7 * shadowK} fill={url(ids.shadow)} opacity={shadowK} />
+        {scenery}
 
         {/* trajetória tracejada com seta */}
         {trail && amount > 0.05 && (
@@ -333,37 +434,52 @@ export function Fighter({
 
         {/* lado de TRÁS (mais apagado) */}
         <G opacity={rearLegHot ? 1 : REAR_OPACITY}>
-          <LimbShape root={hp.rear} joint={pose.rearKnee} end={pose.rearFoot} w={[13, 9, 6]} hot={rearLegHot} amount={amount} flip />
-          <Foot knee={pose.rearKnee} foot={pose.rearFoot} fill={rearLegHot ? ACCENT : SKIN} stroke={rearLegHot ? ACCENT_SOFT : OUTLINE} />
-          <Path d={shortsLeg(hp.rear, pose.rearKnee)} fill={SHORTS} stroke={OUTLINE} strokeWidth={1.2} />
+          <LimbShape root={hp.rear} joint={pose.rearKnee} end={pose.rearFoot} w={[13, 9, 6]} hot={rearLegHot} amount={amount} flip tone={REAR} outlineOpacity={REAR_OUTLINE_OPACITY} />
+          <Foot knee={pose.rearKnee} foot={pose.rearFoot} fill={rearLegHot ? ACCENT : REAR} stroke={rearLegHot ? ACCENT_SOFT : OUTLINE} />
+          <Path d={shortsLeg(hp.rear, pose.rearKnee)} fill={url(ids.shorts)} stroke={OUTLINE} strokeOpacity={REAR_OUTLINE_OPACITY} strokeWidth={1.2} />
         </G>
         <G opacity={rearArmHot ? 1 : REAR_OPACITY}>
-          <LimbShape root={sh.rear} joint={pose.rearElbow} end={pose.rearHand} w={[9, 7, 5.5]} hot={rearArmHot} amount={amount} />
-          <Glove at={pose.rearHand} dir={sub(pose.rearHand, pose.rearElbow)} color={rearArmHot ? ACCENT : GLOVE} glow={rearArmHot && impact > 0} />
+          <LimbShape root={sh.rear} joint={pose.rearElbow} end={pose.rearHand} w={[9, 7, 5.5]} hot={rearArmHot} amount={amount} tone={REAR} outlineOpacity={REAR_OUTLINE_OPACITY} />
+          {boxing ? (
+            <Glove
+              at={pose.rearHand} dir={sub(pose.rearHand, pose.rearElbow)} fill={url(rearArmHot ? ids.gloveLead : ids.gloveRear)}
+              hot={rearArmHot} glow={rearArmHot && impact > 0} glowId={ids.glow} scale={rearGloveScale} shine={rearArmHot ? 0.28 : 0.12}
+            />
+          ) : <Hand at={pose.rearHand} dir={sub(pose.rearHand, pose.rearElbow)} fill={REAR} stroke={OUTLINE} />}
         </G>
 
-        {/* tronco, calção e cabeça */}
+        {/* tronco em V (gradiente), calção e cabeça */}
         <Path d={taperedLimb(pose.neck, add(pose.neck, sub(head, pose.neck), 0.55), 9, 8)} fill={SKIN_SHADE} stroke={OUTLINE} strokeWidth={1.2} />
-        <Path d={torsoPath(pose.neck, pose.hip, twist)} fill={hot('body') ? ACCENT : SKIN} stroke={hot('body') ? ACCENT_SOFT : OUTLINE} strokeWidth={1.5} strokeLinejoin="round" />
+        <Path d={torsoPath(pose.neck, pose.hip, twist, chest)} fill={hot('body') ? ACCENT : url(ids.torso)} stroke={hot('body') ? ACCENT_SOFT : OUTLINE} strokeWidth={1.5} strokeLinejoin="round" />
         <Path
-          d={`M${f(add(pose.neck, unit(sub(pose.hip, pose.neck)), 20))} Q${f(add(add(pose.neck, sub(pose.hip, pose.neck), 0.6), [6, 0]))} ${f(add(pose.hip, [4, -8]))}`}
+          d={`M${f(add(pose.neck, unit(sub(pose.hip, pose.neck)), 20))} Q${f(add(add(pose.neck, sub(pose.hip, pose.neck), 0.6), front, 6))} ${f(add(add(pose.hip, front, 4), down, -8))}`}
           stroke={OUTLINE} strokeWidth={0.9} fill="none" opacity={0.35}
         />
         {/* calção: corpo + cós */}
-        <Path d={taperedLimb(add(pose.hip, [0, -9]), add(pose.hip, [0, 7]), 25, 23)} fill={SHORTS} stroke={OUTLINE} strokeWidth={1.2} />
-        <Path d={taperedLimb(add(pose.hip, [-11, -8]), add(pose.hip, [11, -8]), 5, 5)} fill={SKIN_SHADE} stroke={OUTLINE} strokeWidth={1.2} />
+        <Path d={taperedLimb(add(pose.hip, down, -9), add(pose.hip, down, 7), 25, 23)} fill={url(ids.shorts)} stroke={OUTLINE} strokeWidth={1.2} />
+        <Path d={taperedLimb(add(add(pose.hip, down, -8), side, -11), add(add(pose.hip, down, -8), side, 11), 5, 5)} fill={SKIN_SHADE} stroke={OUTLINE} strokeWidth={1.2} />
         <G transform={`translate(${head[0].toFixed(1)},${head[1].toFixed(1)}) rotate(${headTilt.toFixed(1)})`}>
-          <Path d={HEAD_PATH} fill={hot('body') ? ACCENT : SKIN} stroke={hot('body') ? ACCENT_SOFT : OUTLINE} strokeWidth={1.5} strokeLinejoin="round" />
+          <Path d={HEAD_PATH} fill={hot('body') ? ACCENT : FRONT} stroke={hot('body') ? ACCENT_SOFT : OUTLINE} strokeWidth={1.5} strokeLinejoin="round" />
+          {!hot('body') && <Ellipse cx={-2} cy={-7} rx={6.5} ry={4} fill="#94A3B8" opacity={0.18} />}
           <Ellipse cx={-2.5} cy={0.5} rx={2.4} ry={3.2} fill="none" stroke={OUTLINE} strokeWidth={1} opacity={0.7} />
           <Path d="M5 -4 h5" stroke={OUTLINE} strokeWidth={1.6} strokeLinecap="round" />
         </G>
 
         {/* lado da BASE (frente) */}
         <LimbShape root={hp.lead} joint={pose.leadKnee} end={pose.leadFoot} w={[13.5, 9.5, 6]} hot={hot('leadLeg')} amount={amount} flip />
-        <Foot knee={pose.leadKnee} foot={pose.leadFoot} fill={hot('leadLeg') ? ACCENT : SKIN} stroke={hot('leadLeg') ? ACCENT_SOFT : OUTLINE} />
-        <Path d={shortsLeg(hp.lead, pose.leadKnee)} fill={SHORTS} stroke={OUTLINE} strokeWidth={1.2} />
+        <Foot knee={pose.leadKnee} foot={pose.leadFoot} fill={hot('leadLeg') ? ACCENT : FRONT} stroke={hot('leadLeg') ? ACCENT_SOFT : OUTLINE} />
+        <Path d={shortsLeg(hp.lead, pose.leadKnee)} fill={url(ids.shorts)} stroke={OUTLINE} strokeWidth={1.2} />
+
+        {/* swoosh: arco de trajetória da guarda até o impacto (por trás do braço da frente) */}
+        {showSwing && <Path d={ribbonPath(swing, 1, 9)} fill={url(ids.trail)} opacity={swingOpacity} />}
+
         <LimbShape root={sh.lead} joint={pose.leadElbow} end={pose.leadHand} w={[9.5, 7.5, 5.5]} hot={hot('leadArm')} amount={amount} />
-        <Glove at={pose.leadHand} dir={sub(pose.leadHand, pose.leadElbow)} color={hot('leadArm') ? ACCENT : GLOVE} glow={hot('leadArm') && impact > 0} />
+        {boxing ? (
+          <Glove
+            at={pose.leadHand} dir={sub(pose.leadHand, pose.leadElbow)} fill={url(ids.gloveLead)}
+            hot={hot('leadArm')} glow={hot('leadArm') && impact > 0} glowId={ids.glow} scale={leadGloveScale}
+          />
+        ) : <Hand at={pose.leadHand} dir={sub(pose.leadHand, pose.leadElbow)} fill={FRONT} stroke={OUTLINE} />}
 
         {/* rastro de velocidade: cópias fantasma da luva/pé no pico de aceleração */}
         {limb && ghosts.slice(0, GHOST_OPACITY.length).map((g, i) => (
@@ -373,7 +489,7 @@ export function Fighter({
         {/* impacto orientado pela direção do golpe */}
         {hit && impact > 0 && (
           <G opacity={impact}>
-            <Circle cx={hit[0] + dir[0] * 6} cy={hit[1] + dir[1] * 6} r={18} fill="url(#glow)" />
+            <Circle cx={hit[0] + dir[0] * 6} cy={hit[1] + dir[1] * 6} r={18} fill={url(ids.glow)} />
             <Path
               d={`M${f(add(add(hit, dir, 9), perp(dir), -(9 + 6 * impact)))} Q${f(add(hit, dir, 16 + 4 * impact))} ${f(add(add(hit, dir, 9), perp(dir), 9 + 6 * impact))}`}
               stroke={ACCENT} strokeWidth={2.5} fill="none" strokeLinecap="round"

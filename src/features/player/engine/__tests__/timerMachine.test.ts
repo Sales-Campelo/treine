@@ -1,5 +1,6 @@
 import { clock, createTimer, PhaseSpec, transition, TimerState, TimerEvent, Effect } from '../timerMachine';
-import { buildMartialPlan, buildStrengthPlan, buildCalisthenicsPlan, buildPlan, PREPARE_S } from '../plans';
+import { buildMartialPlan, buildStrengthPlan, buildCalisthenicsPlan, buildPlan, PREPARE_S, REPEAT_GAP_MS } from '../plans';
+import { comboSpeechMs } from '../../../martial/callout';
 import { SEED_ROUTINES } from '../../../../core/catalog/seedRoutines';
 
 const run = (s: TimerState, ...events: TimerEvent[]) => {
@@ -46,7 +47,14 @@ describe('timerMachine — artes marciais (ciclo automático)', () => {
     expect(s.completed).toEqual([expect.objectContaining({ kind: 'ACTIVE_WORK', reason: 'timeout', elapsedMs: 190_000 })]);
   });
 
-  it('instrução completa de 10 s no gongo e depois repetições abreviadas a cada calloutEveryS', () => {
+  it('TICK sem fase vencida nem cue mantém a mesma referência de estado (sem re-render/persist)', () => {
+    const { s } = run(createTimer(plan), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 1_000 });
+    const t = transition(s, { type: 'TICK', now: T0 + 1_200 });
+    expect(t.state).toBe(s);
+    expect(t.effects).toEqual([]);
+  });
+
+  it('instrução completa de 10 s no gongo e depois repetições abreviadas 2 s após cada fala', () => {
     let { s, effects } = run(createTimer(plan), { type: 'START', now: T0 }, { type: 'TICK', now: T0 + 10_000 });
     expect(effects).toContainEqual({ type: 'speak', text: 'Round 1! Combo:', combo: ['1', '1', '2'] }); // c_11_2 = ["1","1","2"]
     ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 9_000 }));
@@ -54,9 +62,12 @@ describe('timerMachine — artes marciais (ciclo automático)', () => {
     ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 10_000 }));
     expect(effects).toContainEqual({ type: 'speak', text: '', combo: ['1', '1', '2'], short: true });
     expect(effects).toContainEqual({ type: 'sound', sound: 'beep' }); // fim da instrução: começa o tempo do combo
-    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 10_000 + 6_000 }));
+    const reps = plan[1].ref!.callouts!.filter((_, k) => plan[1].ref!.calloutShort![k]);
+    const gap = reps[1] - reps[0];
+    expect(Math.abs(gap - (comboSpeechMs(['1', '1', '2'], 1, true) + REPEAT_GAP_MS))).toBeLessThanOrEqual(1);
+    ({ s, effects } = run(s, { type: 'TICK', now: T0 + 10_000 + reps[1] - 300 }));
     expect(effects).toHaveLength(0);
-    ({ effects } = run(s, { type: 'TICK', now: T0 + 10_000 + 10_000 + 12_000 }));
+    ({ effects } = run(s, { type: 'TICK', now: T0 + 10_000 + reps[1] }));
     expect(effects.filter((e) => e.type === 'speak')).toHaveLength(1);
   });
 

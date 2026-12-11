@@ -1,4 +1,4 @@
-import { decimalsOf, editableText, parseNumberInput } from '../numberInput';
+import { decimalsOf, editableText, liveValue, parseNumberInput } from '../numberInput';
 import { FIT_ONE_LINE_FROM, scaleFont, scaleTextStyle, type } from '../../theme/tokens';
 
 describe('digitação direta nos seletores numéricos', () => {
@@ -32,6 +32,18 @@ describe('digitação direta nos seletores numéricos', () => {
     expect(editableText(72.5, 1)).toBe('72,5');
     expect(editableText(80, 1)).toBe('80');
     expect(editableText(NaN, 1)).toBe('');
+  });
+});
+
+describe('carga digitada aplica ao digitar (sem OK/blur)', () => {
+  const kg = { min: 0, max: 500, decimals: 1 };
+  it('número válido e diferente vira o novo valor; vazio/igual/inválido mantém', () => {
+    expect(liveValue('82,5', 80, kg)).toBe(82.5);
+    expect(liveValue('8,', 80, kg)).toBe(8);
+    expect(liveValue('', 80, kg)).toBeNull();
+    expect(liveValue('abc', 80, kg)).toBeNull();
+    expect(liveValue('80', 80, kg)).toBeNull();
+    expect(liveValue('900', 80, kg)).toBe(500);
   });
 });
 

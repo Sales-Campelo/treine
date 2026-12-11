@@ -10,7 +10,7 @@ import { ProgressRing } from '../../../shared/components/charts';
 import { Icon, IconButton, PillButton, Segmented, Stepper, T, styles } from '../../../shared/components/ui';
 import { draftKey, effectiveDraft, usePlayer } from '../playerStore';
 import { ExerciseAnimation, ExerciseThumb } from '../../../shared/components/ExerciseAnimation';
-import { BottomDock, HowTo, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useBackPress, useExitFlow, usePlayerView } from './common';
+import { BottomDock, ExercisesButton, HowTo, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useBackPress, useExitFlow, usePlayerView } from './common';
 
 const levelName = (l: number) => (l <= 2 ? LEVEL_LABEL.beginner : l <= 3 ? LEVEL_LABEL.intermediate : LEVEL_LABEL.advanced);
 
@@ -85,6 +85,7 @@ export function CalisthenicsPlayer({ now }: { now: number }) {
               ? ['Circuito', `Volta ${cref.circuitRound}/${cref.circuitRounds}`, `Exercício ${(cref.circuitPos ?? 0) + 1}/${cref.circuitSize}`]
               : [`Exercício ${v.block + 1} de ${v.items.length}`, routineName]
           }
+          extra={<ExercisesButton current={v.block} />}
         />
 
         <View style={[styles.rowBetween, { alignItems: 'flex-start' }]}>

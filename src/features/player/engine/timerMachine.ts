@@ -273,7 +273,10 @@ export function transition(prev: TimerState, ev: TimerEvent): Transition {
     }
     case 'TICK': {
       if (!isRunning(s)) return { state: prev, effects };
+      const base = s;
       s = catchUp(s, ev.now, effects);
+      // Nada venceu nem disparou: mantém a mesma referência (sem set/persist/subscribers a cada tick).
+      if (s === base && effects.length === 0 && prev.completed.length === 0) return { state: prev, effects };
       break;
     }
     case 'PAUSE': {

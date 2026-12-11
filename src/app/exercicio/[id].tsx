@@ -11,6 +11,7 @@ import { quickItemsFor } from '../../features/player/engine/plans';
 import { useStartWorkout } from '../../features/workouts/useStartWorkout';
 import { AnatomyBody } from '../../shared/components/AnatomyBody';
 import { ExerciseAnimation } from '../../shared/components/ExerciseAnimation';
+import { hasDemo } from '../../features/exercise/MovementDemo';
 import { HowTo } from '../../features/player/views/common';
 import { EmptyState, Screen, StackHeader } from '../../shared/components/Screen';
 import { Badge, Card, Icon, MODALITY_ICON, PillButton, StatTile, T, styles } from '../../shared/components/ui';
@@ -44,7 +45,7 @@ export default function ExerciseDetail() {
 
   return (
     <Screen tabBar={false} header={<StackHeader title={ex.name} kicker={MODALITY_LABEL[ex.modality].toUpperCase()} />}>
-      {ex.media && <ExerciseAnimation exercise={ex} height={230} style={{ marginTop: space.sm }} />}
+      {hasDemo(ex) && <ExerciseAnimation exercise={ex} height={230} style={{ marginTop: space.sm }} />}
 
       <View style={[styles.row, { gap: 6, flexWrap: 'wrap', marginVertical: space.md }]}>
         {ex.catalogNo != null && <Badge label={`Nº ${ex.catalogNo}`} tone="solid" />}

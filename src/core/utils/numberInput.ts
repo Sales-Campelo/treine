@@ -20,6 +20,16 @@ export function parseNumberInput(text: string, { min = 0, max = Infinity, decima
   return Math.min(max, Math.max(min, rounded));
 }
 
+/**
+ * Valor a aplicar enquanto o usuário digita (sem esperar OK/sair do campo): o número digitado, se
+ * for válido e diferente do atual; senão `null` (mantém o valor). Teclados numéricos do iOS não têm
+ * tecla de confirmar, e um "Salvar" logo após digitar precisa já ver o número novo.
+ */
+export function liveValue(text: string, value: number, rules: NumberInputRules = {}): number | null {
+  const n = parseNumberInput(text, rules);
+  return n != null && n !== value ? n : null;
+}
+
 /** Casas decimais implícitas no passo do seletor (2.5 → 1; 0.1 → 1; 15 → 0). */
 export const decimalsOf = (step: number) => (String(step).split('.')[1] ?? '').length;
 

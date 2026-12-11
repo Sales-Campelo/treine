@@ -61,7 +61,6 @@ export function MartialRoundsEditor({ item, onChange }: { item: RoutineItem; onC
         <Stepper compact label="Rounds" value={plan.length} min={1} max={30} onChange={(n) => onChange(setRoundCount(item, n))} />
         <Stepper compact label="Min/round" value={(r0?.workS ?? 180) / 60} min={0.5} max={10} step={0.5} onChange={(m) => onChange(setTiming(item, { workS: Math.round(m * 60) }))} />
         <Stepper compact label="Descanso" value={r0?.restS ?? 60} min={0} max={300} step={15} format={(v) => `${v}s`} onChange={(v) => onChange(setTiming(item, { restS: v }))} />
-        <Stepper compact label="Narração" value={r0?.calloutEveryS ?? 6} min={3} max={30} format={(v) => `${v}s`} onChange={(v) => onChange(setTiming(item, { calloutEveryS: v }))} />
       </View>
 
       {plan.map((round, ri) => {
@@ -71,7 +70,7 @@ export function MartialRoundsEditor({ item, onChange }: { item: RoutineItem; onC
             <View style={styles.rowBetween}>
               <View>
                 <T v="labelLg" color={colors.primary}>ROUND {ri + 1}</T>
-                <T v="bodySm" color={colors.textMuted}>{combos.length === 1 ? `1 combo • narrado a cada ${round.calloutEveryS}s` : `${combos.length} combos • a voz alterna a cada ${round.calloutEveryS}s`}</T>
+                <T v="bodySm" color={colors.textMuted}>{combos.length === 1 ? '1 combo • repete 2 s após a fala' : `${combos.length} combos • cada um repete 2 s após a fala`}</T>
               </View>
               <View style={[styles.row, { gap: 6 }]}>
                 <IconButton icon="content-copy" size={34} bg={colors.surfaceHigh} label={`Copiar round ${ri + 1}`} onPress={() => onChange(copyRound(item, ri))} />

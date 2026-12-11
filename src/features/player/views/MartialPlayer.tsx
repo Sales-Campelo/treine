@@ -64,8 +64,6 @@ export function MartialPlayer({ now }: { now: number }) {
   const round = ref?.round ?? 1;
   const roundsDone = v.session?.entries.filter((e) => e.blockIndex === v.block).length ?? 0;
   const callouts = ref?.callouts ?? [];
-  const repeats = callouts.filter((_, i) => ref?.calloutShort?.[i]);
-  const everyS = repeats.length > 1 ? Math.round((repeats[1] - repeats[0]) / 1000) : rx?.calloutEveryS ?? 0;
 
   const hl = inRound ? strikeHighlight(callouts, codes, v.clock.elapsedMs, prefs.ttsRate, ref?.calloutShort, ref?.calloutText) : { index: -1, calls: 0 };
   const animCode = codes ? codes[hl.index >= 0 ? hl.index : 0] : undefined;
@@ -154,7 +152,7 @@ export function MartialPlayer({ now }: { now: number }) {
           </MiniStat>
           <MiniStat label="Narração">
             <Icon name={prefs.tts ? 'account-voice' : 'microphone-off'} size={26} color={prefs.tts ? colors.primary : colors.textMuted} />
-            <T v="bodySm" color={colors.textSubtle}>{prefs.tts ? `a cada ${everyS}s` : 'só visual'}</T>
+            <T v="bodySm" color={colors.textSubtle}>{prefs.tts ? '2 s após a fala' : 'só visual'}</T>
           </MiniStat>
           <MiniStat label="Golpes">
             <T v="headlineLg" color={colors.primary}>{codes?.length ?? 0}</T>

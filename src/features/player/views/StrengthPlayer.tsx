@@ -12,7 +12,7 @@ import { mmss, mmssCeil, num } from '../../../core/utils/format';
 import { ExerciseAnimation } from '../../../shared/components/ExerciseAnimation';
 import { Badge, Icon, IconButton, PillButton, Stepper, T, Toggle, styles } from '../../../shared/components/ui';
 import { draftKey, effectiveDraft, usePlayer } from '../playerStore';
-import { BottomDock, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useBackPress, useExitFlow, usePlayerView } from './common';
+import { BottomDock, ExercisesButton, muscleList, PlayerTopBar, StatusBadges, TipCard, TopAction, useBackPress, useExitFlow, usePlayerView } from './common';
 
 export function StrengthPlayer({ now }: { now: number }) {
   const insets = useSafeAreaInsets();
@@ -91,7 +91,7 @@ export function StrengthPlayer({ now }: { now: number }) {
       <PlayerTopBar sessionMs={v.clock.sessionMs} onClose={openExit} right={<TopAction icon="chart-bar" label="Finalizar" onPress={openExit} />} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: 320, gap: space.md }} showsVerticalScrollIndicator={false}>
         <View style={styles.rowBetween}>
-          <StatusBadges items={[`Exercício ${v.block + 1}/${v.items.length}`]} />
+          <StatusBadges items={[`Exercício ${v.block + 1}/${v.items.length}`]} extra={<ExercisesButton current={v.block} />} />
           {pr > 0 && (
             <View style={[styles.row, { gap: 4 }]}>
               <Icon name="history" size={16} color={colors.primary} />

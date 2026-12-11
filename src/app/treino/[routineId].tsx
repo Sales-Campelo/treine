@@ -1,6 +1,6 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { COMBO_BY_ID, getExercise } from '../../core/catalog/exercises';
 import { titleOf } from '../../core/catalog/martial/strikes';
 import { roundCombos } from '../../core/domain/martialRx';
@@ -10,6 +10,7 @@ import { colors, radius, space } from '../../core/theme/tokens';
 import { kg, num } from '../../core/utils/format';
 import { describeRx } from '../../features/workouts/describe';
 import { useActiveSession, useStartWorkout } from '../../features/workouts/useStartWorkout';
+import { ExerciseThumb } from '../../shared/components/ExerciseAnimation';
 import { EmptyState, Screen, StackHeader } from '../../shared/components/Screen';
 import { Badge, Chip, Icon, IconButton, MODALITY_ICON, PillButton, StatTile, T, styles } from '../../shared/components/ui';
 
@@ -80,10 +81,18 @@ export default function RoutineDetail() {
                 </View>
               </View>
             )}
-            <View style={[styles.row, { gap: 14, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, borderLeftWidth: it.circuit ? 3 : 0, borderLeftColor: colors.primary }]}>
-              <View style={{ width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.surfaceHighest, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name={MODALITY_ICON[ex?.modality ?? routine.modality]} size={32} color={colors.primary} />
-              </View>
+            <Pressable
+              disabled={!ex}
+              onPress={() => ex && router.push({ pathname: '/exercicio/[id]', params: { id: ex.id } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${ex?.name ?? 'Exercício'}: ver como fazer`}
+              style={({ pressed }) => [styles.row, { gap: 14, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.md, borderLeftWidth: it.circuit ? 3 : 0, borderLeftColor: colors.primary, opacity: pressed ? 0.7 : 1 }]}
+            >
+              {ex ? <ExerciseThumb exercise={ex} size={72} /> : (
+                <View style={{ width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.surfaceHighest, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={MODALITY_ICON[routine.modality]} size={32} color={colors.primary} />
+                </View>
+              )}
               <View style={{ flex: 1, gap: 4 }}>
                 <T v="labelLg" style={{ fontSize: 16 }} numberOfLines={1}>{ex?.name ?? 'Round livre'}</T>
                 <T v="bodyMd" color={colors.textSubtle}>{it.circuit ? describeRx(it).replace(/^\d+ séries • /, `${it.circuit.rounds}× • `) : describeRx(it)}</T>
@@ -92,7 +101,8 @@ export default function RoutineDetail() {
                   {combos.slice(0, 2).map((c) => <Badge key={c} label={c!} tone="muted" />)}
                 </View>
               </View>
-            </View>
+              {ex && <Icon name="chevron-right" size={22} color={colors.textMuted} />}
+            </Pressable>
             </View>
           );
         })}

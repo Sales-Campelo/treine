@@ -2,7 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { ComponentProps, ReactNode, useState } from 'react';
 import { Platform, Pressable, PressableProps, StyleProp, StyleSheet, Switch, Text, TextInput, TextProps, TextStyle, View, ViewStyle } from 'react-native';
-import { decimalsOf, editableText, parseNumberInput } from '../../core/utils/numberInput';
+import { decimalsOf, editableText, liveValue, parseNumberInput } from '../../core/utils/numberInput';
 import { colors, FIT_ONE_LINE_FROM, font, glow, radius, scaleTextStyle, space, type } from '../../core/theme/tokens';
 import { Modality } from '../../core/domain/types';
 
@@ -175,7 +175,12 @@ export function EditableNumber({
     return (
       <TextInput
         value={text}
-        onChangeText={setText}
+        onChangeText={(t) => {
+          setText(t);
+          // Aplica já ao digitar: o teclado numérico do iOS não tem "OK" e o "Salvar" não tira o foco.
+          const n = liveValue(t, value, { min, max, decimals });
+          if (n != null) onChange(n);
+        }}
         onSubmitEditing={commit}
         onBlur={commit}
         autoFocus

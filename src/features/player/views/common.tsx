@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { SheetModal, useSheetBottomPadding } from '../../../shared/components/insets';
 import React, { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, useWindowDimensions, View } from 'react-native';
+import { AppState, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { canDrawOverlay, openOverlaySettings, overlaySupported } from '../../../../modules/treine-overlay/src';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getExercise } from '../../../core/catalog/exercises';
@@ -9,7 +9,9 @@ import { MUSCLES } from '../../../core/catalog/muscles';
 import { useApp } from '../../../core/store/appStore';
 import { colors, radius, space } from '../../../core/theme/tokens';
 import { mmss } from '../../../core/utils/format';
+import { ExerciseThumb } from '../../../shared/components/ExerciseAnimation';
 import { Badge, Icon, IconButton, IconName, PillButton, T, Toggle, styles } from '../../../shared/components/ui';
+import { doneCount, exerciseProgress, ExerciseStatus } from '../engine/progress';
 import { clock, currentPhase } from '../engine/timerMachine';
 import { usePlayer } from '../playerStore';
 
@@ -140,12 +142,88 @@ export function TopAction({ icon, label, onPress }: { icon: IconName; label: str
   );
 }
 
-export function StatusBadges({ items }: { items: string[] }) {
+export function StatusBadges({ items, extra }: { items: string[]; extra?: ReactNode }) {
   return (
     <View style={[styles.row, { gap: 8, flexWrap: 'wrap' }]}>
       <Badge label="EM ANDAMENTO" tone="primary" dot />
       {items.map((t) => <Badge key={t} label={t} tone="muted" />)}
+      {extra}
     </View>
+  );
+}
+
+const STATUS_LABEL: Record<ExerciseStatus, string> = { done: 'Feito', partial: 'Em andamento', pending: 'Pendente' };
+
+/**
+ * "Z/Y feitos": abre a lista de TODOS os exercícios do treino com o status de cada um
+ * (feito, em andamento k/n, pendente). Tocar num exercício abre o "como fazer".
+ */
+export function ExercisesButton({ current }: { current: number }) {
+  const router = useRouter();
+  const plan = usePlayer((s) => s.timer.plan);
+  const items = usePlayer((s) => s.items);
+  const entries = usePlayer((s) => s.session?.entries);
+  const [open, setOpen] = useState(false);
+  const sheetPad = useSheetBottomPadding();
+  const progress = exerciseProgress(plan, items.length, entries);
+  const done = doneCount(progress);
+  const show = (exerciseId: string) => {
+    setOpen(false);
+    router.push({ pathname: '/exercicio/[id]', params: { id: exerciseId } });
+  };
+  return (
+    <>
+      <Pressable
+        onPress={() => setOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`${done} de ${items.length} exercícios feitos. Ver todos`}
+        hitSlop={6}
+        style={({ pressed }) => [styles.row, { gap: 6, backgroundColor: colors.primaryTint, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, opacity: pressed ? 0.7 : 1 }]}
+      >
+        <Icon name="format-list-checks" size={16} color={colors.primary} />
+        <T v="labelMd" color={colors.primary}>{done}/{items.length} feitos</T>
+      </Pressable>
+      <SheetModal visible={open} onRequestClose={() => setOpen(false)}>
+        <Pressable style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }} onPress={() => setOpen(false)}>
+          <Pressable style={{ backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space.lg, paddingBottom: sheetPad, gap: 12, maxHeight: '80%' }}>
+            <View style={styles.rowBetween}>
+              <T v="headlineMd">Exercícios do treino</T>
+              <Badge label={`${done}/${items.length} feitos`} tone="primary" />
+            </View>
+            <ScrollView contentContainerStyle={{ gap: 8 }} showsVerticalScrollIndicator={false}>
+              {items.map((it, i) => {
+                const ex = getExercise(it.exerciseId);
+                const pr = progress[i];
+                const isCurrent = i === current;
+                const tone = pr.status === 'done' ? colors.primary : pr.status === 'partial' ? colors.primarySoft : colors.textMuted;
+                return (
+                  <Pressable
+                    key={it.id}
+                    disabled={!ex}
+                    onPress={() => ex && show(ex.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${ex?.name ?? 'Exercício'}: ${STATUS_LABEL[pr.status]}. Ver como fazer`}
+                    style={({ pressed }) => [styles.row, { gap: 12, padding: 10, borderRadius: radius.lg, backgroundColor: isCurrent ? colors.surfaceHigh : colors.surfaceLow, borderWidth: isCurrent ? 1 : 0, borderColor: colors.primary, opacity: pressed ? 0.7 : 1 }]}
+                  >
+                    <ExerciseThumb exercise={ex} size={44} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <T v="labelLg" numberOfLines={1}>{i + 1}. {ex?.name ?? 'Round livre'}</T>
+                      <T v="bodySm" color={colors.textMuted}>
+                        {pr.planned > 0 ? `${pr.done}/${pr.planned} ${it.prescription.kind === 'martial' ? 'rounds' : 'séries'}` : ''}{isCurrent ? ' • atual' : ''}
+                      </T>
+                    </View>
+                    <View style={[styles.row, { gap: 4 }]}>
+                      <Icon name={pr.status === 'done' ? 'check-circle' : pr.status === 'partial' ? 'progress-clock' : 'circle-outline'} size={18} color={tone} />
+                      <T v="labelMd" color={tone}>{STATUS_LABEL[pr.status]}</T>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </SheetModal>
+    </>
   );
 }
 

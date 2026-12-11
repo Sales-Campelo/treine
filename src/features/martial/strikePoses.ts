@@ -46,6 +46,11 @@ export interface StrikeMotion {
   arc?: Pt;
   /** Torção de ombros/quadril no impacto (−1..1). Padrão: 1 golpes de trás, 0,5 da frente, 0 defesa/pernas. */
   twist?: number;
+  /**
+   * Foreshortening: escala de perspectiva da luva que golpeia no pico da extensão (1.18–1.28).
+   * Retos 1.28, cruzados 1.22, uppercuts 1.18; sem valor, 1.2 em socos.
+   */
+  foreshorten?: number;
 }
 
 export const GROUND_Y = 186;
@@ -85,38 +90,38 @@ const DEF_MS = 680;
 
 export const MOTIONS: Record<string, StrikeMotion> = {
   // ---------------------------------------------------------------- socos retos
-  '1': { limb: 'leadArm', durationMs: PUNCH_MS, twist: 0.35, pose: { head: [115, 51], leadElbow: [152, 66], leadHand: [176, 64] }, trail: 'M136 68 L172 64' },
+  '1': { limb: 'leadArm', foreshorten: 1.28, durationMs: PUNCH_MS, twist: 0.35, pose: { head: [115, 51], leadElbow: [152, 66], leadHand: [176, 64] }, trail: 'M136 68 L172 64' },
   '2': {
-    limb: 'rearArm', durationMs: PUNCH_MS,
+    limb: 'rearArm', foreshorten: 1.28, durationMs: PUNCH_MS,
     pose: { head: [121, 52], neck: [115, 69], hip: [104, 118], rearElbow: [148, 68], rearHand: [176, 64], leadHand: [128, 60], rearKnee: [92, 152], rearFoot: [76, GROUND_Y - 4] },
     trail: 'M122 74 L172 64',
   },
   // ------------------------------------------------------------------ cruzados
   '3': {
-    limb: 'leadArm', durationMs: PUNCH_MS, arc: [150, 36],
+    limb: 'leadArm', foreshorten: 1.22, durationMs: PUNCH_MS, arc: [150, 36],
     pose: { head: [116, 52], neck: [112, 70], leadElbow: [146, 70], leadHand: [160, 54] },
     trail: 'M120 86 C134 42, 172 40, 162 56',
   },
   '4': {
-    limb: 'rearArm', durationMs: PUNCH_MS, arc: [146, 32],
+    limb: 'rearArm', foreshorten: 1.22, durationMs: PUNCH_MS, arc: [146, 32],
     pose: { head: [122, 53], neck: [116, 70], hip: [104, 118], rearElbow: [146, 68], rearHand: [162, 54], rearKnee: [92, 152], rearFoot: [76, GROUND_Y - 4] },
     trail: 'M110 90 C128 40, 172 38, 164 56',
   },
   // ----------------------------------------------------------------- uppercuts
   '5': {
-    limb: 'leadArm', durationMs: PUNCH_MS, arc: [150, 104],
+    limb: 'leadArm', foreshorten: 1.18, durationMs: PUNCH_MS, arc: [150, 104],
     pose: { head: [117, 56], neck: [112, 74], hip: [100, 122], leadElbow: [134, 104], leadHand: [146, 60], leadKnee: [124, 154] },
     trail: 'M128 124 Q150 108 147 62',
   },
   '6': {
-    limb: 'rearArm', durationMs: PUNCH_MS, arc: [140, 108],
+    limb: 'rearArm', foreshorten: 1.18, durationMs: PUNCH_MS, arc: [140, 108],
     pose: { head: [121, 56], neck: [115, 74], hip: [103, 122], rearElbow: [130, 106], rearHand: [146, 60], rearKnee: [92, 154], rearFoot: [76, GROUND_Y - 4] },
     trail: 'M114 126 Q148 112 147 62',
   },
   // ----------------------------------------------------------- golpes no corpo
-  '1B': { limb: 'leadArm', durationMs: PUNCH_MS, pose: { ...LOW, leadElbow: [150, 100], leadHand: [174, 100] }, trail: 'M136 96 L170 100' },
-  '2B': { limb: 'rearArm', durationMs: PUNCH_MS, pose: { ...LOW, head: [122, 63], rearElbow: [146, 102], rearHand: [174, 102], rearFoot: [76, GROUND_Y - 4] }, trail: 'M120 100 L170 102' },
-  '3B': { limb: 'leadArm', durationMs: PUNCH_MS, arc: [170, 78], pose: { ...LOW, leadElbow: [146, 102], leadHand: [162, 92] }, trail: 'M120 118 C136 88, 170 84, 162 94' },
+  '1B': { limb: 'leadArm', foreshorten: 1.28, durationMs: PUNCH_MS, pose: { ...LOW, leadElbow: [150, 100], leadHand: [174, 100] }, trail: 'M136 96 L170 100' },
+  '2B': { limb: 'rearArm', foreshorten: 1.28, durationMs: PUNCH_MS, pose: { ...LOW, head: [122, 63], rearElbow: [146, 102], rearHand: [174, 102], rearFoot: [76, GROUND_Y - 4] }, trail: 'M120 100 L170 102' },
+  '3B': { limb: 'leadArm', foreshorten: 1.22, durationMs: PUNCH_MS, arc: [170, 78], pose: { ...LOW, leadElbow: [146, 102], leadHand: [162, 92] }, trail: 'M120 118 C136 88, 170 84, 162 94' },
   // ------------------------------------------------------------------- defesas
   S1: {
     limb: 'body', durationMs: DEF_MS,
@@ -183,39 +188,39 @@ export const MOTIONS: Record<string, StrikeMotion> = {
   },
   // ------------------------------------------------------ variações de golpes
   '4B': {
-    limb: 'rearArm', durationMs: PUNCH_MS, arc: [164, 76],
+    limb: 'rearArm', foreshorten: 1.22, durationMs: PUNCH_MS, arc: [164, 76],
     pose: { ...LOW, head: [122, 64], rearElbow: [140, 102], rearHand: [156, 94], rearFoot: [76, GROUND_Y - 4] },
     trail: 'M110 122 C130 92, 168 88, 158 96',
   },
   '5B': {
-    limb: 'leadArm', durationMs: PUNCH_MS, arc: [142, 124],
+    limb: 'leadArm', foreshorten: 1.18, durationMs: PUNCH_MS, arc: [142, 124],
     pose: { ...LOW, leadElbow: [132, 114], leadHand: [146, 96] },
     trail: 'M126 132 Q148 120 146 98',
   },
   OH: {
-    limb: 'rearArm', durationMs: PUNCH_MS + 60, arc: [136, 22],
+    limb: 'rearArm', foreshorten: 1.22, durationMs: PUNCH_MS + 60, arc: [136, 22],
     pose: { head: [124, 58], neck: [116, 74], hip: [104, 120], rearElbow: [136, 46], rearHand: [162, 62], leadHand: [126, 76], rearFoot: [76, GROUND_Y - 4] },
     trail: 'M104 72 C120 26, 160 30, 164 60',
   },
   BO: {
-    limb: 'leadArm', durationMs: PUNCH_MS + 120, arc: [118, 140],
+    limb: 'leadArm', foreshorten: 1.18, durationMs: PUNCH_MS + 120, arc: [118, 140],
     pose: { head: [114, 52], leadElbow: [120, 112], leadHand: [150, 58] },
     trail: 'M98 122 C100 152, 160 124, 152 60',
   },
   GZ: {
-    limb: 'leadArm', durationMs: KICK_MS,
+    limb: 'leadArm', foreshorten: 1.22, durationMs: KICK_MS,
     pose: { head: [118, 50], leadElbow: [148, 70], leadHand: [162, 56], leadFoot: [138, GROUND_Y - 8], rearFoot: [80, GROUND_Y - 10] },
     shift: [16, -8],
     trail: 'M70 172 Q110 138 152 168',
   },
   SM: {
-    limb: 'rearArm', durationMs: KICK_MS,
+    limb: 'rearArm', foreshorten: 1.28, durationMs: KICK_MS,
     pose: { head: [128, 50], neck: [120, 68], hip: [106, 116], rearElbow: [150, 66], rearHand: [176, 62], rearKnee: [80, 140], rearFoot: [58, 160], leadKnee: [124, 148], leadFoot: [134, GROUND_Y - 10] },
     shift: [12, -8],
     trail: 'M60 166 Q110 120 174 62',
   },
   CH: {
-    limb: 'leadArm', durationMs: PUNCH_MS + 120, arc: [154, 38],
+    limb: 'leadArm', foreshorten: 1.22, durationMs: PUNCH_MS + 120, arc: [154, 38],
     pose: { head: [114, 52], neck: [110, 70], hip: [104, 118], leadElbow: [146, 70], leadHand: [160, 54], rearKnee: [100, 152], rearFoot: [98, GROUND_Y] },
     trail: 'M72 192 A30 8 0 0 0 132 192',
   },
@@ -267,6 +272,10 @@ export function impactPoint(motion: StrikeMotion | undefined, pose: Pose): Pt | 
 const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const dist = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 export const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
+/** = `Easing.out(Easing.back(s))` do RN: extensão explosiva com leve passe além do alvo (~6,6% com s = 1,35). */
+export const easeOutBack = (t: number, s = 1.35) => 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2;
+/** = `Easing.inOut(Easing.quad)` do RN: sai e chega suave. */
+export const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
 
 export function blend(a: Pose, b: Partial<Pose>, t: number): Pose {
   const out = { ...a };
@@ -327,16 +336,17 @@ const SETTLE_DEPTH = 0.05;
 
 /**
  * Quanto da pose-alvo aplicar no instante `p` (0..1 da duração do golpe):
- * carga (recua um pouco) até 12%, ataque rápido até 35%, segura até 55% (impacto) e volta para a
- * guarda até 100% em ease-out (sai rápido do alvo e desacelera), com um leve passe elástico antes de assentar.
+ * carga (recua um pouco) até 12%, ataque explosivo `out(back(1.35))` até 35% (passa ~6% do alvo e
+ * assenta), segura até 55% (impacto) e volta para a guarda até 100% em `inOut(quad)`, com um leve
+ * passe elástico antes de assentar.
  */
 export function strikeAmount(p: number): number {
   if (p <= 0 || p >= 1) return 0;
   if (p < LOAD_END) return -LOAD_DEPTH * Math.sin((Math.PI * p) / LOAD_END);
-  if (p < ATTACK_END) return easeOutCubic((p - LOAD_END) / (ATTACK_END - LOAD_END));
+  if (p < ATTACK_END) return easeOutBack((p - LOAD_END) / (ATTACK_END - LOAD_END));
   if (p < HOLD_END) return 1;
   const r = (p - HOLD_END) / (1 - HOLD_END);
-  const main = 1 - easeOutCubic(Math.min(1, r / 0.8));
+  const main = 1 - easeInOutQuad(Math.min(1, r / 0.8));
   const settle = r > 0.6 ? -SETTLE_DEPTH * Math.sin((Math.PI * (r - 0.6)) / 0.4) : 0;
   return main + settle;
 }
@@ -407,6 +417,43 @@ export function ghostPoses(code: string | undefined, p: number, stance: Stance =
 export function motionGhosts(code: string | undefined, p: number, stance: Stance = 'orthodox'): Pt[] {
   const motion = motionOf(code);
   return ghostPoses(code, p, stance).map((q) => impactPoint(motion, q)).filter((q): q is Pt => !!q);
+}
+
+/**
+ * Escala de perspectiva (foreshortening) da luva `side` no instante: 1 na guarda e no braço que não
+ * golpeia (ou em cotovelada, cujo impacto é a articulação); cresce até `foreshorten` no pico.
+ */
+export function gloveScale(motion: StrikeMotion | undefined, side: 'lead' | 'rear', amount: number): number {
+  if (!motion || motion.limb !== (side === 'lead' ? 'leadArm' : 'rearArm') || motion.hit) return 1;
+  const peak = motion.foreshorten ?? 1.2;
+  return 1 + (peak - 1) * Math.min(1, Math.max(0, amount));
+}
+
+/** Janela do swoosh (arco de trajetória): do fim da carga ao fim da sustentação. */
+export const SWING_WINDOW: readonly [number, number] = [LOAD_END, HOLD_END];
+
+/**
+ * Motion trail: pontos (`samples`) percorridos pela extremidade que golpeia, da posição de guarda
+ * (fim da carga) até o instante `p` (no máximo até o impacto). Segue o arco/IK real porque vem de
+ * `poseAt`. Vazio fora da janela, em defesas/footwork e em cotoveladas/joelhadas.
+ */
+export function swingPath(code: string | undefined, p: number, stance: Stance = 'orthodox', samples = 8): Pt[] {
+  const motion = motionOf(code);
+  if (!motion || motion.hit || p < SWING_WINDOW[0] || p > SWING_WINDOW[1]) return [];
+  if (!impactPoint(motion, GUARDS[stance])) return [];
+  const end = Math.min(p, ATTACK_END);
+  if (end - LOAD_END < 0.01) return [];
+  return Array.from({ length: samples }, (_, i) => {
+    const t = LOAD_END + ((end - LOAD_END) * i) / (samples - 1);
+    return impactPoint(motion, poseAt(code, t, stance).pose)!;
+  });
+}
+
+/** Opacidade do swoosh: cheio durante o ataque, apaga ao longo da sustentação. */
+export function swingFade(p: number): number {
+  if (p < SWING_WINDOW[0] || p > SWING_WINDOW[1]) return 0;
+  if (p <= ATTACK_END) return 1;
+  return 1 - (p - ATTACK_END) / (HOLD_END - ATTACK_END);
 }
 
 /** Intensidade do impacto (0..1): acende de 0,30 a 0,35, segura na sustentação até 0,55 e apaga até 0,62. */

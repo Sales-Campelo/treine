@@ -120,8 +120,8 @@ export function calloutTimes(workS: number, everyS: number): number[] {
 
 /** Instrução antes de cada combo: o combo é falado por inteiro e o relógio do round fica congelado. */
 export const INSTRUCTION_MS = COMBO_INSTRUCTION_S * 1000;
-/** Folga mínima entre o fim de uma repetição abreviada e o início da próxima (nunca corta a fala). */
-const REPEAT_GAP_MS = 1200;
+/** Pausa entre o fim de uma fala do combo e o início da próxima repetição (nunca corta a fala). */
+export const REPEAT_GAP_MS = 2000;
 
 export interface RoundTimeline {
   /** Duração total da fase do round: trabalho + 10 s × combos. */
@@ -137,10 +137,10 @@ export interface RoundTimeline {
  * Linha do tempo de um round com combos: `[instrução 10 s][combo 1][instrução 10 s][combo 2]…`.
  * O tempo de trabalho é dividido igualmente entre os combos (ex.: 2 min / 4 combos = 30 s cada);
  * as instruções ficam fora dele. A instrução fala o combo completo; na fatia de trabalho o combo é
- * repetido de forma abreviada, a cada `everyS` ou mais (o suficiente para a fala caber inteira),
- * sem invadir a contagem final.
+ * repetido de forma abreviada (todos os golpes), começando 2 s depois do fim da fala anterior,
+ * sem invadir a contagem final. `everyS` fica só por compatibilidade (rotinas salvas): não dita o ritmo.
  */
-export function roundTimeline(workS: number, everyS: number, combos: string[][], opts: { ttsRate?: number; intro?: string } = {}): RoundTimeline {
+export function roundTimeline(workS: number, _everyS: number, combos: string[][], opts: { ttsRate?: number; intro?: string } = {}): RoundTimeline {
   const rate = opts.ttsRate ?? 1;
   const n = combos.length;
   const work = workS * 1000;
@@ -167,7 +167,7 @@ export function roundTimeline(workS: number, everyS: number, combos: string[][],
     push(s.instrStart, k, false, text);
     // A 1ª repetição só começa depois que a instrução terminou de ser falada.
     const instrEnd = s.instrStart + comboSpeechMs(combos[k], rate, false, text) + REPEAT_GAP_MS;
-    const step = Math.max(everyS * 1000, comboSpeechMs(combos[k], rate, true) + REPEAT_GAP_MS);
+    const step = comboSpeechMs(combos[k], rate, true) + REPEAT_GAP_MS;
     let first = true;
     for (let t = Math.max(s.workStart, instrEnd); t < s.workEnd && (t <= lastAt || first); t += step) {
       // Garante ao menos uma repetição por combo, mesmo numa fatia curta perto do fim.
@@ -181,7 +181,7 @@ export function roundTimeline(workS: number, everyS: number, combos: string[][],
 
 /**
  * Motor de rounds de luta:
- *  ROUND (gongo + "Round N!" → combo narrado a cada `calloutEveryS` → aviso + bipes nos 10 s finais)
+ *  ROUND (gongo + "Round N!" → combo repetido 2 s após cada fala → aviso + bipes nos 10 s finais)
  *  → DESCANSO (gongo de fim de round + "Próximo: …"; lembrete do combo aos 15 s; bipes nos 3 s finais) → …
  * O gongo final e "Treino concluído" vêm da FSM ao terminar o plano.
  */

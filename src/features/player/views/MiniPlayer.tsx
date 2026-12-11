@@ -33,10 +33,15 @@ export function MiniPlayer() {
 
 function LiveWorkoutHost({ showCard }: { showCard: boolean }) {
   const now = useTimerDriver();
-  return showCard ? <MiniPlayerCard now={now} /> : null;
+  const timer = usePlayer((s) => s.timer);
+  if (!showCard) return null;
+  // O driver bate a cada 200 ms; o card só re-renderiza quando o texto do relógio muda (1×/s).
+  const c = clock(timer, now);
+  const time = timer.status === 'COMPLETED' ? mmss(c.sessionMs) : c.remainingMs != null ? mmssCeil(c.remainingMs) : mmss(c.elapsedMs);
+  return <MiniPlayerCard time={time} />;
 }
 
-function MiniPlayerCard({ now }: { now: number }) {
+const MiniPlayerCard = React.memo(function MiniPlayerCard({ time }: { time: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const session = usePlayer((s) => s.session);
@@ -47,11 +52,8 @@ function MiniPlayerCard({ now }: { now: number }) {
   if (!session) return null;
 
   const sum = liveSummary(timer, items, drafts);
-  const c = clock(timer, now);
   const done = sum.status === 'COMPLETED';
   const paused = sum.status === 'PAUSED';
-  const countdown = c.remainingMs != null;
-  const time = done ? mmss(c.sessionMs) : countdown ? mmssCeil(c.remainingMs!) : mmss(c.elapsedMs);
   const canAdjust = !done && (timer.endsAt != null || timer.targetMs != null);
   const working = sum.phaseKind === 'ACTIVE_WORK';
   const martial = items[timer.plan[timer.index]?.ref?.blockIndex ?? -1]?.prescription.kind === 'martial';
@@ -157,7 +159,7 @@ function MiniPlayerCard({ now }: { now: number }) {
       </Pressable>
     </Animated.View>
   );
-}
+});
 
 function Chip({ label, a11y, onPress }: { label: string; a11y: string; onPress: () => void }) {
   return (

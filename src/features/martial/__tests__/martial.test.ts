@@ -9,7 +9,7 @@ import { Level, MartialRx, MartialStyle, Prescription } from '../../../core/doma
 import { sessionMuscleLoad } from '../../fatigue/fatigue';
 import { buildPlan, quickItemsFor } from '../../player/engine/plans';
 import { createTimer, transition } from '../../player/engine/timerMachine';
-import { strikeHighlight, strikeTimeline } from '../callout';
+import { comboSpeechMs, strikeHighlight, strikeTimeline } from '../callout';
 import { comboViolations, generateSession, LEVEL_RULES, strikePool } from '../generator';
 
 const STYLES: MartialStyle[] = ['boxing', 'muay_thai', 'kickboxing'];
@@ -118,10 +118,13 @@ describe('motor de rounds com treino pronto', () => {
     const rounds = plan.filter((p) => p.kind === 'ACTIVE_WORK');
     expect(rounds).toHaveLength(7);
     expect(rounds[0].ref).toMatchObject({ round: 1, rounds: 7, codes: ['1', '2', 'S1D'], comboTitle: 'Jab, Direto, Esquiva para a direita' });
-    // Instrução completa no gongo (0 s), repetições abreviadas a partir dos 10 s, no intervalo do JSON.
-    expect(rounds[0].ref?.callouts?.slice(0, 3)).toEqual([0, 10_000, 16_000]); // intervalo_tts_seg = 6
+    // Instrução completa no gongo (0 s), repetições abreviadas a partir dos 10 s, cada uma 2 s após o fim da anterior.
+    const gap = comboSpeechMs(['1', '2', 'S1D'], 1, true) + 2000;
+    const [c0, c1, c2] = rounds[0].ref!.callouts!;
+    expect([c0, c1]).toEqual([0, 10_000]);
+    expect(Math.abs(c2 - c1 - gap)).toBeLessThanOrEqual(1);
     expect(rounds[0].ref?.calloutShort?.slice(0, 3)).toEqual([false, true, true]);
-    expect(rounds[6].ref?.callouts?.slice(0, 3)).toEqual([0, 10_000, 18_000]); // round 7: 8 s
+    expect(rounds[6].ref?.callouts?.slice(0, 2)).toEqual([0, 10_000]);
     expect(rounds[6].ref?.calloutText?.[0]).toBe('Último round! Combo:');
     expect(plan.filter((p) => p.kind === 'REST')).toHaveLength(6);
   });
@@ -356,11 +359,50 @@ describe('biomecânica do lutador (carga, arcos, torção, rastro, impacto, guar
     expect(sp.impactIntensity(0.7)).toBe(0);
   });
 
-  it('retorno em ease-out: sai rápido do alvo e desacelera perto da guarda', () => {
+  it('retorno em inOut(quad): sai suave do alvo, acelera no meio e assenta suave', () => {
     expect(strikeAmount(0.6)).toBeGreaterThan(strikeAmount(0.7));
-    const early = strikeAmount(0.55) - strikeAmount(0.6);
-    const late = strikeAmount(0.75) - strikeAmount(0.8);
-    expect(early).toBeGreaterThan(late);
+    const start = strikeAmount(0.55) - strikeAmount(0.6);
+    const middle = strikeAmount(0.7) - strikeAmount(0.75);
+    expect(start).toBeLessThan(middle);
+    expect(Math.abs(strikeAmount(0.95) - strikeAmount(0.999))).toBeLessThan(middle);
+  });
+
+  it('extensão explosiva out(back(1.35)): passa um pouco do alvo e assenta em 1 no impacto', () => {
+    const attack = Array.from({ length: 23 }, (_, i) => strikeAmount(0.12 + i * 0.01));
+    expect(Math.max(...attack)).toBeGreaterThan(1);
+    expect(Math.max(...attack)).toBeLessThan(1.08);
+    expect(strikeAmount(0.35)).toBe(1);
+    expect(sp.easeOutBack(0)).toBeCloseTo(0, 6);
+    expect(sp.easeOutBack(1)).toBeCloseTo(1, 6);
+  });
+
+  it('foreshortening: a luva que golpeia cresce 1.18–1.28 no pico; a outra fica em 1', () => {
+    const at = (code: string, side: 'lead' | 'rear') => sp.gloveScale(MOTIONS[code], side, poseAt(code, 0.45).amount);
+    expect(sp.gloveScale(MOTIONS['1'], 'lead', 0)).toBe(1);
+    expect(sp.gloveScale(undefined, 'lead', 1)).toBe(1);
+    for (const [code, side] of [['1', 'lead'], ['2', 'rear'], ['3', 'lead'], ['5', 'lead']] as const) {
+      expect(at(code, side)).toBeGreaterThanOrEqual(1.18);
+      expect(at(code, side)).toBeLessThanOrEqual(1.28);
+    }
+    expect(at('1', 'lead')).toBeGreaterThan(at('5', 'lead')); // reto > uppercut
+    expect(at('1', 'rear')).toBe(1); // braço que não golpeia
+    expect(at('EL1', 'rear')).toBe(1); // cotovelada: impacto na articulação
+  });
+
+  it('swoosh: da guarda até a extremidade que golpeia, só no ataque/impacto', () => {
+    const path = sp.swingPath('2', 0.3);
+    expect(path.length).toBeGreaterThan(2);
+    expect(path[0][0]).toBeCloseTo(GUARD.rearHand[0], 3);
+    expect(path[0][1]).toBeCloseTo(GUARD.rearHand[1], 3);
+    expect(path[path.length - 1]).toEqual(poseAt('2', 0.3).pose.rearHand);
+    expect(sp.swingPath('K2', 0.3).length).toBeGreaterThan(2);
+    expect(sp.swingPath('S1', 0.3)).toEqual([]);
+    expect(sp.swingPath('EL1', 0.3)).toEqual([]);
+    expect(sp.swingPath('2', 0.1)).toEqual([]);
+    expect(sp.swingPath('2', 0.6)).toEqual([]);
+    expect(sp.swingFade(0.3)).toBe(1);
+    expect(sp.swingFade(0.5)).toBeLessThan(0.5);
+    expect(sp.swingFade(0.7)).toBe(0);
   });
 
   it('impacto orientado: jab horizontal, uppercut para cima', () => {

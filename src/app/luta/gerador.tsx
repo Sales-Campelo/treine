@@ -73,7 +73,7 @@ export default function MartialGenerator() {
               <T v="labelLg" color={colors.primary}>ROUND {i + 1}</T>
               <View style={[styles.row, { gap: 6 }]}>
                 <Icon name="account-voice" size={14} color={colors.textMuted} />
-                <T v="bodySm" color={colors.textMuted}>a cada {r.calloutEveryS}s</T>
+                <T v="bodySm" color={colors.textMuted}>repete 2 s após a fala</T>
               </View>
             </View>
             <StrikeVisor codes={r.codes} size="sm" />

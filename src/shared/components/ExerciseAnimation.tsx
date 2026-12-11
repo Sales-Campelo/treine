@@ -1,12 +1,14 @@
 /**
  * Animação do exercício: alterna a foto da posição inicial e a da final (efeito GIF) com crossfade.
  * `playing=false` congela no frame inicial (ex.: treino pausado ou em descanso).
- * Sem `media`, mostra o fallback (gradiente + ícone da modalidade).
+ * Sem `media`: demonstração vetorial animada (luta: lutador em loop pelos golpes; calistenia: boneco
+ * no padrão de movimento); sem demonstração, o fallback (gradiente + ícone da modalidade).
  */
 import React, { ReactNode, useEffect, useState } from 'react';
 import { Animated, Image, StyleProp, View, ViewStyle } from 'react-native';
 import { Exercise } from '../../core/domain/types';
 import { colors, radius } from '../../core/theme/tokens';
+import { MovementDemo, movementDemoFor } from '../../features/exercise/MovementDemo';
 import { HeroGradient, Icon, MODALITY_ICON, T } from './ui';
 
 export function ExerciseAnimation({
@@ -44,6 +46,14 @@ export function ExerciseAnimation({
   }, [frames, playing, intervalMs, fade]);
 
   const r = rounded ? radius.lg : 0;
+  if ((!frames || frames.length === 0) && movementDemoFor(exercise)) {
+    return (
+      <View style={[{ height, borderRadius: r, overflow: 'hidden' }, style]}>
+        <MovementDemo exercise={exercise} height={height} playing={playing} />
+        {children && <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 0 }}>{children}</View>}
+      </View>
+    );
+  }
   if (!frames || frames.length === 0) {
     return (
       <HeroGradient style={[{ height, borderRadius: r, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }, style]}>

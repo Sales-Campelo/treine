@@ -21,15 +21,19 @@ Sempre que editar `strikePoses.ts`, `StrikeAnimation.tsx` ou criar novos golpes/
   - **Calção:** Polígono curto cobrindo o quadril e início das coxas.
   - **Cabeça:** Perfil direcional com queixo encaixado (mostrando para onde o lutador olha/esquiva).
 - **Profundidade e Cor:**
-  - Membros do lado de trás (`rearArm`, `rearLeg`): `opacity={0.42}`.
-  - Membro ativo do golpe: preenchimento/contorno em `colors.primary` (Ice Blue).
+  - Membros do lado de trás (`rearArm`, `rearLeg`): tom `#1E293B`, grupo com `opacity` ~0.85 e contorno mais suave (o tom escuro dá a profundidade; 0.42 some no fundo escuro). Lado da frente em `#475569`; tronco com `LinearGradient` `#475569`→`#1E293B`.
+  - Luvas vermelhas com gradiente (`#EF4444`→`#B91C1C` frente, `#B91C1C`→`#7F1D1D` trás) e brilho especular; calção `#0F172A`→`#020617`.
+  - Membro ativo do golpe: preenchimento/contorno em `colors.primary` (Ice Blue); a luva ativa fica vermelha com contorno/brilho Ice Blue.
+  - IDs de gradiente únicos por instância (`useId`).
 
 ## 3. Biomecânica e Trajetórias
 - **Curva `strikeAmount(p)`:**
   - `0.00` a `0.12`: leve antecipação/carga (recuo sutil de ombro ou flexão de joelho).
-  - `0.12` a `0.35`: aceleração explosiva até o ponto de impacto.
-  - `0.35` a `0.55`: sustentação breve no impacto.
-  - `0.55` a `1.00`: retorno elástico (*ease-out*) para a guarda.
+  - `0.12` a `0.35`: aceleração explosiva até o ponto de impacto (`easeOutBack`, = `Easing.out(Easing.back(1.35))`, passa ~6% do alvo).
+  - `0.35` a `0.55`: sustentação breve no impacto (exatamente 1).
+  - `0.55` a `1.00`: retorno à guarda em `easeInOutQuad` (= `Easing.inOut(Easing.quad)`) com leve passe elástico no fim.
+- **Foreshortening:** `StrikeMotion.foreshorten` (retos 1.28, cruzados 1.22, uppercuts 1.18) aplicado por `gloveScale(motion, side, amount)` só na luva que golpeia.
+- **Swoosh:** `swingPath(code, p, stance)` + `swingFade(p)` desenham uma fita translúcida (gradiente Ice Blue 0→0.35) da guarda até a extremidade, entre `p = 0.12` e `0.55`.
 - **Arcos reais:** Golpes circulares (cruzados, ganchos, uppercuts, chutes circulares) devem interpolar a mão/pé ao longo de uma curva de Bézier quadrática, nunca em linha reta atravessando o peito.
 - **Rastro e Impacto:** Entre `p = 0.15` e `p = 0.40`, renderize 2 cópias fantasma da luva ou canela com opacidade decrescente (`0.22` e `0.08`). No auge (`0.35 <= p <= 0.55`), oriente os risquinhos e arcos de choque no ângulo exato do vetor do golpe.
 
